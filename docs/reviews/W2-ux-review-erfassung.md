@@ -23,7 +23,7 @@ Es wurde nichts in Figma geändert. Alle Punkte sind Vorschläge; der Founder en
 | W2-08 | Mittel | 04e | Die angekreuzten Zugangswege (Abendkasse, Online-Ticket) sind Vorschläge, tragen aber keine Markierung; nur Preisform und Preis haben „Vorschlag aus Material“. Außerdem steht Online-Ticket angekreuzt, ohne dass ein Linkfeld erscheint, obwohl EVT-00b sagt, der Ticketlink gehöre in Schritt 4 und die KI schlage ihn dort vor. | UX-04, C3 | Pille „Vorschlag aus Material“ an der Gruppe „Wie kommen Gäste rein?“. Linkfeld für Online-Ticket wie in EVT-04a zeigen, mit Vorschlag oder leer. |
 | W2-09 | Mittel | 00g, 00h vs. 01d bis 04e | Zwei Wörter für denselben Zustand: „Erkannt“ (Ergebnis) und „Vorschlag aus Material“ (Schritte). „Erkannt“ klingt nach Feststellung. | UX-04, C1, G5 | Ein Wort. Ich schlage „Vorschlag“ in allen Frames vor (Pille klein, im Ergebnis „Vorschlag“ statt „Erkannt“); „Bitte prüfen“ und „Fehlt“ bleiben. |
 | W2-10 | Mittel | 00b | Fehlender Zustand: „Material auslesen“ ist aktiv, aber nichts ist hinzugefügt. | B1, B2, UX-05 | Taste bleibt aktiv (wie die Weiter-Buttons), danach Hinweis am Feld: „Füge einen Flyer oder einen Text hinzu.“ Frame ergänzen. |
-| W2-11 | Mittel | 00g, 00h | Die Pille „Fehlt“ unterscheidet nicht zwischen Pflicht und freiwillig (Beschreibung, Atmosphäre sind nicht gleich wichtig wie Beginn oder Ort). | UX-05 | Zwei Gruppen („Brauchen wir vor der Veröffentlichung“, „Freiwillig“) oder Zusatz „freiwillig“ an der Zeile. |
+| W2-11 | Mittel | 00g, 00h | Die Pille „Fehlt“ unterscheidet nicht zwischen Pflicht und freiwillig. Pflicht vor der Veröffentlichung sind Titel, Beschreibung, Format, Beginn, Ort mit Stadt, Preis, Zugang (bei online mit Link), Atmosphäre und Eventbild; freiwillig ist nur das Ende (`eventGapCodes`). | UX-05 | Fehlendes Pflichtfeld bekommt den Hinweis „Brauchen wir vor der Veröffentlichung“; das Ende steht als „freiwillig“. (Korrigiert am 01.12.: die erste Fassung nannte Beschreibung und Atmosphäre fälschlich freiwillig.) |
 | W2-12 | Mittel | 00g, 00h | Zeiten ohne Wochentag („20.11.2026, 22:00“), Schreibweise mit und ohne „Uhr“ gemischt (00h Desktop „22:00 Uhr“, 00g Mobil „22:00“). | UX-06, C4 | Im Ergebnis „Fr, 20.11.2026 · 22:00 Uhr“, Ende mit Folgetag („Sa, 21.11.2026“). Eingabefelder in den Schritten bleiben. |
 | W2-13 | Mittel | 00i, 00j, Katalog | Fehlertext 00i „Dieses Format geht nicht. Erlaubt ist JPG, PNG oder WebP bis 5 MB.“ mischt Format und Größe; eine zu große Datei wäre „falsches Format“. Der Katalog (`12-zustandstexte.md`, Zeile Datei-Fehler) führt für 00i „Diese Datei geht nicht.“ und für 00j „Mehr als drei Bilder gehen nicht.“, die Frames sagen etwas anderes. | C1, C5 | Zwei Fehlertexte (Format, Größe; Größe wie in EVT-05c) und Katalog angleichen, bevor die Z-IDs vergeben werden. |
 | W2-14 | Klein | 00g, 00h, 04e | Beispieldaten laufen nicht durch: 00h zeigt Preis „Erkannt“, 04e für denselben Flyer „Bitte prüfen“ (12 / 10 ermäßigt); der Beginn-Konflikt aus 00h taucht in 02d nicht auf; 00g hat Ende und Atmosphäre, 00h nicht. | B2 | Ein Beispiel (Flyer „Zwischen den Boxen“) durch alle Frames ziehen, damit der Bau kein Verhalten ableiten muss. |
@@ -54,3 +54,21 @@ Es wurde nichts in Figma geändert. Alle Punkte sind Vorschläge; der Founder en
 5. **W2-09:** Wort „Vorschlag“ statt „Erkannt“.
 
 Nach deinen Entscheidungen passe ich die Frames in Figma an (nur mit deinem Ja) oder beschreibe sie als Abweichungsliste, und baue danach Welle 2.
+
+## Umgesetzt in Figma (01.12.2026, Entscheidung des Founders: „Ja, stimme ich zu.“)
+Alle fünf Entscheidungen sind in den Frames umgesetzt; der Founder prüft und setzt danach „Ready for dev“.
+
+| Neu | Desktop | Mobil | Zweck |
+|---|---|---|---|
+| EVT-02e | 3278:22868 | 3278:23067 | Entscheidung bei Widerspruch zwischen Flyer und Text (W2-02), Auswahl per Radio, „Passt so“ erst nach Wahl |
+| EVT-00a2 | 3279:23090 | 3279:23146 | Start für weitere Events: ohne Fortschrittsleiste, anderer Einleitungstext (W2-05) |
+| EVT-00b2 | 3279:23194 | 3279:23345 | Material leer, weitere Events, ohne Fortschritt |
+| EVT-00d2 | 3279:23519 | 3279:23664 | Auslesen dauert länger: Seite darf verlassen werden, Ergebnis liegt auf der Startseite (W2-06) |
+| EVT-00i2 | 3279:23867 | 3279:23984 | Datei zu groß und Datei-Format getrennt (zwei Fehlertexte statt einem) |
+| EVT-00k | – | 3279:24093 | Mobil: Flyer neben den Vorschlägen als Vollbild (W2-03) |
+
+Geändert: 00c, 00d, 00g, 00h, 00i, 00j (Entfernen je Bild, drei Bilder), 02d (Ende leer, kein erfundenes Ende), 04e (Marker „Vorschlag“, Feld Ticket-Link). Wort „Vorschlag“ statt „Erkannt“ überall (W2-09). Aufbewahrung im Hinweistext: bis veröffentlicht oder verworfen, höchstens 30 Tage nach der letzten Änderung (W2-07); den Rechtstext schreibt der Founder, die Google-Bedingungen prüfe ich beim Aufsetzen.
+
+Änderung am Design-System: Die Komponente „Image Upload“ (Seite 10) hat die neue Eigenschaft „Show remove button“, Standard aus. Bestehende Instanzen bleiben unverändert.
+
+Nicht gezeichnet: Konflikt-Varianten für Preis und Ort (gleiches Muster wie 02e), Fehler bei „Passt so“ ohne Auswahl in 02e, Vollbild-Ansicht des Flyers auf dem Desktop, Verhalten beim Scrollen (Flyer bleibt sichtbar), größerer Ladekreis in 00d.
