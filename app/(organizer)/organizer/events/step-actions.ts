@@ -240,11 +240,9 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
     const parsed = parseEventInput(inputFromValues(merged));
 
     if (!parsed.ok) {
-      console.error("DIAG-TEMP parse", JSON.stringify(parsed.errors)); // DIAG-TEMP
       return FAILED;
     }
 
-    console.error("DIAG-TEMP before ensure"); // DIAG-TEMP
     const { revisionId } = await ensureEditableEventDraft(
       supabase,
       userId,
@@ -260,7 +258,6 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
       .select("id");
 
     if (error || !data || data.length !== 1) {
-      console.error("DIAG-TEMP update", error?.code, error?.message, data?.length); // DIAG-TEMP
       return FAILED;
     }
 
@@ -282,7 +279,6 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
       throw error;
     }
 
-    console.error("DIAG-TEMP save failed", error instanceof Error ? error.message : String(error)); // DIAG-TEMP
     return FAILED;
   }
 }
