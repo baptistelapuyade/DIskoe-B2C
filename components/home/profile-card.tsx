@@ -14,6 +14,7 @@ import type { GapCode } from "@/lib/domain/profile-publication";
 import { t, type Lang, type MessageId } from "@/lib/i18n";
 import { siteUrl } from "@/lib/public/site";
 import type { OwnerProfileView } from "@/lib/profile/load";
+import { initials } from "@/lib/text/initials";
 
 import { ShareProfile } from "./share-profile";
 
@@ -66,23 +67,6 @@ export function homeData(data: ProfileHomeData) {
     firstEvent,
     hasPublishedEvent: events.some((event) => event.published),
   });
-}
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const letters =
-    parts.length > 1
-      ? [parts[0], parts[parts.length - 1]]
-      : [
-          Array.from(parts[0] ?? "?")
-            .slice(0, 2)
-            .join(""),
-        ];
-  return letters
-    .map((part) => Array.from(part)[0] ?? "")
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
 }
 
 function listGaps(lang: Lang, gaps: readonly GapCode[]): string {
