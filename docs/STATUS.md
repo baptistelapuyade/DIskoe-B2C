@@ -237,3 +237,6 @@ Am Sessionende tatsächlichen Diff und passende Prüfungen dokumentieren, diesen
 
 ## 2026-12-01 – Avatar-Initialen (Befund F1 aus dem Welle-1-Durchgang)
 Die Initialen der Profilkarte (`components/home/profile-card.tsx`) nehmen nur noch Buchstaben und Ziffern (`lib/text/initials.ts`, Unit-Test). Vorher zeigte „Nachtlicht Kollektiv (Test)“ „N(“ und „DJ & Friends“ „D&“. Kein Layout, keine Texte, keine Migration. Befund F5 („Weiter zur Vorschau“ führt auf die Prüfliste bzw. den Veröffentlichen-Schritt) ist keine Code-Änderung: Der Text steht im Katalog (`Z26.more.next`, EVT-07) und ist Sache des Founders.
+
+## 2026-12-01 – Eventliste: Suchfeld behält den Fokus
+Die Liste (`/organizer/events`) baute das Suchfeld bei jeder Suche und jedem Filterwechsel neu auf (Suspense mit Schlüssel), der Text blieb, der Fokus ging verloren. Der Schlüssel entfällt: Eine neue Suche ist ein Übergang, die Seite zeigt den alten Stand, bis der neue da ist. Der Ladehinweis (EVL-01f) erscheint nur noch beim Öffnen der Seite, nicht mehr bei jedem Wechsel. e2e-Test in `event.spec.ts` (läuft nur in der CI). Keine Migration.
