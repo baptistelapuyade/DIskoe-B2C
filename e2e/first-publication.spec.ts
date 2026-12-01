@@ -160,7 +160,7 @@ async function createCompleteEvent(
         access_state: "provided",
         access_routes: [{ kind: "walk_in" }],
         atmosphere_state: "provided",
-        atmosphere_tags: ["warm"],
+        atmosphere_tags: ["Gemütlich"],
         event_image_use_id: useId,
       }),
     )
@@ -388,6 +388,51 @@ test.describe("first publication: profile and first event together", () => {
     await context.close();
   });
 
+  test("correcting the event after the question makes a new revision and the owner can submit again", async ({
+    browser,
+  }) => {
+    const oldRevision = first.revisionId;
+    const context = await germanContext(browser, { baseURL: BASE_URL });
+    const page = await context.newPage();
+
+    await clearMailbox(emails.owner);
+    await page.goto("/login");
+    await page.getByLabel("E-Mail-Adresse").fill(emails.owner);
+    await page.getByRole("button", { name: "Code senden" }).click();
+    await page
+      .getByLabel("Code aus der E-Mail")
+      .fill(await waitForCode(emails.owner));
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await page.waitForURL("**/organizer**", SLOW);
+
+    // The question is open: "Correct the detail" leads to the place step.
+    await page.goto(`/organizer/profiles/${profileId}/question/place`);
+    await page.getByLabel("Name des Ortes").fill("Halle 3 (Hof)");
+    await page.getByRole("button", { name: /^Weiter/ }).click();
+    await expect(page).toHaveURL(/\/submit\/confirm$/, SLOW);
+
+    // The submitted revision stays as it was; the correction is a new draft.
+    const draft = sql(
+      `select draft_revision_id from public.events where id = '${first.eventId}'`,
+    );
+    expect(draft).not.toBe(oldRevision);
+    expect(
+      sql(
+        `select place_name from public.event_revisions where id = '${oldRevision}'`,
+      ),
+    ).not.toBe("Halle 3 (Hof)");
+    expect(
+      sql(
+        `select place_name from public.event_revisions where id = '${draft}'`,
+      ),
+    ).toBe("Halle 3 (Hof)");
+
+    // The question belonged to the old revision: the owner is not sent back.
+    await page.goto(`/organizer/profiles/${profileId}/submit/confirm`);
+    await expect(page).toHaveURL(/\/submit\/confirm$/);
+    await context.close();
+  });
+
   test("after a change the owner submits again and the founder approves both", async ({
     browser,
   }) => {
@@ -417,7 +462,7 @@ test.describe("first publication: profile and first event together", () => {
           access_state: "provided",
           access_routes: [{ kind: "walk_in" }],
           atmosphere_state: "provided",
-          atmosphere_tags: ["warm"],
+          atmosphere_tags: ["Gemütlich"],
           event_image_use_id: first.useId,
         }),
       )

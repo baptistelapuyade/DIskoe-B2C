@@ -215,9 +215,11 @@ export async function createEventCopy(
   return eventId;
 }
 
-// Returns the revision that may be edited. A draft that is confirmed or
-// first-approved is frozen: editing it would change what the founder
-// approved. Then a new revision is created as a copy and becomes the draft.
+// Returns the revision that may be edited. A draft that is confirmed,
+// first-approved or handed in for review is frozen: editing it would change
+// what the founder approved or is looking at (the same rule as for the profile
+// draft). Then a new revision is created as a copy and becomes the draft; a
+// question about the old revision no longer counts for it.
 // A draft that does not exist yet (the first revision failed) is created.
 export async function ensureEditableEventDraft(
   supabase: Client,
@@ -231,7 +233,8 @@ export async function ensureEditableEventDraft(
   const frozen =
     current !== null &&
     (current.confirmed_at !== null ||
-      current.id === event.firstApprovedRevisionId);
+      current.id === event.firstApprovedRevisionId ||
+      (await wasEventSubmitted(supabase, event.id, current.id)));
 
   if (current && !frozen) {
     return { revisionId: current.id, created: false };
