@@ -409,6 +409,9 @@ test.describe("first publication: profile and first event together", () => {
     await page.goto(`/organizer/profiles/${profileId}/question/place`);
     await page.getByLabel("Name des Ortes").fill("Halle 3 (Hof)");
     await page.getByRole("button", { name: /^Weiter/ }).click();
+    await page.waitForTimeout(10000); // DIAG-TEMP
+    console.log("DIAG url", page.url()); // DIAG-TEMP
+    console.log("DIAG body", (await page.locator("body").innerText()).slice(0, 1500)); // DIAG-TEMP
     await expect(page).toHaveURL(/\/submit\/confirm$/, SLOW);
 
     // The submitted revision stays as it was; the correction is a new draft.
