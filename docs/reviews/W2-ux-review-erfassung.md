@@ -61,8 +61,8 @@ Alle fünf Entscheidungen sind in den Frames umgesetzt; der Founder prüft und s
 | Neu | Desktop | Mobil | Zweck |
 |---|---|---|---|
 | EVT-02e | 3278:22868 | 3278:23067 | Entscheidung bei Widerspruch zwischen Flyer und Text (W2-02), Auswahl per Radio, „Passt so“ erst nach Wahl |
-| EVT-00a2 | 3279:23090 | 3279:23146 | Start für weitere Events: ohne Fortschrittsleiste, anderer Einleitungstext (W2-05) |
-| EVT-00b2 | 3279:23194 | 3279:23345 | Material leer, weitere Events, ohne Fortschritt |
+| EVT-00a2 | 3279:23090 | 3279:23146 | Start für weitere Events: ohne Fortschrittsleiste, anderer Einleitungstext (W2-05). Die folgenden Schritte für weitere Events sind nicht einzeln gezeichnet; die Fortschrittsleiste entfällt dort beim Bau. |
+| EVT-00b2 | 3279:23194 | 3279:23345 | Nichts angegeben und „Auslesen“ gedrückt: Hinweis „Es fehlt noch etwas“ (Erstablauf, mit Fortschritt) |
 | EVT-00d2 | 3279:23519 | 3279:23664 | Auslesen dauert länger: Seite darf verlassen werden, Ergebnis liegt auf der Startseite (W2-06) |
 | EVT-00i2 | 3279:23867 | 3279:23984 | Datei zu groß und Datei-Format getrennt (zwei Fehlertexte statt einem) |
 | EVT-00k | – | 3279:24093 | Mobil: Flyer neben den Vorschlägen als Vollbild (W2-03) |
@@ -72,3 +72,9 @@ Geändert: 00c, 00d, 00g, 00h, 00i, 00j (Entfernen je Bild, drei Bilder), 02d (E
 Änderung am Design-System: Die Komponente „Image Upload“ (Seite 10) hat die neue Eigenschaft „Show remove button“, Standard aus. Bestehende Instanzen bleiben unverändert.
 
 Nicht gezeichnet: Konflikt-Varianten für Preis und Ort (gleiches Muster wie 02e), Fehler bei „Passt so“ ohne Auswahl in 02e, Vollbild-Ansicht des Flyers auf dem Desktop, Verhalten beim Scrollen (Flyer bleibt sichtbar), größerer Ladekreis in 00d.
+
+### Wording-Runde nach der Founder-Sicht (01.12.2026)
+- „Material“ ist als Bezeichnung entfallen (145 Textstellen in den Frames, Eyebrows, Überschriften, Buttons, Hinweise): jetzt „Flyer oder Text“ (Button „Flyer oder Text hinzufügen“ / „… auslesen“ / „… ändern“, Überschrift „Wir lesen deinen Flyer und Text“). „Datei“ wurde bewusst nicht gewählt, weil nur Bilder (JPG, PNG, WebP) angenommen werden; „Datei“ würde auch PDF oder Word erwarten lassen. Beim Bau können die Texte nach Eingabe variieren (nur Flyer, nur Text, beides).
+- Pille „Vorschlag aus Material“ nennt jetzt die Quelle: „Vorschlag aus deinem Flyer“, bei Widerspruch („Beginn“ in `EVT-02e`) „Vorschlag aus Flyer und Text“. „analysiert“ bewusst nicht verwendet (KI-Jargon, im Flow heißt es „Auslesen“).
+- Textfeld: Beschriftung „Text oder Zusatzinfos (freiwillig)“, Hinweis direkt am Feld: „Zum Beispiel deine Ankündigung oder Infos, die nicht auf dem Flyer stehen (Einlass, Eintritt, Line-up). Wir lesen beides zusammen.“ Es ist eine zweite Quelle, keine Anweisung an die KI: Der Text wird wie der Flyer ausgelesen, Ergebnisse bleiben Vorschläge, bei Widerspruch fragen wir (`EVT-00h`, `EVT-02e`). Anweisungen wie „kürze den Titel“ sind nicht vorgesehen.
+- Flyer-Vorschau in `EVT-00k` leicht abgerundet (Token `rounded-8`); gleiche Rundung (`rounded-6`) für die Flyer-Karten in `00g`, `00h`, `02d`, `04e` (Desktop und Mobil).
