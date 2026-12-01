@@ -1242,6 +1242,41 @@ Deutsch aus den Figma-Frames EVV-01 bis 05 und EVA-01 und 02; Englisch ist Vorsc
 | Z33.reopened.notice.line | Der Eventlink ist gleich geblieben. | The event link hasn’t changed. | EVV-06b, Hinweis (Erfolg), Zeile 2 |
 | Z33.cancelled.newDate | Neuen Termin setzen | Set a new date | EVA-02, Button (zweitrangig) |
 
+### Flyer oder Text: Texte nach Eingabe (Z37, Welle 2, Stand 01.12.2026)
+**Beschluss Founder 01.12.2026:** Die Texte des Flyer-Wegs nennen das, was die Organizer wirklich eingegeben haben: nur Flyer, nur Text oder beides. In Figma steht der Fall „beides“ (Beispiel mit Flyer und Text). Die englische Fassung ist ein **Vorschlag von Claude**. Alle übrigen Texte des Flyer-Wegs (Start, Formular, Datenschutzabsatz, Fehler, Buttons) bekommen ihre IDs beim Bau; sie sind in beiden Fällen gleich und sprechen allgemein von „Flyer oder Text“.
+
+**Regel für die Variante:** Maßgeblich ist die Eingabe der laufenden Auslesung: mindestens ein Bild und kein Text → `flyer`; Text und kein Bild → `text`; beides → `both`. Die Pille je Feld (`Z37.suggestion.source`) folgt der Fundstelle des Werts: nur im Flyer → `flyer`, nur im Text → `text`, in beiden (gleich oder widersprüchlich) → `both`. Unbekannt oder nicht gefunden bekommt keine Pille (UX-04, UX-06).
+
+| ID | Deutsch | English | Wo |
+|---|---|---|---|
+| Z37.read.eyebrow.flyer | Flyer · Auslesen | Flyer · Reading | EVT-00d/00d2, Eyebrow |
+| Z37.read.eyebrow.text | Text · Auslesen | Text · Reading | EVT-00d/00d2, Eyebrow |
+| Z37.read.eyebrow.both | Flyer und Text · Auslesen | Flyer and text · Reading | EVT-00d/00d2, Eyebrow |
+| Z37.read.title.flyer | Wir lesen deinen Flyer | We’re reading your flyer | EVT-00d, Überschrift |
+| Z37.read.title.text | Wir lesen deinen Text | We’re reading your text | EVT-00d, Überschrift |
+| Z37.read.title.both | Wir lesen deinen Flyer und Text | We’re reading your flyer and text | EVT-00d, Überschrift |
+| Z37.read.progress.flyer | Dein Flyer wird gelesen … | Your flyer is being read … | EVT-00d, Ladezeile |
+| Z37.read.progress.text | Dein Text wird gelesen … | Your text is being read … | EVT-00d, Ladezeile |
+| Z37.read.progress.both | Flyer und Text werden gelesen … | Your flyer and text are being read … | EVT-00d, Ladezeile |
+| Z37.read.slow.progress.flyer | Dein Flyer wird noch gelesen … | Your flyer is still being read … | EVT-00d2, Ladezeile |
+| Z37.read.slow.progress.text | Dein Text wird noch gelesen … | Your text is still being read … | EVT-00d2, Ladezeile |
+| Z37.read.slow.progress.both | Flyer und Text werden noch gelesen … | Your flyer and text are still being read … | EVT-00d2, Ladezeile |
+| Z37.read.slow.line.flyer | Du kannst weiter warten oder das Event von Hand eintragen. Dein Flyer geht nicht verloren. | You can keep waiting or enter the event by hand. Your flyer isn’t lost. | EVT-00d2, Hinweis (Warnung), Zeile 2 |
+| Z37.read.slow.line.text | Du kannst weiter warten oder das Event von Hand eintragen. Dein Text geht nicht verloren. | You can keep waiting or enter the event by hand. Your text isn’t lost. | EVT-00d2, Hinweis (Warnung), Zeile 2 |
+| Z37.read.slow.line.both | Du kannst weiter warten oder das Event von Hand eintragen. Dein Flyer und dein Text gehen nicht verloren. | You can keep waiting or enter the event by hand. Your flyer and text aren’t lost. | EVT-00d2, Hinweis (Warnung), Zeile 2 |
+| Z37.read.unavailable.flyer | Dein Flyer ist gespeichert. Es ist nichts verloren. | Your flyer is saved. Nothing is lost. | EVT-00e, Hinweis |
+| Z37.read.unavailable.text | Dein Text ist gespeichert. Es ist nichts verloren. | Your text is saved. Nothing is lost. | EVT-00e, Hinweis |
+| Z37.read.unavailable.both | Dein Flyer und dein Text sind gespeichert. Es ist nichts verloren. | Your flyer and text are saved. Nothing is lost. | EVT-00e, Hinweis |
+| Z37.read.empty.flyer | In deinem Flyer konnten wir keine Eventangaben erkennen. | We couldn’t find any event details in your flyer. | EVT-00f, Hinweis |
+| Z37.read.empty.text | In deinem Text konnten wir keine Eventangaben erkennen. | We couldn’t find any event details in your text. | EVT-00f, Hinweis |
+| Z37.read.empty.both | In deinem Flyer und Text konnten wir keine Eventangaben erkennen. | We couldn’t find any event details in your flyer and text. | EVT-00f, Hinweis |
+| Z37.suggestion.source.flyer | Vorschlag aus deinem Flyer | Suggestion from your flyer | EVT-01d/02d/02e/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
+| Z37.suggestion.source.text | Vorschlag aus deinem Text | Suggestion from your text | EVT-01d/02d/02e/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
+| Z37.suggestion.source.both | Vorschlag aus Flyer und Text | Suggestion from flyer and text | EVT-01d/02d/02e/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
+| Z37.result.eyebrow.flyer | Flyer · Ergebnis | Flyer · Result | EVT-00g/00h, Eyebrow |
+| Z37.result.eyebrow.text | Text · Ergebnis | Text · Result | EVT-00g/00h, Eyebrow |
+| Z37.result.eyebrow.both | Flyer und Text · Ergebnis | Flyer and text · Result | EVT-00g/00h, Eyebrow |
+
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.
 
