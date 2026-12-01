@@ -240,9 +240,11 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
     const parsed = parseEventInput(inputFromValues(merged));
 
     if (!parsed.ok) {
+      console.error("DIAG-TEMP parse", JSON.stringify(parsed.errors)); // DIAG-TEMP
       return FAILED;
     }
 
+    console.error("DIAG-TEMP before ensure"); // DIAG-TEMP
     const { revisionId } = await ensureEditableEventDraft(
       supabase,
       userId,
