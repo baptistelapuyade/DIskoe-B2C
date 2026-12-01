@@ -1297,14 +1297,10 @@ export const en: Record<MessageId, string> = {
   "Z23.late.introMissing": "Short introduction still missing.",
   "Z23.late.link": "Link: {url}",
   "Z23.late.contact": "Contact: {contact}",
-  "Z23.late.publishNote":
-    "Until you publish, the current public version stays visible.",
-  "Z23.late.published": "Your profile is published.",
-  "Z23.late.inReview":
-    "Submitted. DISKOE is reviewing your profile. It goes public once approved.",
-  "Z23.late.question": "DISKOE has a question about this version:",
-  "Z23.late.questionLink": "View the question",
   "Z23.late.imageTitle": "Image not public yet",
+  "Z23.late.imageNotice": "The profile image isn’t public yet.",
+  "Z23.late.imageLine":
+    "Your profile is live, the image is still being copied. Try again.",
   "Z36.publish.eyebrow": "New event · Publish",
   "Z36.publish.title": "Publish the new event?",
   "Z36.publish.lead":
@@ -1327,4 +1323,8 @@ export const en: Record<MessageId, string> = {
   "Z36.image.retry": "Publish the image again",
   "Z36.image.pending": "Trying …",
   "Z36.image.fail": "The image couldn’t be published. Try again later.",
+  "Z37.home.eyebrow": "DISKOE B2C Alpha",
+  "Z37.home.title": "The technical foundation is in place.",
+  "Z37.home.lead": "Features are added in separate, reviewable steps.",
+  "Z37.picker.title": "Which profile is it for?",
 };
