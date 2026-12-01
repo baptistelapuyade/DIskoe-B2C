@@ -258,6 +258,7 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
       .select("id");
 
     if (error || !data || data.length !== 1) {
+      console.error("DIAG-TEMP update", error?.code, error?.message, data?.length); // DIAG-TEMP
       return FAILED;
     }
 
@@ -279,6 +280,7 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
       throw error;
     }
 
+    console.error("DIAG-TEMP save failed", error instanceof Error ? error.message : String(error)); // DIAG-TEMP
     return FAILED;
   }
 }
