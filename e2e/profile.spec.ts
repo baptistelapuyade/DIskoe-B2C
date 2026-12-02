@@ -349,8 +349,13 @@ test.describe("profile editor, preview and hand-in", () => {
       ),
     ).toBe("1");
 
+    // A profile in review has no preview of its own: the address leads to the
+    // read-only submitted version (PRF-02).
     await page.goto(previewUrl());
-    await expect(page.getByText(/In Prüfung/).first()).toBeVisible();
+    await expect(page).toHaveURL(/\/submitted$/, { timeout: 20_000 });
+    await expect(
+      page.getByText("Diese Fassung wird gerade geprüft."),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Zur Prüfung einreichen" })).toHaveCount(0);
 
     // The start page says what is going on and that nothing is left to do.

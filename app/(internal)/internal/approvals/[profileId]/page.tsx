@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 
 import {
   ApproveForm,
+  GapList,
   QuestionForm,
   ResendMailForm,
   RetryImageFounderForm,
 } from "@/components/profile/approve-form";
-import { GapList } from "@/components/profile/status";
 import { requireFounder } from "@/lib/auth/server";
 import { FORMAT_LABEL } from "@/lib/domain/event-publication";
 import {

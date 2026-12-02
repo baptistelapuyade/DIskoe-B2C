@@ -1441,12 +1441,9 @@ Die Seite `/organizer/profiles/[id]/preview` zeigt nach der Einreichung (in Prü
 | Z23.late.introMissing | Kurzvorstellung fehlt noch. | Short introduction still missing. | wie oben |
 | Z23.late.link | Link: {url} | Link: {url} | wie oben |
 | Z23.late.contact | Kontakt: {contact} | Contact: {contact} | wie oben |
-| Z23.late.publishNote | Bis du veröffentlichst, bleibt der bisherige öffentliche Stand sichtbar. | Until you publish, the current public version stays visible. | wie oben |
-| Z23.late.published | Dein Profil ist veröffentlicht. | Your profile is published. | wie oben |
-| Z23.late.inReview | Eingereicht. DISKOE prüft dein Profil. Mit der Freigabe wird es öffentlich. | Submitted. DISKOE is reviewing your profile. It goes public once approved. | wie oben |
-| Z23.late.question | DISKOE hat eine Frage zu diesem Stand: | DISKOE has a question about this version: | wie oben |
-| Z23.late.questionLink | Frage ansehen | View the question | wie oben |
 | Z23.late.imageTitle | Bild noch nicht öffentlich | Image not public yet | wie oben |
+| Z23.late.imageNotice | Das Profilbild ist noch nicht öffentlich. | The profile image isn’t public yet. | Hinweis über „Bild noch einmal veröffentlichen“ (kein Frame; Vorschlag, 01.12.2026) |
+| Z23.late.imageLine | Dein Profil ist live, das Bild wird noch kopiert. Versuche es noch einmal. | Your profile is live, the image is still being copied. Try again. | wie oben |
 
 ### Weiteres Event veröffentlichen (Z36, Welle 1, NACH-17 und NACH-18, Stand 27.11.2026)
 
@@ -1472,3 +1469,14 @@ Die Frames `NACH-17` (2855:38933) und `NACH-18` (2896:735, vorher S5-C und S5-F)
 | Z36.image.retry | Bild noch einmal veröffentlichen | Publish the image again | wie oben, Button |
 | Z36.image.pending | Versuche es … | Trying … | wie oben, Button während der Anfrage |
 | Z36.image.fail | Das Bild konnte nicht veröffentlicht werden. Versuche es später noch einmal. | The image couldn’t be published. Try again later. | wie oben, Fehlerzeile |
+
+### Platzhalter und Profilauswahl (Z37, Welle 1, Stand 01.12.2026)
+
+Zwei Seiten ohne Figma-Frame, deren feste deutsche Texte jetzt im Katalog stehen. Der Wortlaut ist der bisherige Code; die Startseite ist ein Platzhalter, ihr Inhalt ist nicht entschieden.
+
+| ID | Deutsch | Englisch | Quelle |
+|---|---|---|---|
+| Z37.home.eyebrow | DISKOE B2C Alpha | DISKOE B2C Alpha | Startseite `/` (Platzhalter, bisheriger Code) |
+| Z37.home.title | Das technische Grundgerüst steht. | The technical foundation is in place. | wie oben |
+| Z37.home.lead | Fachfunktionen werden in eigenen, überprüfbaren Schritten ergänzt. | Features are added in separate, reviewable steps. | wie oben |
+| Z37.picker.title | Für welches Profil? | Which profile is it for? | Auswahl bei „Neues Event“ mit mehreren Profilen (kein Frame, bisheriger Code) |

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { QUESTION_AREAS } from "@/lib/domain/question-area";
+import { describeGaps, type GapCode } from "@/lib/domain/profile-publication";
 
 import type { FormState } from "@/app/(organizer)/organizer/profiles/[profileId]/actions";
 
@@ -146,9 +147,8 @@ export function QuestionForm({
         aria-describedby="question-help"
       />
       <p id="question-help" className="text-muted-foreground text-sm">
-        Höchstens 500 Zeichen inklusive der betroffenen Stelle. Profil und
-        Event bleiben privat. Der Organizer
-        korrigiert und reicht erneut ein.
+        Höchstens 500 Zeichen inklusive der betroffenen Stelle. Profil und Event
+        bleiben privat. Der Organizer korrigiert und reicht erneut ein.
       </p>
       <button
         type="submit"
@@ -215,5 +215,21 @@ export function ResendMailForm({
       </button>
       <Result state={state} />
     </form>
+  );
+}
+
+// The gaps of a draft, in the founder's review (internal area, German only).
+export function GapList({ gaps }: { gaps: GapCode[] }) {
+  if (gaps.length === 0) return null;
+
+  return (
+    <div className="rounded-md bg-[var(--warning-soft)] p-4" role="note">
+      <p className="font-medium">Das fehlt noch:</p>
+      <ul className="mt-2 list-disc pl-5">
+        {describeGaps(gaps).map((gap) => (
+          <li key={gap.code}>{gap.message}</li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -18,22 +18,12 @@ const ROOT = join(__dirname, "..", "..");
 const SCAN_DIRS = ["app", "components", "lib"];
 
 const LEGACY: Record<string, string> = {
-  // Old wireframe pages, replaced by their Figma flows (see docs/STATUS.md).
-  "app/(organizer)/organizer/events/[eventId]/edit/page.tsx": "draft hub",
-  "app/(organizer)/organizer/profiles/[profileId]/status/page.tsx":
-    "profile status",
-  "app/(organizer)/organizer/profiles/[profileId]/actions.ts":
-    "profile actions",
-  "components/profile/status.tsx": "profile status",
-  "components/profile/forms.tsx": "profile forms",
-  "components/profile/approve-form.tsx": "founder area",
   // Founder area (internal), German until the Founder-Bereich is built.
+  "components/profile/approve-form.tsx": "founder area",
   "app/(internal)/internal/approvals/page.tsx": "founder area",
   "app/(internal)/internal/approvals/actions.ts": "founder area",
   "app/(internal)/internal/approvals/[profileId]/page.tsx": "founder area",
   "lib/profile/founder.ts": "founder area",
-  "app/page.tsx": "start page",
-  "app/(organizer)/organizer/events/new/page.tsx": "profile picker",
   // Legal texts: German is the authoritative version, English follows.
   "lib/legal/texts.ts": "legal texts",
   // Domain helpers with German messages, moved with the screens that use them.
