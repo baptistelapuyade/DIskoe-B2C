@@ -137,7 +137,18 @@ export type ParseOutcome = {
 };
 
 // Control characters and the two Unicode line separators.
-const CONTROL_CHARS = /[\u0000-\u001f\u007f\u2028\u2029]+/g;
+// Built from char codes, not written as escapes: some deploy paths turn the
+// escape text into raw characters, and a raw U+2028 in a regex literal breaks
+// the parser.
+const CONTROL_CHARS = new RegExp(
+  "[" +
+    String.fromCharCode(0x00) +
+    "-" +
+    String.fromCharCode(0x1f) +
+    String.fromCharCode(0x7f, 0x2028, 0x2029) +
+    "]+",
+  "g",
+);
 
 const UNANSWERED = { state: "unanswered" } as const;
 
