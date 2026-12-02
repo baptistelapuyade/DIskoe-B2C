@@ -502,6 +502,21 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
     sql(`select publication_state from public.events where id = '${eventId}'`),
   ).toBe("private");
 
+  // The search box keeps focus and text while the list changes under it: the
+  // new list replaces the old one, the box is not rebuilt.
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeEditable(SLOW);
+  await search.click();
+  await page.keyboard.type("Zzzz");
+  await expect(page).toHaveURL(/q=Zzzz/, SLOW);
+  await expect(page.getByText(TITLE, { exact: true })).toHaveCount(0, SLOW);
+  await expect(search).toBeFocused();
+  await page.keyboard.type("y");
+  await expect(page).toHaveURL(/q=Zzzzy/, SLOW);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("Zzzzy");
+  await page.goto("/organizer/events");
+
   // 13. Another organizer cannot reach the draft or any of its pages.
   for (const path of [
     "edit",
