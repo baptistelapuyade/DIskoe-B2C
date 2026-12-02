@@ -1695,7 +1695,9 @@ insert into tests.expected_col_grants values
   ('authenticated', 'media_uses', 'INSERT', array['asset_id','profile_id','event_id','role','alt_text','crop']),
   ('authenticated', 'media_uses', 'UPDATE', array['alt_text','crop','confirmed_at','confirmed_by']),
   ('anon',          'media_uses', 'SELECT', array['id','public_object_path','confirmed_at','crop']),
-  ('authenticated', 'publication_audit', 'SELECT', array['id','entity_type','entity_id','revision_id','action','created_at']);
+  ('authenticated', 'publication_audit', 'SELECT', array['id','entity_type','entity_id','revision_id','action','created_at']),
+  ('authenticated', 'capture_runs', 'SELECT', array['id','owner_id','profile_id','event_id','event_linked_at','status','source_text','result','model','error_code','attempts','claimed_at','finished_at','created_at','updated_at']),
+  ('authenticated', 'capture_run_flyers', 'SELECT', array['run_id','position','asset_id']);
 
 select tests.expect_count($q$
   select g.grantee, g.rel, c.col, g.priv
@@ -1789,7 +1791,9 @@ insert into tests.expected_exec values
   ('public', 'change_profile_slug'), ('app_private', 'profile_links_valid'),
   ('public', 'withdraw_submission'), ('public', 'discard_profile_draft'),
   ('public', 'discard_event_draft'), ('public', 'discard_event_changes'),
-  ('app_private', 'private_media_unreferenced');
+  ('app_private', 'private_media_unreferenced'),
+  ('public', 'create_capture_run'), ('public', 'discard_capture_run'),
+  ('public', 'link_capture_run_event');
 select tests.expect_count($q$
   select n.nspname, p.proname
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1868,7 +1872,9 @@ insert into tests.expected_policies values
   ('media_uses', 'media_uses_update_owner'),
   ('publication_audit', 'publication_audit_select'),
   ('review_requests', 'review_requests_select'),
-  ('profile_mails', 'profile_mails_select_founder');
+  ('profile_mails', 'profile_mails_select_founder'),
+  ('capture_runs', 'capture_runs_select_own'),
+  ('capture_run_flyers', 'capture_run_flyers_select_own');
 select tests.expect_count($q$
   select tablename, policyname from pg_policies where schemaname = 'public'
   except select tablename, policyname from tests.expected_policies
@@ -1938,7 +1944,15 @@ insert into tests.expected_objects values
   ('table', 'public', 'auth_code_attempts'),
   ('function', 'public', 'auth_code_status'),
   ('function', 'public', 'auth_code_fail'),
-  ('function', 'public', 'auth_code_clear');
+  ('function', 'public', 'auth_code_clear'),
+  ('table', 'public', 'capture_runs'), ('table', 'public', 'capture_run_flyers'),
+  ('function', 'public', 'create_capture_run'),
+  ('function', 'public', 'discard_capture_run'),
+  ('function', 'public', 'link_capture_run_event'),
+  ('function', 'public', 'claim_capture_run'),
+  ('function', 'public', 'finish_capture_run'),
+  ('function', 'public', 'purge_capture_runs'),
+  ('function', 'app_private', 'touch_capture_run_for_event');
 
 select tests.expect_count($q$
   select case c.relkind when 'r' then 'table' when 'v' then 'view'
@@ -2439,6 +2453,217 @@ select tests.expect_true(format('select published_revision_id = %L from public.e
 select public.publish_event(:'el', :'evl3', :'evl1', :'sv', 'scheduled', true, true, :'v1');
 select tests.expect_true(format('select published_revision_id = %L from public.events where id = %L', :'evl3', :'el'),
   'the page that showed the current stand publishes it');
+select tests.as_superuser();
+
+-- ===========================================================================
+-- 10. Capture runs (Welle 2, Slice 1): flyer and text reading
+-- ===========================================================================
+select tests.as_superuser();
+insert into public.media_assets (uploader_id, private_object_path, mime_type)
+values (:'uid_a', :'uid_a' || '/cap-1.jpg', 'image/jpeg') returning id as ca1 \gset
+insert into public.media_assets (uploader_id, private_object_path, mime_type)
+values (:'uid_a', :'uid_a' || '/cap-2.png', 'image/png') returning id as ca2 \gset
+insert into public.media_assets (uploader_id, private_object_path, mime_type)
+values (:'uid_a', :'uid_a' || '/cap-3.webp', 'image/webp') returning id as ca3 \gset
+insert into public.media_assets (uploader_id, private_object_path, mime_type)
+values (:'uid_a', :'uid_a' || '/cap-4.jpg', 'image/jpeg') returning id as ca4 \gset
+insert into public.media_assets (uploader_id, private_object_path, mime_type)
+values (:'uid_b', :'uid_b' || '/cap-b.jpg', 'image/jpeg') returning id as cb1 \gset
+
+-- Input checks
+select tests.as_user(:'uid_a');
+select tests.expect_error(format('select public.create_capture_run(%L, %L::uuid[], null)', :'pa', '{}'),
+  '22023', 'a reading needs a flyer or a text', 'no_input');
+select tests.expect_error(format('select public.create_capture_run(%L, %L::uuid[], %L)', :'pa', '{}', '   '),
+  '22023', 'a blank text is no input', 'no_input');
+select tests.expect_error(format('select public.create_capture_run(%L, array[%L,%L,%L,%L]::uuid[], null)', :'pa', :'ca1', :'ca2', :'ca3', :'ca4'),
+  '22023', 'at most three flyers', 'too_many_images');
+select tests.expect_error(format('select public.create_capture_run(%L, %L::uuid[], repeat(%L, 20001))', :'pa', '{}', 'x'),
+  '22023', 'the text has a limit', 'text_too_long');
+select tests.expect_error(format('select public.create_capture_run(%L, array[%L]::uuid[], null)', :'pa', :'cb1'),
+  '22023', 'a flyer of another user is refused', 'asset_invalid');
+select tests.expect_error(format('select public.create_capture_run(%L, array[%L,%L]::uuid[], null)', :'pa', :'ca1', :'ca1'),
+  '22023', 'the same flyer twice is refused', 'asset_invalid');
+select tests.expect_error(format('select public.create_capture_run(%L, array[%L]::uuid[], null)', :'pb', :'ca1'),
+  '42501', 'a profile of another owner is refused');
+select tests.as_anon();
+select tests.expect_error(format('select public.create_capture_run(%L, %L::uuid[], %L)', :'pa', '{}', 'Text'),
+  '42501', 'anon cannot start a reading');
+
+-- Starting a reading
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pa', array[:'ca1', :'ca2']::uuid[], '  Fr 20.11., Einlass 21 Uhr  ') as run1 \gset
+select public.create_capture_run(:'pa', '{}'::uuid[], 'Only a text') as run2 \gset
+select public.create_capture_run(:'pa', array[:'ca3']::uuid[], null) as run3 \gset
+select tests.expect_true(format($q$select status = 'queued' and source_text = 'Fr 20.11., Einlass 21 Uhr' and attempts = 0 and result is null from public.capture_runs where id = %L$q$, :'run1'),
+  'a new run is queued and keeps the trimmed text');
+select tests.expect_true(format($q$select count(*) = 2 and min(position) = 1 and max(position) = 2 from public.capture_run_flyers where run_id = %L$q$, :'run1'),
+  'the flyers keep their order');
+select tests.expect_count('select id from public.capture_runs', 3, 'A sees the own runs');
+
+-- Access
+select tests.as_user(:'uid_b');
+select tests.expect_count('select id from public.capture_runs', 0, 'B sees no run of A');
+select tests.expect_count('select run_id from public.capture_run_flyers', 0, 'B sees no flyer link of A');
+select tests.as_superuser();
+select tests.as_user(:'uid_f');
+select tests.expect_count('select id from public.capture_runs', 0, 'the founder has no read access to the material');
+select tests.as_anon();
+select tests.expect_error('select id from public.capture_runs', '42501', 'anon cannot read runs');
+select tests.as_user(:'uid_a');
+select tests.expect_error(format('insert into public.capture_runs (owner_id, profile_id, source_text) values (%L, %L, %L)', :'uid_a', :'pa', 'x'),
+  '42501', 'no direct insert of a run');
+select tests.expect_error(format($q$update public.capture_runs set status = 'done' where id = %L$q$, :'run1'),
+  '42501', 'no direct update of a run');
+select tests.expect_error(format('delete from public.capture_runs where id = %L', :'run1'),
+  '42501', 'no direct delete of a run');
+select tests.expect_error(format('insert into public.capture_run_flyers (run_id, position, asset_id) values (%L, 3, %L)', :'run1', :'ca3'),
+  '42501', 'no direct insert of a flyer link');
+select tests.expect_error(format('select public.claim_capture_run(%L)', :'run1'),
+  '42501', 'an owner cannot claim a run');
+select tests.expect_error(format($q$select public.finish_capture_run(%L, 'done', '{}'::jsonb, 'm', null)$q$, :'run1'),
+  '42501', 'an owner cannot finish a run');
+select tests.expect_error('select public.purge_capture_runs()', '42501', 'an owner cannot purge');
+
+-- The worker (service role)
+select tests.as_superuser();
+set role service_role;
+select tests.expect_true(format($q$select status = 'running' and attempts = 1 and claimed_at is not null from public.claim_capture_run(%L)$q$, :'run1'),
+  'the worker claims a queued run');
+select tests.expect_true(format('select id is null from public.claim_capture_run(%L)', :'run1'),
+  'a run that is running is not claimed twice');
+select tests.expect_true(format('select id is null from public.claim_capture_run(%L)', '00000000-0000-0000-0000-000000000000'),
+  'an unknown run is not claimed');
+select tests.expect_error(format($q$select public.finish_capture_run(%L, 'running', null, 'm', null)$q$, :'run1'),
+  '22023', 'a run cannot be finished as running');
+select tests.expect_true(format($q$select public.finish_capture_run(%L, 'done', '{"fields":{"title":{"value":"x"}}}'::jsonb, 'test-model', null)$q$, :'run1'),
+  'the worker finishes the run with a result');
+select tests.expect_true(format($q$select not public.finish_capture_run(%L, 'done', '{}'::jsonb, 'm', null)$q$, :'run1'),
+  'a finished run cannot be finished again');
+select tests.expect_true(format('select id is null from public.claim_capture_run(%L)', :'run1'),
+  'a finished run is not claimed');
+-- empty, failed and the checks
+select public.claim_capture_run(:'run2');
+select tests.expect_error(format($q$select public.finish_capture_run(%L, 'done', null, 'm', null)$q$, :'run2'),
+  '23514', 'a finished reading needs a result');
+select tests.expect_error(format($q$select public.finish_capture_run(%L, 'failed', null, 'm', 'bogus')$q$, :'run2'),
+  '23514', 'a failure needs a known code');
+select tests.expect_true(format($q$select public.finish_capture_run(%L, 'empty', null, 'test-model', null)$q$, :'run2'),
+  'a reading that found nothing ends as empty');
+select tests.expect_true(format($q$select status = 'empty' and result is null and finished_at is not null from public.capture_runs where id = %L$q$, :'run2'),
+  'the empty run has no result');
+-- stale claims and attempts
+select public.claim_capture_run(:'run3');
+select tests.expect_true(format('select id is null from public.claim_capture_run(%L)', :'run3'),
+  'a recent claim of another worker blocks');
+reset role;
+update public.capture_runs set claimed_at = now() - interval '11 minutes' where id = :'run3';
+set role service_role;
+select tests.expect_true(format('select attempts = 2 from public.claim_capture_run(%L)', :'run3'),
+  'a stale claim can be taken over');
+reset role;
+update public.capture_runs set claimed_at = now() - interval '11 minutes' where id = :'run3';
+set role service_role;
+select tests.expect_true(format('select attempts = 3 from public.claim_capture_run(%L)', :'run3'),
+  'the third attempt is the last');
+reset role;
+update public.capture_runs set claimed_at = now() - interval '11 minutes' where id = :'run3';
+set role service_role;
+select tests.expect_true(format('select id is null from public.claim_capture_run(%L)', :'run3'),
+  'no fourth attempt');
+reset role;
+select tests.expect_true(format($q$select status = 'failed' and error_code = 'too_many_attempts' and finished_at is not null from public.capture_runs where id = %L$q$, :'run3'),
+  'the run ends as failed after three attempts');
+
+-- The owner sees the outcome
+select tests.as_user(:'uid_a');
+select tests.expect_true(format($q$select result #>> '{fields,title,value}' = 'x' and model = 'test-model' from public.capture_runs where id = %L$q$, :'run1'),
+  'the owner reads the result');
+select tests.expect_true(format($q$select status = 'failed' and error_code = 'too_many_attempts' from public.capture_runs where id = %L$q$, :'run3'),
+  'the owner reads the failure');
+
+-- Linking to an event draft
+select tests.expect_error(format('select public.link_capture_run_event(%L, %L)', :'run3', :'el'),
+  'DK003', 'a failed run cannot be linked');
+select tests.as_user(:'uid_b');
+select tests.expect_error(format('select public.link_capture_run_event(%L, %L)', :'run1', :'el'),
+  '42501', 'B cannot link the run of A');
+select tests.as_user(:'uid_a');
+select tests.expect_error(format('select public.link_capture_run_event(%L, %L)', :'run1', '00000000-0000-0000-0000-000000000000'),
+  '42501', 'an unknown event cannot be linked');
+select public.link_capture_run_event(:'run1', :'el');
+select tests.expect_true(format('select event_id = %L and event_linked_at is not null from public.capture_runs where id = %L', :'el', :'run1'),
+  'the run is linked to the event');
+select tests.expect_error(format('select public.link_capture_run_event(%L, %L)', :'run1', :'el'),
+  'DK003', 'a run is linked once');
+
+-- Every change of the event draft counts as a change of the material
+select tests.as_superuser();
+alter table public.capture_runs disable trigger capture_runs_touch_updated_at;
+update public.capture_runs set updated_at = now() - interval '40 days' where id = :'run1';
+alter table public.capture_runs enable trigger capture_runs_touch_updated_at;
+select tests.expect_true(format($q$select updated_at < now() - interval '39 days' from public.capture_runs where id = %L$q$, :'run1'), 'fixture: the run looks 40 days old');
+select tests.as_user(:'uid_a');
+select tests.new_event_image_use(:'el', true) as use_c1 \gset
+select tests.ev_insert(:'el', :'use_c1', '{"title":"Capture touch"}') as evc1 \gset
+select tests.as_superuser();
+select tests.expect_true(format('select updated_at > now() - interval ''1 minute'' from public.capture_runs where id = %L', :'run1'),
+  'a new draft revision of the event renews the retention clock');
+
+-- Retention
+select tests.expect_count(format('select 1 from public.event_revisions where id = %L', :'evc1'), 1,
+  'the extra revision exists (fixture check)');
+set role service_role;
+select tests.expect_true($q$select cardinality(public.purge_capture_runs()) = 2$q$,
+  'purge removes the run whose event is published and returns its two files');
+reset role;
+select tests.expect_count(format('select id from public.capture_runs where id = %L', :'run1'), 0,
+  'the run of a published event is gone');
+select tests.expect_count(format('select run_id from public.capture_run_flyers where run_id = %L', :'run1'), 0,
+  'its flyer links are gone');
+select tests.expect_count(format('select id from public.media_assets where id in (%L, %L)', :'ca1', :'ca2'), 0,
+  'its unused originals are gone');
+select tests.expect_count(format('select id from public.capture_runs where id in (%L, %L)', :'run2', :'run3'), 2,
+  'recent unlinked runs stay');
+
+-- Old runs go; a flyer chosen as event image stays
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pa', array[:'ca4']::uuid[], null) as run4 \gset
+insert into public.media_uses (asset_id, event_id, role, alt_text)
+values (:'ca4', :'el', 'event_image', 'Chosen flyer');
+select tests.as_superuser();
+alter table public.capture_runs disable trigger capture_runs_touch_updated_at;
+update public.capture_runs set updated_at = now() - interval '31 days' where id in (:'run2', :'run4');
+alter table public.capture_runs enable trigger capture_runs_touch_updated_at;
+set role service_role;
+select tests.expect_true($q$select cardinality(public.purge_capture_runs()) = 0$q$,
+  'old runs go, but no file that is used as event image');
+reset role;
+select tests.expect_count(format('select id from public.capture_runs where id in (%L, %L)', :'run2', :'run4'), 0,
+  'runs older than 30 days are gone');
+select tests.expect_count(format('select id from public.media_assets where id = %L', :'ca4'), 1,
+  'a flyer chosen as event image is kept');
+
+-- Throwing a run away
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pa', '{}'::uuid[], 'Discard me') as run5 \gset
+select tests.as_user(:'uid_b');
+select tests.expect_error(format('select public.discard_capture_run(%L)', :'run5'), '42501',
+  'B cannot discard the run of A');
+select tests.as_user(:'uid_a');
+select tests.expect_true(format('select cardinality(public.discard_capture_run(%L)) = 0', :'run5'),
+  'the owner discards a text-only run');
+select tests.expect_count(format('select id from public.capture_runs where id = %L', :'run5'), 0,
+  'the discarded run is gone');
+select tests.expect_error(format('select public.discard_capture_run(%L)', :'run5'), '42501',
+  'a discarded run cannot be discarded again');
+select tests.as_superuser();
+insert into public.media_assets (uploader_id, private_object_path, mime_type)
+values (:'uid_a', :'uid_a' || '/cap-5.jpg', 'image/jpeg') returning id as ca5 \gset
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pa', array[:'ca5']::uuid[], null) as run6 \gset
+select tests.expect_true(format($q$select public.discard_capture_run(%L) = array[%L]$q$, :'run6', :'uid_a' || '/cap-5.jpg'),
+  'discarding returns the path of the original that nobody uses any more');
 select tests.as_superuser();
 
 -- ===========================================================================
