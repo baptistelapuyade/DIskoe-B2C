@@ -60,3 +60,9 @@ content_path = "./supabase/templates/magic_link.html"
 [auth.email.template.confirmation]
 subject = "Your DISKOE sign-in code / Dein DISKOE-Anmeldecode"
 content_path = "./supabase/templates/confirmation.html"
+
+# Reading of flyers and texts (Welle 2). The function checks its own secret
+# header (CAPTURE_WORKER_SECRET); callers are the app and pg_cron, not signed-in
+# users, so there is no JWT to verify.
+[functions.capture-worker]
+verify_jwt = false

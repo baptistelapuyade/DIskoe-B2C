@@ -1952,7 +1952,9 @@ insert into tests.expected_objects values
   ('function', 'public', 'claim_capture_run'),
   ('function', 'public', 'finish_capture_run'),
   ('function', 'public', 'purge_capture_runs'),
-  ('function', 'app_private', 'touch_capture_run_for_event');
+  ('function', 'app_private', 'touch_capture_run_for_event'),
+  ('function', 'public', 'release_capture_run'),
+  ('function', 'app_private', 'call_capture_worker');
 
 select tests.expect_count($q$
   select case c.relkind when 'r' then 'table' when 'v' then 'view'
@@ -2665,6 +2667,126 @@ select public.create_capture_run(:'pa', array[:'ca5']::uuid[], null) as run6 \gs
 select tests.expect_true(format($q$select public.discard_capture_run(%L) = array[%L]$q$, :'run6', :'uid_a' || '/cap-5.jpg'),
   'discarding returns the path of the original that nobody uses any more');
 select tests.as_superuser();
+
+-- ===========================================================================
+-- 10b. Worker support (Welle 2, Slice 2): release and the call of the function
+-- ===========================================================================
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pa', '{}'::uuid[], 'Release me') as run7 \gset
+select tests.expect_error(format('select public.release_capture_run(%L)', :'run7'), '42501',
+  'an owner cannot release a run');
+select tests.as_anon();
+select tests.expect_error(format('select public.release_capture_run(%L)', :'run7'), '42501',
+  'anon cannot release a run');
+select tests.as_superuser();
+set role service_role;
+select tests.expect_true(format('select not public.release_capture_run(%L)', :'run7'),
+  'a run that is only queued is not released');
+select public.claim_capture_run(:'run7');
+select tests.expect_true(format('select public.release_capture_run(%L)', :'run7'),
+  'a running run goes back to the queue');
+reset role;
+select tests.expect_true(format($q$select status = 'queued' and claimed_at is null and attempts = 1 and finished_at is null from public.capture_runs where id = %L$q$, :'run7'),
+  'the released run is queued, keeps its attempt count and has no claim');
+set role service_role;
+select tests.expect_true(format('select attempts = 2 from public.claim_capture_run(%L)', :'run7'),
+  'a released run is claimed again with the next attempt');
+select public.finish_capture_run(:'run7', 'empty', null, 'test-model', null);
+select tests.expect_true(format('select not public.release_capture_run(%L)', :'run7'),
+  'a finished run is not released');
+reset role;
+
+-- Nobody but the database owner calls the Edge Function.
+select tests.expect_true($q$
+  select not has_function_privilege('anon', 'app_private.call_capture_worker(text)', 'EXECUTE')
+     and not has_function_privilege('authenticated', 'app_private.call_capture_worker(text)', 'EXECUTE')
+     and not has_function_privilege('service_role', 'app_private.call_capture_worker(text)', 'EXECUTE')
+     and has_function_privilege('service_role', 'public.release_capture_run(uuid)', 'EXECUTE')
+     and not has_function_privilege('authenticated', 'public.release_capture_run(uuid)', 'EXECUTE')
+     and not has_function_privilege('anon', 'public.release_capture_run(uuid)', 'EXECUTE')
+$q$, 'execute rights of the worker support functions');
+select tests.as_user(:'uid_a');
+select tests.expect_error($q$select app_private.call_capture_worker('sweep')$q$, '42501',
+  'a signed-in user cannot trigger the worker');
+select tests.as_superuser();
+select tests.expect_error($q$select app_private.call_capture_worker('drop')$q$, '22023',
+  'an unknown action is refused');
+
+-- Without pg_net and Vault (local database) the call does nothing and does
+-- not fail (the script stops at the first error).
+select app_private.call_capture_worker('sweep');
+select app_private.call_capture_worker('purge');
+select tests.expect_true($q$select to_regnamespace('net') is null and to_regnamespace('vault') is null$q$,
+  'fixture: the local database has neither pg_net nor Vault');
+
+-- With stand-ins for pg_net and Vault the logic can be seen.
+create schema net;
+create schema vault;
+create table tests.net_calls (url text, headers jsonb, body jsonb);
+create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds integer)
+returns bigint language sql as $$
+  insert into tests.net_calls values (url, headers, body) returning 1::bigint
+$$;
+create table vault.secrets_stub (name text primary key, decrypted_secret text);
+create view vault.decrypted_secrets as select name, decrypted_secret from vault.secrets_stub;
+
+-- Pending runs: none that is old enough, so no sweep call.
+update public.capture_runs set status = 'failed', error_code = 'provider_error', finished_at = now()
+ where status in ('queued', 'running');
+select app_private.call_capture_worker('sweep');
+select tests.expect_count('select 1 from tests.net_calls', 0,
+  'no pending run: the sweep does not call the function');
+
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pa', '{}'::uuid[], 'Pending') as run8 \gset
+select tests.as_superuser();
+select app_private.call_capture_worker('sweep');
+select tests.expect_count('select 1 from tests.net_calls', 0,
+  'a run younger than 20 seconds is not swept');
+alter table public.capture_runs disable trigger capture_runs_touch_updated_at;
+update public.capture_runs set updated_at = now() - interval '30 seconds' where id = :'run8';
+alter table public.capture_runs enable trigger capture_runs_touch_updated_at;
+select app_private.call_capture_worker('sweep');
+select tests.expect_count('select 1 from tests.net_calls', 0,
+  'pending run but no Vault secrets: no call');
+
+insert into vault.secrets_stub values
+  ('capture_worker_url', 'https://worker.example.test/functions/v1/capture-worker'),
+  ('capture_worker_secret', 'secret-value-for-the-test-0123456789');
+select app_private.call_capture_worker('sweep');
+select tests.expect_true($q$
+  select count(*) = 1
+     and bool_and(url = 'https://worker.example.test/functions/v1/capture-worker')
+     and bool_and(body = '{"action": "sweep"}'::jsonb)
+     and bool_and(headers ->> 'x-worker-secret' = 'secret-value-for-the-test-0123456789')
+     and bool_and(headers ->> 'Content-Type' = 'application/json')
+    from tests.net_calls
+$q$, 'an old pending run makes the sweep call the function with the secret');
+
+-- A run that stalled while running counts as pending too.
+delete from tests.net_calls;
+update public.capture_runs set status = 'failed', error_code = 'provider_error', finished_at = now()
+ where status in ('queued', 'running');
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pa', '{}'::uuid[], 'Stalled') as run9 \gset
+select tests.as_superuser();
+set role service_role;
+select public.claim_capture_run(:'run9');
+reset role;
+select app_private.call_capture_worker('sweep');
+select tests.expect_count('select 1 from tests.net_calls', 0, 'a fresh claim is not swept');
+update public.capture_runs set claimed_at = now() - interval '11 minutes' where id = :'run9';
+select app_private.call_capture_worker('sweep');
+select tests.expect_count('select 1 from tests.net_calls', 1, 'a stale claim is swept');
+
+delete from tests.net_calls;
+select app_private.call_capture_worker('purge');
+select tests.expect_true($q$select count(*) = 1 and bool_and(body = '{"action": "purge"}'::jsonb) from tests.net_calls$q$,
+  'the purge call needs no pending run');
+
+drop schema net cascade;
+drop schema vault cascade;
+drop table tests.net_calls;
 
 -- ===========================================================================
 -- Summary
