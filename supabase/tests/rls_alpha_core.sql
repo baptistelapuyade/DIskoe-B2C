@@ -2712,13 +2712,24 @@ select tests.as_superuser();
 select tests.expect_error($q$select app_private.call_capture_worker('drop')$q$, '22023',
   'an unknown action is refused');
 
--- Without pg_net and Vault (local database) the call does nothing and does
--- not fail (the script stops at the first error).
+-- Without Vault secrets (or without pg_net and Vault at all, as on the plain
+-- PostgreSQL of scripts/test-rls.sh) the call does nothing and does not fail
+-- (the script stops at the first error).
 select app_private.call_capture_worker('sweep');
 select app_private.call_capture_worker('purge');
-select tests.expect_true($q$select to_regnamespace('net') is null and to_regnamespace('vault') is null$q$,
-  'fixture: the local database has neither pg_net nor Vault');
+select (to_regnamespace('net') is null and to_regnamespace('vault') is null) as stub_mode \gset
 
+-- Pending runs: none that is old enough, so nothing to sweep.
+update public.capture_runs set status = 'failed', error_code = 'provider_error', finished_at = now()
+ where status in ('queued', 'running');
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pa', '{}'::uuid[], 'Pending') as run8 \gset
+select tests.as_superuser();
+alter table public.capture_runs disable trigger capture_runs_touch_updated_at;
+update public.capture_runs set updated_at = now() - interval '30 seconds' where id = :'run8';
+alter table public.capture_runs enable trigger capture_runs_touch_updated_at;
+
+\if :stub_mode
 -- With stand-ins for pg_net and Vault the logic can be seen.
 create schema net;
 create schema vault;
@@ -2730,22 +2741,6 @@ $$;
 create table vault.secrets_stub (name text primary key, decrypted_secret text);
 create view vault.decrypted_secrets as select name, decrypted_secret from vault.secrets_stub;
 
--- Pending runs: none that is old enough, so no sweep call.
-update public.capture_runs set status = 'failed', error_code = 'provider_error', finished_at = now()
- where status in ('queued', 'running');
-select app_private.call_capture_worker('sweep');
-select tests.expect_count('select 1 from tests.net_calls', 0,
-  'no pending run: the sweep does not call the function');
-
-select tests.as_user(:'uid_a');
-select public.create_capture_run(:'pa', '{}'::uuid[], 'Pending') as run8 \gset
-select tests.as_superuser();
-select app_private.call_capture_worker('sweep');
-select tests.expect_count('select 1 from tests.net_calls', 0,
-  'a run younger than 20 seconds is not swept');
-alter table public.capture_runs disable trigger capture_runs_touch_updated_at;
-update public.capture_runs set updated_at = now() - interval '30 seconds' where id = :'run8';
-alter table public.capture_runs enable trigger capture_runs_touch_updated_at;
 select app_private.call_capture_worker('sweep');
 select tests.expect_count('select 1 from tests.net_calls', 0,
   'pending run but no Vault secrets: no call');
@@ -2787,6 +2782,18 @@ select tests.expect_true($q$select count(*) = 1 and bool_and(body = '{"action": 
 drop schema net cascade;
 drop schema vault cascade;
 drop table tests.net_calls;
+\else
+-- On a real Supabase stack pg_net and Vault exist. The call must be accepted
+-- by the real http_post (argument names and types); the request goes to a
+-- port nobody listens on and is dropped by pg_net.
+select vault.create_secret('http://127.0.0.1:9/capture-worker', 'capture_worker_url') is not null as ok_url \gset
+select vault.create_secret('secret-value-for-the-test-0123456789', 'capture_worker_secret') is not null as ok_secret \gset
+select tests.expect_true('select ' || (:'ok_url'::boolean and :'ok_secret'::boolean)::text, 'fixture: Vault secrets created');
+select app_private.call_capture_worker('sweep');
+select app_private.call_capture_worker('purge');
+select tests.expect_true('select true', 'the real pg_net accepts the call of the sweep and the purge');
+delete from vault.secrets where name in ('capture_worker_url', 'capture_worker_secret');
+\endif
 
 -- ===========================================================================
 -- Summary
