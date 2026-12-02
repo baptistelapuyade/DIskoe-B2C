@@ -70,8 +70,11 @@ export default async function EventListPage({
       title={t(lang, "Z30.list.title")}
       lead={t(lang, "Z30.list.lead")}
     >
+      {/* No key: a new search or filter is a transition, so the page keeps what
+          it shows until the new list is there and the search box stays
+          mounted (a key would rebuild it and drop the focus). The loading note
+          shows while the page opens. */}
       <Suspense
-        key={`${query}|${filter}|${page}`}
         fallback={
           <div className="flex flex-col gap-6">
             <Filters lang={lang} query={query} filter={filter} />
