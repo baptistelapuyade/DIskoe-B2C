@@ -3,14 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import type { RetryImageState } from "@/components/event/retry-image-form";
 import { createClient } from "@/lib/supabase/server";
 import {
-  describeGaps,
   extensionFor,
   inspectProfileImage,
   parseAltText,
   parseCrop,
-  parseGapDetail,
   parseProfileInput,
   parseSlug,
   readImageSize,
@@ -29,17 +28,13 @@ import {
 import { copyPublishedImage } from "@/lib/profile/publish";
 import { requireOwnedProfileId } from "@/lib/profile/load";
 
-// State of the old forms (submit, publish, founder approval). Their texts are
-// still German literals; they move to the catalog with the submit screens.
+// State of the founder's approval form (internal area, German only).
 export type FormState = {
   ok: boolean;
   message?: string;
   errors?: { rights?: string };
   gaps?: string[];
 };
-
-const GENERIC_ERROR =
-  "Das hat leider nicht geklappt. Bitte versuche es noch einmal.";
 
 async function currentUserId(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -195,7 +190,9 @@ export async function saveDetails(
   revalidatePath("/organizer");
 
   // The button that was pressed decides where to go. The data is saved first.
-  redirect(formData.get("intent") === "later" ? "/organizer" : imagePath(profileId));
+  redirect(
+    formData.get("intent") === "later" ? "/organizer" : imagePath(profileId),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -261,7 +258,12 @@ async function linkImageUse(
 // founder approves.
 async function createConfirmedUse(
   supabase: Client,
-  input: { assetId: string; profileId: string; altText: string | null; crop: Crop },
+  input: {
+    assetId: string;
+    profileId: string;
+    altText: string | null;
+    crop: Crop;
+  },
 ): Promise<string | null> {
   const { data: use, error } = await supabase
     .from("media_uses")
@@ -414,7 +416,8 @@ async function changeCurrentImage(
 
   if (!use) return false;
 
-  const values: { crop?: ReturnType<typeof toJson>; alt_text?: string | null } = {};
+  const values: { crop?: ReturnType<typeof toJson>; alt_text?: string | null } =
+    {};
   if (patch.crop) values.crop = toJson(patch.crop);
   if (patch.altText !== undefined) values.alt_text = patch.altText;
 
@@ -446,7 +449,7 @@ function readStoredCrop(raw: unknown): Crop | null {
   const { x, y, w, h } = raw as Record<string, unknown>;
 
   return [x, y, w, h].every((n) => typeof n === "number")
-    ? { x, y, w, h } as Crop
+    ? ({ x, y, w, h } as Crop)
     : null;
 }
 
@@ -508,7 +511,8 @@ export async function saveProfileCrop(
   return { status: "ok" };
 }
 
-export type AltState = { status: "idle" } | { status: "invalid" } | { status: "failed" };
+export type AltState =
+  { status: "idle" } | { status: "invalid" } | { status: "failed" };
 
 // "Weiter zur Vorschau" with a picture: saves the description, then goes on.
 export async function saveImageStep(
@@ -534,84 +538,12 @@ export async function saveImageStep(
   redirect(previewPath(profileId));
 }
 
-function publishFailure(code: string | undefined, details?: string | null): FormState {
-  switch (code) {
-    case "DK001":
-      return {
-        ok: false,
-        message:
-          "Das Profil hat sich zwischenzeitlich geändert. Bitte lade die Seite neu und prüfe die Vorschau noch einmal.",
-      };
-    case "DK002":
-      return {
-        ok: false,
-        message: "Es fehlen noch Angaben.",
-        gaps: describeGaps(parseGapDetail(details)).map((gap) => gap.message),
-      };
-    case "DK003":
-      return {
-        ok: false,
-        message:
-          "Veröffentlichen ist gerade nicht möglich: Es gibt nichts Neues oder das Profil wurde noch nicht von DISKOE freigegeben.",
-      };
-    default:
-      return { ok: false, message: GENERIC_ERROR };
-  }
-}
-
-export async function publishProfile(
-  profileId: string,
-  _previous: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  await requireOwnedProfileId(
-    profileId,
-    `/organizer/profiles/${profileId}/preview`,
-  );
-
-  // The client asks once more before sending this value.
-  if (formData.get("confirmed") !== "yes") {
-    return { ok: false, message: "Bitte bestätige das Veröffentlichen." };
-  }
-
-  const supabase = await createClient();
-  const profile = await loadProfileState(supabase, profileId);
-
-  if (!profile || !profile.draftRevisionId) {
-    return { ok: false, message: GENERIC_ERROR };
-  }
-
-  const { error } = await supabase.rpc("publish_profile", {
-    p_profile_id: profileId,
-    p_expected_draft_revision_id: profile.draftRevisionId,
-    p_expected_published_revision_id: profile.publishedRevisionId ?? undefined,
-  });
-
-  if (error) {
-    return publishFailure(error.code, error.details);
-  }
-
-  // The data is public from here on; the image file follows. A failure is
-  // shown and can be repeated, the profile is not complete until it worked.
-  const copied = await copyPublishedImage(supabase, profileId);
-
-  revalidatePath(`/organizer/profiles/${profileId}/preview`);
-  revalidatePath(`/organizer/profiles/${profileId}/edit`);
-  revalidatePath("/organizer");
-
-  return copied === "copied"
-    ? { ok: true, message: "Deine Änderungen sind veröffentlicht." }
-    : {
-        ok: true,
-        message:
-          "Deine Änderungen sind veröffentlicht, aber das Bild ist noch nicht öffentlich. Bitte versuche es noch einmal.",
-      };
-}
-
+// "Bild noch einmal veröffentlichen": the profile is live, only the public
+// copy of its image is missing. Safe to repeat.
 export async function retryImagePublish(
   profileId: string,
-  _previous: FormState,
-): Promise<FormState> {
+  _previous: RetryImageState,
+): Promise<RetryImageState> {
   await requireOwnedProfileId(
     profileId,
     `/organizer/profiles/${profileId}/preview`,
@@ -622,10 +554,5 @@ export async function retryImagePublish(
 
   revalidatePath(`/organizer/profiles/${profileId}/preview`);
 
-  return copied === "copied"
-    ? { ok: true, message: "Das Bild ist jetzt öffentlich." }
-    : {
-        ok: false,
-        message: "Das Bild konnte noch nicht veröffentlicht werden. Bitte versuche es später noch einmal.",
-      };
+  return copied === "copied" ? { status: "idle" } : { status: "failed" };
 }

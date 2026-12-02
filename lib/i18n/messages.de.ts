@@ -1336,14 +1336,10 @@ export const de = {
   "Z23.late.introMissing": "Kurzvorstellung fehlt noch.",
   "Z23.late.link": "Link: {url}",
   "Z23.late.contact": "Kontakt: {contact}",
-  "Z23.late.publishNote":
-    "Bis du veröffentlichst, bleibt der bisherige öffentliche Stand sichtbar.",
-  "Z23.late.published": "Dein Profil ist veröffentlicht.",
-  "Z23.late.inReview":
-    "Eingereicht. DISKOE prüft dein Profil. Mit der Freigabe wird es öffentlich.",
-  "Z23.late.question": "DISKOE hat eine Frage zu diesem Stand:",
-  "Z23.late.questionLink": "Frage ansehen",
   "Z23.late.imageTitle": "Bild noch nicht öffentlich",
+  "Z23.late.imageNotice": "Das Profilbild ist noch nicht öffentlich.",
+  "Z23.late.imageLine":
+    "Dein Profil ist live, das Bild wird noch kopiert. Versuche es noch einmal.",
   "Z36.publish.eyebrow": "Neues Event · Veröffentlichen",
   "Z36.publish.title": "Neues Event veröffentlichen?",
   "Z36.publish.lead":
@@ -1368,6 +1364,11 @@ export const de = {
   "Z36.image.pending": "Versuche es …",
   "Z36.image.fail":
     "Das Bild konnte nicht veröffentlicht werden. Versuche es später noch einmal.",
+  "Z37.home.eyebrow": "DISKOE B2C Alpha",
+  "Z37.home.title": "Das technische Grundgerüst steht.",
+  "Z37.home.lead":
+    "Fachfunktionen werden in eigenen, überprüfbaren Schritten ergänzt.",
+  "Z37.picker.title": "Für welches Profil?",
 } as const;
 
 export type MessageId = keyof typeof de;

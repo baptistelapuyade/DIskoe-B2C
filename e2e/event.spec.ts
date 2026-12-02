@@ -262,8 +262,10 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   await page.waitForURL("**/edit/price", SLOW);
   expect(field("place_name")).toBe("Keller");
   expect(field("place_state")).toBe("provided");
+  // "Continue editing" leads to the first step that still lacks something.
   await page.goto(`${base}/edit`);
-  await shot(page, "11-editor-gefuellt");
+  await page.waitForURL("**/edit/price", SLOW);
+  await shot(page, "11-weiter-bearbeiten");
 
   // 6. Atmosphäre (EVT-06): P04, at most three terms. The fourth is not
   // offered while three are chosen, so nothing is cut off silently. The answer
@@ -499,6 +501,21 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   expect(
     sql(`select publication_state from public.events where id = '${eventId}'`),
   ).toBe("private");
+
+  // The search box keeps focus and text while the list changes under it: the
+  // new list replaces the old one, the box is not rebuilt.
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeEditable(SLOW);
+  await search.click();
+  await page.keyboard.type("Zzzz");
+  await expect(page).toHaveURL(/q=Zzzz/, SLOW);
+  await expect(page.getByText(TITLE, { exact: true })).toHaveCount(0, SLOW);
+  await expect(search).toBeFocused();
+  await page.keyboard.type("y");
+  await expect(page).toHaveURL(/q=Zzzzy/, SLOW);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("Zzzzy");
+  await page.goto("/organizer/events");
 
   // 13. Another organizer cannot reach the draft or any of its pages.
   for (const path of [

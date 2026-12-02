@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EventStepScreen } from "@/components/event/step-screen";
 import { PageShell } from "@/components/ui/page-shell";
 import { requireOwner } from "@/lib/auth/server";
+import { t } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export default async function NewEventPage({
   }
 
   return (
-    <PageShell context="DISKOE / Organizer" title="Für welches Profil?">
+    <PageShell context="DISKOE / Organizer" title={t(lang, "Z37.picker.title")}>
       <ul className="mt-6 flex flex-col gap-2">
         {access.profiles.map((profile) => (
           <li key={profile.id}>

@@ -9,11 +9,10 @@ import { readCrop, type GapCode } from "@/lib/domain/profile-publication";
 import { t, type MessageId } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { PublishForm, RetryImageForm } from "@/components/profile/forms";
-import { GapList, ProfileNav, stateLabel } from "@/components/profile/status";
+import { RetryImageForm } from "@/components/event/retry-image-form";
 import { loadOwnerProfileView } from "@/lib/profile/load";
 
-import { publishProfile, retryImagePublish } from "../actions";
+import { retryImagePublish } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -37,18 +36,17 @@ export default async function PreviewProfilePage({
   );
   const { revision, image } = view;
   const lang = await getLang();
+  const base = `/organizer/profiles/${profileId}`;
 
-  // A live profile: its changes have their own screens (Figma LPA-03a). The
-  // old screen stays only for a picture that is not public yet.
+  // A live profile: its changes have their own screens (Figma LPA-03a). This
+  // page stays only for a picture that is not public yet (below).
   if (view.live && view.publishedImagePublic !== false) {
-    redirect(`/organizer/profiles/${profileId}/changes`);
+    redirect(`${base}/changes`);
   }
 
   // Before the first submission the preview is step 3 of the profile (Figma
-  // ORG-06). Later states (in review, question, changes to a live profile)
-  // keep the older screen until their own slices are built.
-  if (view.status === "incomplete" || view.status === "ready") {
-    const base = `/organizer/profiles/${profileId}`;
+  // ORG-06).
+  if (!view.live && (view.status === "incomplete" || view.status === "ready")) {
     const supabase = await createClient();
     const { data: use } = image
       ? await supabase
@@ -145,11 +143,16 @@ export default async function PreviewProfilePage({
     );
   }
 
-  const canPublish = view.status === "update_ready";
-  const imageMissingPublicly =
-    view.profile.publishedRevisionId !== null &&
-    view.publishedImagePublic === false;
+  // From here the profile has been submitted or is live. Submitted: the
+  // read-only screens of the submission (PRF-02) and the question (RFG-01).
+  if (!view.live) {
+    redirect(
+      view.status === "question" ? `${base}/question` : `${base}/submitted`,
+    );
+  }
 
+  // Live with an image that is not public yet (a live profile with public
+  // image went to its changes above): a way to try again.
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-6 py-12">
       <header className="space-y-3">
@@ -164,13 +167,15 @@ export default async function PreviewProfilePage({
         </h1>
         <p className="text-muted-foreground">
           {t(lang, "Z23.late.lead", {
-            state: stateLabel(view.status, view.live),
+            state: t(
+              lang,
+              view.status === "update_ready"
+                ? "Z22.pill.changes"
+                : "Z22.pill.live",
+            ),
           })}
         </p>
-        <ProfileNav profileId={profileId} active="preview" />
       </header>
-
-      <GapList gaps={view.gaps} />
 
       <article className="border-border space-y-4 rounded-lg border p-6">
         {image?.signedUrl ? (
@@ -199,39 +204,23 @@ export default async function PreviewProfilePage({
         </ul>
       </article>
 
-      {canPublish ? (
-        <section aria-labelledby="publish-heading" className="space-y-4">
-          <h2 id="publish-heading" className="text-xl font-semibold">
-            {t(lang, "Z29.changes.publish")}
-          </h2>
-          <p className="text-muted-foreground">
-            {t(lang, "Z23.late.publishNote")}
-          </p>
-          <PublishForm action={publishProfile.bind(null, profileId)} update />
-        </section>
-      ) : view.status === "published" && !imageMissingPublicly ? (
-        <p role="status">{t(lang, "Z23.late.published")}</p>
-      ) : view.status === "in_review" ? (
-        <p role="status">{t(lang, "Z23.late.inReview")}</p>
-      ) : view.status === "question" ? (
-        <p role="status">
-          {t(lang, "Z23.late.question")}{" "}
-          <Link
-            href={`/organizer/profiles/${profileId}/status`}
-            className="underline"
-          >
-            {t(lang, "Z23.late.questionLink")}
-          </Link>
-        </p>
-      ) : null}
+      <section aria-labelledby="retry-heading" className="space-y-3">
+        <h2 id="retry-heading" className="text-xl font-semibold">
+          {t(lang, "Z23.late.imageTitle")}
+        </h2>
+        <RetryImageForm
+          lang={lang}
+          subject="profile"
+          action={retryImagePublish.bind(null, profileId)}
+        />
+      </section>
 
-      {imageMissingPublicly ? (
-        <section aria-labelledby="retry-heading" className="space-y-3">
-          <h2 id="retry-heading" className="text-xl font-semibold">
-            {t(lang, "Z23.late.imageTitle")}
-          </h2>
-          <RetryImageForm action={retryImagePublish.bind(null, profileId)} />
-        </section>
+      {view.status === "update_ready" ? (
+        <div>
+          <LinkButton href={`${base}/changes`} variant="secondary">
+            {t(lang, "Z29.changes.publish")}
+          </LinkButton>
+        </div>
       ) : null}
     </main>
   );

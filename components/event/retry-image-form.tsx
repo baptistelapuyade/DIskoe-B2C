@@ -8,14 +8,16 @@ import { t, type Lang } from "@/lib/i18n";
 
 export type RetryImageState = { status: "idle" } | { status: "failed" };
 
-// "Bild noch einmal veröffentlichen" (NACH-18): the event is live, only the
-// public copy of the flyer is missing. Trying again is safe to repeat. When it
+// "Bild noch einmal veröffentlichen" (NACH-18, also used for a live profile):
+// the page is live, only the public copy of the image is missing. Trying again is safe to repeat. When it
 // works the page loads again without this notice.
 export function RetryImageForm({
   lang,
   action,
+  subject = "event",
 }: {
   lang: Lang;
+  subject?: "event" | "profile";
   action: (previous: RetryImageState) => Promise<RetryImageState>;
 }) {
   const [state, formAction, pending] = useActionState(action, {
@@ -24,8 +26,17 @@ export function RetryImageForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <Notice tone="warning" title={t(lang, "Z36.image.title")}>
-        {t(lang, "Z36.image.line")}
+      <Notice
+        tone="warning"
+        title={t(
+          lang,
+          subject === "profile" ? "Z23.late.imageNotice" : "Z36.image.title",
+        )}
+      >
+        {t(
+          lang,
+          subject === "profile" ? "Z23.late.imageLine" : "Z36.image.line",
+        )}
       </Notice>
       {state.status === "failed" ? (
         <Notice tone="error" title={t(lang, "Z36.image.fail")} />
