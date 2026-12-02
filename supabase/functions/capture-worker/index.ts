@@ -6,7 +6,7 @@
 //   CAPTURE_WORKER_SECRET        shared secret of the callers (app, pg_cron)
 //   GOOGLE_SERVICE_ACCOUNT_JSON  service account key of the Google project
 //   GOOGLE_CLOUD_LOCATION        optional, default europe-west3
-//   CAPTURE_MODEL                optional, default gemini-2.5-flash
+//   CAPTURE_MODEL                optional, default gemini-3.5-flash
 // Provided by Supabase: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 
 import { createClient } from "npm:@supabase/supabase-js@2.109.0";

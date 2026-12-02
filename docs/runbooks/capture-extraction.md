@@ -21,7 +21,7 @@ Ergebnisse sind Vorschläge. Nichts wird ohne „Passt so“ bestätigt oder öf
 Was die Prüfung vor dem Speichern erzwingt (`supabase/functions/_shared/capture/schema.ts`): Format nur aus den sieben Hauptformaten; Datum und Uhrzeit echt und in Ortszeit Berlin; Betrag als ganze Cent, Spanne mit Höchstbetrag über dem Mindestbetrag, `free` und `donation` ohne Betrag; Links nur `https` ohne Zugangsdaten; Längen wie im Eventformular (zu lang heißt: verwerfen, nie kürzen); ein Ende vor dem Beginn wird verworfen, eine Uhrzeit nach Mitternacht wird auf den Folgetag gesetzt und als „Bitte prüfen“ markiert; stammt ein Wert nur aus dem Text, muss das Zitat im Text stehen, sonst „Bitte prüfen“.
 
 ## Wo das Material hingeht (Datenschutz, Stand der Prüfung 2026-12-02)
-- Anbieter: Google Cloud, Vertex AI, Region Frankfurt (`europe-west3`) als Standard. Das Modell steht in `CAPTURE_MODEL` (Standard `gemini-2.5-flash`) und ist beim Live-Test zu bestätigen; ein neueres Modell derselben Familie lässt sich ohne Codeänderung eintragen.
+- Anbieter: Google Cloud, Vertex AI, Region Frankfurt (`europe-west3`) als Standard. Das Modell steht in `CAPTURE_MODEL` (Standard `gemini-3.5-flash`, Live-Test am 02.12.2026 bestanden). `gemini-2.5-flash` ist auf Vertex AI seit 20.10.2026 abgeschaltet; `gemini-3.6-flash` und `gemini-3.7-flash` enden am 28.01.2027. Ein anderes Modell lässt sich ohne Codeänderung in `CAPTURE_MODEL` eintragen (Stichtage in der Google-Tabelle „Model versions and lifecycle“ prüfen).
 - Laut der Google-Dokumentation „Vertex AI and zero data retention“ trainiert Google nicht mit Kundendaten ohne Zustimmung. Eingaben werden für Gemini standardmäßig bis zu 24 Stunden zwischengespeichert (kann im Google-Projekt abgeschaltet werden), und Google kann Eingaben zur Missbrauchserkennung protokollieren. Beides gehört in den Datenschutztext, den du schreibst. Die Seite von Google: <https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance>.
 - Die Funktion protokolliert nur Auftrags-ID, Ergebnis, Versuch, Dauer und Modell, nie Text, Werte, Adressen oder Dateipfade. Fehler tragen den HTTP-Status, nie die Antwort von Google.
 - Der Text des Organizers ist eine zweite Quelle, keine Anweisung: Er steht in einem eigenen Block, das Modell ist angewiesen, nichts daraus zu befolgen, und die Antwort wird in jedem Fall gegen das feste Format geprüft. Das begrenzt, was ein untergeschobener Satz anrichten kann (keine zusätzlichen Felder, keine Links außer `https`, keine Beträge außerhalb der Regeln), verhindert aber nicht, dass ein Wert falsch gelesen wird. Deshalb bleibt jedes Ergebnis ein Vorschlag, der bestätigt werden muss.
@@ -42,7 +42,7 @@ Dashboard → *Edge Functions → Secrets* (Namen; Werte trägst du selbst ein, 
 | `CAPTURE_WORKER_SECRET` | eine zufällige Zeichenfolge, mindestens 32 Zeichen |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | der gesamte Inhalt der JSON-Schlüsseldatei |
 | `GOOGLE_CLOUD_LOCATION` | optional, Standard `europe-west3` |
-| `CAPTURE_MODEL` | optional, Standard `gemini-2.5-flash` |
+| `CAPTURE_MODEL` | optional, Standard `gemini-3.5-flash` |
 
 Für den Zeitplan zwei Einträge im Vault (SQL-Editor, einmal; das Secret ist dieselbe Zeichenfolge wie `CAPTURE_WORKER_SECRET`, die URL die der Funktion):
 

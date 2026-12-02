@@ -37,7 +37,7 @@ export type VertexConfig = {
 };
 
 export const DEFAULT_LOCATION = "europe-west3";
-export const DEFAULT_MODEL = "gemini-2.5-flash";
+export const DEFAULT_MODEL = "gemini-3.5-flash";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SCOPE = "https://www.googleapis.com/auth/cloud-platform";
 
