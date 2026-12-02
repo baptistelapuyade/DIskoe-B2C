@@ -262,8 +262,10 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   await page.waitForURL("**/edit/price", SLOW);
   expect(field("place_name")).toBe("Keller");
   expect(field("place_state")).toBe("provided");
+  // "Continue editing" leads to the first step that still lacks something.
   await page.goto(`${base}/edit`);
-  await shot(page, "11-editor-gefuellt");
+  await page.waitForURL("**/edit/price", SLOW);
+  await shot(page, "11-weiter-bearbeiten");
 
   // 6. Atmosphäre (EVT-06): P04, at most three terms. The fourth is not
   // offered while three are chosen, so nothing is cut off silently. The answer
