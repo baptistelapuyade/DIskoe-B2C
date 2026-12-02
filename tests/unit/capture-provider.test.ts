@@ -317,6 +317,82 @@ describe("VertexProvider", () => {
     expect(body.systemInstruction.parts[0].text).not.toContain("Trick");
   });
 
+  it("reports token counts, also for an answer that is rejected afterwards", async () => {
+    const { account } = await makeAccount();
+    const usageMetadata = {
+      promptTokenCount: 1200,
+      candidatesTokenCount: 300,
+      thoughtsTokenCount: 50,
+    };
+    const seen: Array<{
+      promptTokens: number;
+      outputTokens: number;
+      thoughtTokens: number;
+    }> = [];
+    const ok = scriptedFetch(
+      () =>
+        new Response(
+          JSON.stringify({
+            ...geminiAnswer({ title: { value: "A" } }),
+            usageMetadata,
+          }),
+          { status: 200 },
+        ),
+    );
+    await new VertexProvider({
+      serviceAccount: account,
+      fetch: ok.impl,
+    }).generate({
+      ...input,
+      onUsage: (u) => seen.push(u),
+    });
+    expect(seen).toEqual([
+      { promptTokens: 1200, outputTokens: 300, thoughtTokens: 50 },
+    ]);
+
+    // Billed although the answer was cut off: the count still comes through.
+    const cut = scriptedFetch(
+      () =>
+        new Response(
+          JSON.stringify({ ...geminiAnswer({}, "MAX_TOKENS"), usageMetadata }),
+          { status: 200 },
+        ),
+    );
+    await expect(
+      new VertexProvider({ serviceAccount: account, fetch: cut.impl }).generate(
+        {
+          ...input,
+          onUsage: (u) => seen.push(u),
+        },
+      ),
+    ).rejects.toMatchObject({ code: "provider_error" });
+    expect(seen).toHaveLength(2);
+
+    // Nonsense values become 0, a missing block means no call.
+    const odd = scriptedFetch(
+      () =>
+        new Response(
+          JSON.stringify({
+            ...geminiAnswer({}),
+            usageMetadata: { promptTokenCount: "x", candidatesTokenCount: -5 },
+          }),
+          { status: 200 },
+        ),
+    );
+    await new VertexProvider({
+      serviceAccount: account,
+      fetch: odd.impl,
+    }).generate({
+      ...input,
+      onUsage: (u) => seen.push(u),
+    });
+    expect(seen[2]).toEqual({
+      promptTokens: 0,
+      outputTokens: 0,
+      thoughtTokens: 0,
+    });
+  });
+
   it("uses the configured location and model", async () => {
     const { account } = await makeAccount();
     const { impl, calls } = scriptedFetch(

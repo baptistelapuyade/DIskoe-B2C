@@ -18,11 +18,22 @@ export const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"] as const;
 
 export type FlyerImage = { mimeType: string; data: Uint8Array };
 
+// Token counts of one request, as the provider reports them. Counts only, no
+// content. Used for the cost measurement (ADR-007) and the logs.
+export type Usage = {
+  promptTokens: number;
+  outputTokens: number;
+  thoughtTokens: number;
+};
+
 export type ExtractionInput = {
   flyers: FlyerImage[];
   text: string | null;
   // "YYYY-MM-DD" in Europe/Berlin.
   today: string;
+  // Called once per request when the provider reports token counts, also
+  // when the answer is rejected afterwards (the request was still billed).
+  onUsage?: (usage: Usage) => void;
 };
 
 export type ProviderErrorCode =

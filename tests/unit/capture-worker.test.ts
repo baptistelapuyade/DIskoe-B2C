@@ -45,7 +45,12 @@ function makeDeps(
   };
   const provider: ExtractionProvider = {
     model: "fake-model",
-    async generate() {
+    async generate(input) {
+      input.onUsage?.({
+        promptTokens: 900,
+        outputTokens: 120,
+        thoughtTokens: 30,
+      });
       if (answer instanceof Error) throw answer;
       return answer;
     },
@@ -95,6 +100,17 @@ function makeDeps(
 }
 
 describe("processRun", () => {
+  it("logs the token counts of a reading, and nothing else about its content", async () => {
+    const { deps, logs } = makeDeps();
+    await processRun(deps, RUN);
+    expect(logs.at(-1)).toMatchObject({
+      outcome: "done",
+      tokens_in: 900,
+      tokens_out: 120,
+      tokens_think: 30,
+    });
+  });
+
   it("claims, reads and finishes a run as done", async () => {
     const { deps, finished, logs } = makeDeps();
     expect(await processRun(deps, RUN)).toBe("done");
