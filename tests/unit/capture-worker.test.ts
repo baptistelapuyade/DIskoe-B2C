@@ -111,6 +111,17 @@ describe("processRun", () => {
     });
   });
 
+  it("logs which thinking level the reading used, so a measurement can be traced", async () => {
+    const plain = makeDeps();
+    await processRun(plain.deps, RUN);
+    expect(plain.logs.at(-1)).toMatchObject({ thinking: "default" });
+
+    const set = makeDeps();
+    set.deps.provider = { ...set.deps.provider!, thinkingLevel: "low" };
+    await processRun(set.deps, RUN);
+    expect(set.logs.at(-1)).toMatchObject({ outcome: "done", thinking: "low" });
+  });
+
   it("claims, reads and finishes a run as done", async () => {
     const { deps, finished, logs } = makeDeps();
     expect(await processRun(deps, RUN)).toBe("done");

@@ -69,6 +69,7 @@ export async function processRun(
     deps.log({ event: "capture_run", run: runId, outcome: "not_configured" });
     return "not_configured";
   }
+  const provider = deps.provider;
   const started = deps.now().getTime();
   const run = await deps.claim(runId);
   if (!run) {
@@ -90,6 +91,7 @@ export async function processRun(
       outcome,
       attempt: run.attempts,
       ms: deps.now().getTime() - started,
+      thinking: provider.thinkingLevel ?? "default",
       ...(usage.value
         ? {
             tokens_in: usage.value.promptTokens,
@@ -123,7 +125,7 @@ export async function processRun(
         usage.value = u;
       },
     },
-    deps.provider,
+    provider,
   );
 
   if (outcome.kind === "failed") {

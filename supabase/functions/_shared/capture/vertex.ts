@@ -31,6 +31,9 @@ export type VertexConfig = {
   serviceAccount: ServiceAccount;
   location?: string;
   model?: string;
+  // Thinking effort of Gemini 3.x ("minimal" | "low" | "medium" | "high").
+  // Unset: the model's own default (medium for gemini-3.5-flash).
+  thinkingLevel?: string;
   timeoutMs?: number;
   fetch?: typeof fetch;
   now?: () => number;
@@ -38,6 +41,22 @@ export type VertexConfig = {
 
 export const DEFAULT_LOCATION = "europe-west3";
 export const DEFAULT_MODEL = "gemini-3.5-flash";
+
+export const THINKING_LEVELS = ["minimal", "low", "medium", "high"] as const;
+export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
+
+// Empty means "the model's default". A value that is not a level is an error,
+// not a silent default: a typo must not decide what a measurement measured.
+export function parseThinkingLevel(
+  value: string | null | undefined,
+): ThinkingLevel | undefined {
+  const text = (value ?? "").trim().toLowerCase();
+  if (text === "") return undefined;
+  if ((THINKING_LEVELS as readonly string[]).includes(text)) {
+    return text as ThinkingLevel;
+  }
+  throw new ProviderError("provider_error", false, "unknown thinking level");
+}
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SCOPE = "https://www.googleapis.com/auth/cloud-platform";
 
@@ -92,6 +111,7 @@ function pemToBytes(pem: string): Uint8Array<ArrayBuffer> {
 
 export class VertexProvider implements ExtractionProvider {
   readonly model: string;
+  readonly thinkingLevel: ThinkingLevel | undefined;
   private readonly account: ServiceAccount;
   private readonly location: string;
   private readonly timeoutMs: number;
@@ -103,6 +123,7 @@ export class VertexProvider implements ExtractionProvider {
     this.account = config.serviceAccount;
     this.location = config.location || DEFAULT_LOCATION;
     this.model = config.model || DEFAULT_MODEL;
+    this.thinkingLevel = parseThinkingLevel(config.thinkingLevel);
     this.timeoutMs = config.timeoutMs ?? 60_000;
     this.doFetch = config.fetch ?? fetch;
     this.now = config.now ?? Date.now;
@@ -261,6 +282,13 @@ export class VertexProvider implements ExtractionProvider {
           maxOutputTokens: 8192,
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA,
+          ...(this.thinkingLevel
+            ? {
+                thinkingConfig: {
+                  thinkingLevel: this.thinkingLevel.toUpperCase(),
+                },
+              }
+            : {}),
         },
       }),
     });

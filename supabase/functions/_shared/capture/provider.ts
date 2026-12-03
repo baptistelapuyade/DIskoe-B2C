@@ -55,6 +55,8 @@ export class ProviderError extends Error {
 
 export interface ExtractionProvider {
   readonly model: string;
+  // Thinking effort the provider asks for; unset means the model's default.
+  readonly thinkingLevel?: string;
   // Returns the model's answer as parsed JSON, unchecked.
   generate(input: ExtractionInput): Promise<unknown>;
 }

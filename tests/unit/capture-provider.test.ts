@@ -16,6 +16,7 @@ import {
   DEFAULT_MODEL,
   VertexProvider,
   parseServiceAccount,
+  parseThinkingLevel,
 } from "../../supabase/functions/_shared/capture/vertex";
 
 const jpeg = (size = 10) => ({
@@ -391,6 +392,49 @@ describe("VertexProvider", () => {
       outputTokens: 0,
       thoughtTokens: 0,
     });
+  });
+
+  it("asks for no thinking level unless one is configured, and for the configured one in capitals", async () => {
+    const { account } = await makeAccount();
+    const asked = async (thinkingLevel?: string) => {
+      const { impl, calls } = scriptedFetch(
+        () => new Response(JSON.stringify(geminiAnswer({})), { status: 200 }),
+      );
+      const provider = new VertexProvider({
+        serviceAccount: account,
+        fetch: impl,
+        thinkingLevel,
+      });
+      await provider.generate(input);
+      const body = JSON.parse(calls[1].init.body as string);
+      return { provider, config: body.generationConfig };
+    };
+
+    const unset = await asked(undefined);
+    expect(unset.config.thinkingConfig).toBeUndefined();
+    expect(unset.provider.thinkingLevel).toBeUndefined();
+    expect((await asked("")).config.thinkingConfig).toBeUndefined();
+
+    expect((await asked("low")).config.thinkingConfig).toEqual({
+      thinkingLevel: "LOW",
+    });
+    expect((await asked(" High ")).config.thinkingConfig).toEqual({
+      thinkingLevel: "HIGH",
+    });
+    // The rest of the request does not change with the level.
+    expect((await asked("low")).config.temperature).toBe(0);
+  });
+
+  it("refuses an unknown thinking level instead of falling back to the default", async () => {
+    const { account } = await makeAccount();
+    expect(
+      () =>
+        new VertexProvider({ serviceAccount: account, thinkingLevel: "hgih" }),
+    ).toThrow();
+    expect(parseThinkingLevel("  ")).toBeUndefined();
+    expect(parseThinkingLevel(null)).toBeUndefined();
+    expect(parseThinkingLevel("MINIMAL")).toBe("minimal");
+    expect(() => parseThinkingLevel("5000")).toThrow();
   });
 
   it("uses the configured location and model", async () => {
