@@ -56,6 +56,31 @@ export type ExtractablePriceModel = (typeof EXTRACTABLE_PRICE_MODELS)[number];
 
 export const MAX_AMOUNT_MINOR = 99_999_900;
 
+// Currencies the reading may report: ISO 4217 codes with two decimal places,
+// because the amount is stored in minor units (cent). A currency without two
+// decimals (JPY, KRW) is left out on purpose: its amount would be wrong by a
+// factor of 100, so such a price is dropped instead. Repeats
+// `SUPPORTED_CURRENCIES` in `lib/domain/money.ts`; the unit test
+// `capture-schema.test.ts` fails when they drift apart.
+export const CURRENCIES = [
+  "EUR",
+  "GBP",
+  "USD",
+  "CHF",
+  "CAD",
+  "AUD",
+  "NZD",
+  "SEK",
+  "NOK",
+  "DKK",
+  "PLN",
+  "CZK",
+  "MXN",
+  "BRL",
+  "DOP",
+] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
 export const FIELD_NAMES = [
   "title",
   "format",
@@ -81,6 +106,10 @@ export type PriceValue = {
   model: ExtractablePriceModel;
   amountMinor: number | null;
   maxAmountMinor: number | null;
+  // Only for models with an amount. null = the material does not say and the
+  // place does not tell (the suggestion is then flagged "Bitte prüfen");
+  // never a default.
+  currency: Currency | null;
 };
 export type AccessValue = {
   kinds: AccessKind[];
@@ -253,6 +282,18 @@ function parseAmount(value: unknown): number | null {
   return value;
 }
 
+function parseCurrency(
+  raw: unknown,
+): { ok: true; value: Currency | null } | { ok: false } {
+  if (raw === null || raw === undefined || raw === "") {
+    return { ok: true, value: null };
+  }
+  const code = typeof raw === "string" ? raw.trim().toUpperCase() : "";
+  return (CURRENCIES as readonly string[]).includes(code)
+    ? { ok: true, value: code as Currency }
+    : { ok: false };
+}
+
 function parsePrice(raw: unknown): PriceValue | null {
   if (!isRecord(raw)) return null;
   const model = raw.model;
@@ -266,22 +307,49 @@ function parsePrice(raw: unknown): PriceValue | null {
   const given = (v: unknown) => v !== null && v !== undefined;
 
   if (kind === "free" || kind === "donation") {
-    // These carry no amount; an amount next to them is a contradiction.
-    if (given(raw.amountMinor) || given(raw.maxAmountMinor)) return null;
-    return { model: kind, amountMinor: null, maxAmountMinor: null };
+    // These carry no amount; an amount or a currency next to them is a
+    // contradiction.
+    if (
+      given(raw.amountMinor) ||
+      given(raw.maxAmountMinor) ||
+      (given(raw.currency) && raw.currency !== "")
+    ) {
+      return null;
+    }
+    return {
+      model: kind,
+      amountMinor: null,
+      maxAmountMinor: null,
+      currency: null,
+    };
   }
 
   const amount = parseAmount(raw.amountMinor);
   if (amount === null) return null;
 
+  // A given currency that is not on the list (an unknown code, or one
+  // without two decimals) makes the whole price unreliable.
+  const currency = parseCurrency(raw.currency);
+  if (!currency.ok) return null;
+
   if (kind === "range") {
     const max = parseAmount(raw.maxAmountMinor);
     if (max === null || max <= amount) return null;
-    return { model: kind, amountMinor: amount, maxAmountMinor: max };
+    return {
+      model: kind,
+      amountMinor: amount,
+      maxAmountMinor: max,
+      currency: currency.value,
+    };
   }
 
   if (given(raw.maxAmountMinor)) return null;
-  return { model: kind, amountMinor: amount, maxAmountMinor: null };
+  return {
+    model: kind,
+    amountMinor: amount,
+    maxAmountMinor: null,
+    currency: currency.value,
+  };
 }
 
 function parseAccess(raw: unknown): AccessValue | null {
@@ -452,7 +520,11 @@ export function parseExtraction(raw: unknown, ctx: ParseContext): ParseOutcome {
     flagPast(ctx.today),
   );
   const place = run<PlaceValue>("place", parsePlace);
-  const price = run<PriceValue>("price", parsePrice);
+  // An amount without a currency is flagged: the currency is never guessed.
+  const price = run<PriceValue>("price", parsePrice, (value) => ({
+    value,
+    check: value.amountMinor !== null && value.currency === null,
+  }));
   const access = run<AccessValue>("access", parseAccess);
 
   // The end: either a date (and time), or the explicit statement that there

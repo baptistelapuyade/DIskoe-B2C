@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { SUPPORTED_CURRENCIES } from "../../lib/domain/money";
 import {
   ACCESS_KINDS as APP_ACCESS_KINDS,
   EVENT_LIMITS,
@@ -8,6 +9,7 @@ import {
 } from "../../lib/domain/event-publication";
 import {
   ACCESS_KINDS,
+  CURRENCIES,
   EXTRACTABLE_PRICE_MODELS,
   LIMITS,
   PRIMARY_FORMATS,
@@ -30,6 +32,10 @@ describe("capture schema stays in step with the app", () => {
     expect(LIMITS.postalCode).toBe(EVENT_LIMITS.postalCode);
     expect(LIMITS.city).toBe(EVENT_LIMITS.city);
     expect(LIMITS.url).toBe(EVENT_LIMITS.url);
+  });
+
+  it("reports the same currencies the app can show", () => {
+    expect([...CURRENCIES]).toEqual([...SUPPORTED_CURRENCIES]);
   });
 
   it("extracts every price model except unknown", () => {
@@ -173,7 +179,7 @@ describe("parseExtraction", () => {
       const { result } = parseExtraction(
         {
           price: field(
-            { model: "fixed", amountMinor: 800 },
+            { model: "fixed", amountMinor: 800, currency: "EUR" },
             { source: "text", evidence: "Eintritt 8 EUR an der Abendkasse" },
           ),
         },
@@ -355,6 +361,91 @@ describe("parseExtraction", () => {
   describe("price", () => {
     const price = (value: unknown) =>
       parseExtraction({ price: field(value) }, flyerOnly).result.fields.price;
+
+    describe("currency", () => {
+      const provided = (value: unknown) => {
+        const result = price(value);
+        if (result.state !== "provided") throw new Error("not provided");
+        return result;
+      };
+
+      it("keeps a listed currency and does not ask for a check", () => {
+        const result = provided({
+          model: "fixed",
+          amountMinor: 1000,
+          currency: "GBP",
+        });
+        expect(result.value.currency).toBe("GBP");
+        expect(result.check).toBe(false);
+      });
+
+      it("reads the code in lower case and with spaces", () => {
+        const result = provided({
+          model: "range",
+          amountMinor: 800,
+          maxAmountMinor: 1500,
+          currency: " chf ",
+        });
+        expect(result.value.currency).toBe("CHF");
+      });
+
+      it("flags an amount without a currency and never fills one in", () => {
+        for (const given of [undefined, null, ""]) {
+          const result = provided({
+            model: "fixed",
+            amountMinor: 1000,
+            currency: given,
+          });
+          expect(result.value.currency).toBeNull();
+          expect(result.check).toBe(true);
+        }
+      });
+
+      it("drops the price for a currency that is not on the list", () => {
+        // JPY has no minor unit: the amount would be wrong by 100.
+        for (const code of ["JPY", "XYZ", "US$", "€", "EURO", 5]) {
+          expect(
+            price({ model: "fixed", amountMinor: 1000, currency: code }).state,
+          ).toBe("unanswered");
+        }
+      });
+
+      it("keeps free and donation without a currency, and refuses one", () => {
+        for (const model of ["free", "donation"]) {
+          const result = provided({ model, currency: null });
+          expect(result.value.currency).toBeNull();
+          expect(result.check).toBe(false);
+          expect(price({ model, currency: "EUR" }).state).toBe("unanswered");
+        }
+      });
+
+      it("applies to alternatives too", () => {
+        const { result } = parseExtraction(
+          {
+            price: field(
+              { model: "fixed", amountMinor: 1000, currency: "EUR" },
+              {
+                alternatives: [
+                  {
+                    value: {
+                      model: "fixed",
+                      amountMinor: 1000,
+                      currency: "USD",
+                    },
+                    source: "flyer",
+                  },
+                ],
+              },
+            ),
+          },
+          flyerOnly,
+        );
+        const found = result.fields.price;
+        expect(found.state === "provided" && found.alternatives).toHaveLength(
+          1,
+        );
+      });
+    });
 
     it("accepts the six models with the right amounts", () => {
       expect(

@@ -4,6 +4,27 @@ import { t, type Lang } from "../i18n";
 
 export const DEFAULT_CURRENCY = "EUR";
 
+// Currencies with two decimal places, in which amounts are stored in minor
+// units (cent). Repeats `CURRENCIES` in the capture schema (the Edge Function
+// cannot import app code); `capture-schema.test.ts` fails when they differ.
+export const SUPPORTED_CURRENCIES = [
+  "EUR",
+  "GBP",
+  "USD",
+  "CHF",
+  "CAD",
+  "AUD",
+  "NZD",
+  "SEK",
+  "NOK",
+  "DKK",
+  "PLN",
+  "CZK",
+  "MXN",
+  "BRL",
+  "DOP",
+] as const;
+
 // TODO(spec): upper limit is a proposal. 999999 EUR in cents fits a Postgres
 // integer.
 const MAX_WHOLE_UNITS = 999_999;
@@ -70,7 +91,20 @@ export function parsePriceInput(raw: unknown): ParsedPrice {
     : { ok: false, message: AMOUNT_MESSAGE[parsed.code] };
 }
 
-const SYMBOL: Record<string, string> = { EUR: "€" };
+// A symbol only where it is unambiguous for readers of both languages. "$"
+// stands for USD alone; the other dollar currencies show their code.
+const SYMBOL: Record<string, string> = { EUR: "€", GBP: "£", USD: "$" };
+
+// "12,50 €" / "€12.50" with a symbol, "12,50 CHF" / "CHF 12.50" with a code.
+function withCurrency(lang: Lang, number: string, currency: string): string {
+  const symbol = SYMBOL[currency];
+
+  if (symbol) {
+    return lang === "de" ? `${number} ${symbol}` : `${symbol}${number}`;
+  }
+
+  return lang === "de" ? `${number} ${currency}` : `${currency} ${number}`;
+}
 
 // "12,50" in German, "12.50" in English; thousands grouped with "." and ",".
 function groupedNumber(lang: Lang, amountMinor: number): string {
@@ -93,10 +127,7 @@ export function formatMoney(
   amountMinor: number,
   currency: string = DEFAULT_CURRENCY,
 ): string {
-  const number = groupedNumber(lang, amountMinor);
-  const symbol = SYMBOL[currency] ?? currency;
-
-  return lang === "de" ? `${number} ${symbol}` : `${symbol}${number}`;
+  return withCurrency(lang, groupedNumber(lang, amountMinor), currency);
 }
 
 // The answer to "Pflichtgebühren" (Figma EVT-04l, 04m). "Included" is shown as
@@ -151,17 +182,17 @@ export function priceLabel(lang: Lang, price: PriceView): string | null {
           price.fees,
         );
       case "range": {
-        // The symbol stands once: "10,00–20,00 €", "€10.00–20.00".
-        const low = groupedNumber(lang, price.amountMinor);
-        const high = groupedNumber(lang, price.maxAmountMinor);
-        const symbol =
-          SYMBOL[price.currency ?? DEFAULT_CURRENCY] ?? price.currency;
+        // The symbol stands once: "10,00–20,00 €", "€10.00–20.00". The part
+        // before the range is the amount alone, so the currency is added
+        // to the text "low–high".
+        const range = `${groupedNumber(lang, price.amountMinor)}–${groupedNumber(
+          lang,
+          price.maxAmountMinor,
+        )}`;
 
         return withFees(
           lang,
-          lang === "de"
-            ? `${low}–${high} ${symbol}`
-            : `${symbol}${low}–${high}`,
+          withCurrency(lang, range, price.currency ?? DEFAULT_CURRENCY),
           price.fees,
         );
       }
