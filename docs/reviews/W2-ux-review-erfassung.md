@@ -130,3 +130,38 @@ Umgesetzt und im Bild bestätigt: W2-01 (Ende leer, „Das Ende steht noch nicht
 4. **W2-21 bis W2-26:** Anpassung in Figma (Vorschläge oben) oder beim Bau als Abweichung führen?
 
 Alle anderen Befunde sind Hinweise, die den Bau nicht blockieren. Nach den Entscheidungen zu W2-18 bis W2-20 sind die Frames aus meiner Sicht bereit; „Ready for dev“ setzt der Founder.
+
+## Umgesetzt in Figma (03.12.2026, Entscheidung des Founders: „Wir können deine Vorschläge alle umsetzen.“)
+Alle Vorschläge zu W2-18 bis W2-31 sind in Figma umgesetzt (Seite 20, Block 2b `3173:39715`, Block 1 `2965:6020`). Die Entscheidungen 1 bis 4 oben sind damit: Währung als Teil des Preisfelds, Spalte „Dein Text“ mit quellenabhängigen Texten, Startseiten-Zustände gezeichnet, W2-21 bis W2-26 in Figma. „Ready for dev“ setzt der Founder.
+
+**Neue Frames** (je Desktop und Mobil; Block 2b unterste Reihe y = 23600, Block 1 neue Reihe y = 7100):
+
+| Frame | Knoten (Desktop / Mobil) | Zweck | Befund |
+|---|---|---|---|
+| `EVT-04e2` Preis und Zugang, Währung unklar | 3290:23516 / 3290:23679 | Betrag ohne Währung: Auswahl „Währung wählen“ leer, „Bitte prüfen“, Hinweis „Auf dem Flyer steht „12“, aber keine Währung. Wähle sie aus.“ | W2-18 |
+| `EVT-00g2` Ergebnis, nur Text | 3290:24100 / 3290:24297 | Quelle `text`: nur die Karte „Dein Text“, Eyebrow „Text · Ergebnis“, Ende „Fehlt“, Preis mit Währung und Textstelle | W2-19 |
+| `EVT-01d2` Grundlagen, Vorschläge aus Text | 3291:23747 / 3291:23865 | Quelle `text`: Lead „aus deinem Text gelesen“, Pillen „Vorschlag aus deinem Text“, Hinweis „Im Text stand keine Beschreibung.“, Spalte (Mobil: Zeile) „Dein Text“ | W2-19 |
+| `ORG-103h` Startseite, Auslesen läuft | 3291:24145 / 3291:24161 | „Wir lesen dein Event aus. Du kannst die Seite verlassen.“ Button „Zum Auslesen“ | W2-20 |
+| `ORG-103i` Startseite, Ergebnis liegt bereit | 3291:24178 / 3291:24194 | „Dein Ergebnis liegt bereit. Prüfe die Vorschläge Schritt für Schritt.“ Button „Ergebnis ansehen“ | W2-20 |
+| `ORG-103j` Startseite, Auslesen nicht geklappt | 3291:24211 / 3291:24227 | „Das Auslesen hat nicht geklappt.“ Buttons „Noch einmal versuchen“, „Event von Hand anlegen“ | W2-20 |
+
+**Geänderte Frames** (Text oder Aufbau): `00g`/`00h` (Karte „Dein Text“ neben „Dein Flyer“, „Alles anzeigen“, Link „Bild in neuem Tab öffnen“), `04e` (Betrag und Währung als getrennte Felder), `00b`/`00b2`/`00c`/`00i`/`00i2`/`00j` (kein „(freiwillig)“ beim Flyer, Feld „Text oder Zusatzinfos“, „Weiteres Bild hinzufügen“ in der Bildliste, 00j als kompakte Zeilen), `00e`/`00f` (Bild schreibgeschützt mit „Ansehen“, Text als Karte, Box ohne doppelte Aussage), `00k` (nur „Schließen“, Link „Bild in neuem Tab öffnen“, Hinweis zum Vergrößern), `02d`/`02e` (Hinweis unter beide Felder).
+
+**Design-System (Seite 10):** neuer Baustein `DISKOE / Image Row` (3289:29647, Bereich DS-A `2952:1841`) für die kompakte Bildzeile; die vier Varianten des `Form Field` (Textarea) haben eine Mindesthöhe von 112 px (vier Zeilen, W2-29).
+
+**Regeln für den Bau (W2-20, Vorschlag, zur Bestätigung):**
+- „Zurück“ in `00d` führt zu `00c`; Flyer und Text bleiben.
+- Ein laufendes Auslesen gilt nur, solange sich Flyer und Text nicht geändert haben; sonst wird es verworfen und beim nächsten „Auslesen“ neu gestartet.
+- Die Startseite zeigt je nach Stand des Auftrags `103h` (läuft), `103i` (Ergebnis bereit) oder `103j` (fehlgeschlagen); „Ergebnis ansehen“ führt zu `00g`/`00h`, „Noch einmal versuchen“ zu `00d`, „Event von Hand anlegen“ zu `EVT-01a`.
+- Textlänge (W2-26): Fehlertext „Dein Text ist zu lang. Es passen höchstens 20.000 Zeichen.“ ist nur als Katalogzeile da, es gibt dafür keinen Frame.
+
+**Neue Texte** stehen mit Z-IDs im Katalog (`12-zustandstexte.md`, Abschnitt „Z37, Stand 03.12.2026“). Das Englisch ist ein Vorschlag von Claude.
+
+**Nicht geprüft:**
+- Der Status „Ready for dev“ (über den MCP nicht lesbar).
+- Als Bild gelesen wurden nur `00g2` (Desktop und Mobil), `01d2` (Desktop und Mobil), `103h` (Desktop), `103i` (Desktop) und `103j` (Mobil). Alle übrigen neuen und geänderten Frames, auch `04e2`, wurden nur über ihre Zeichenketten abgefragt: Die Texte stehen wie beschrieben da (zum Beispiel „Zusatzinfos“, kein „freiwillig“, „Ansehen“, „Dein Text“, „Schließen“, „Bild in neuem Tab öffnen“, Dateiname in der Fehlerzeile, „Währung wählen“); das Aussehen und die Abstände wurden nicht erneut betrachtet.
+- Ob „https://“ in `04e`/`04e2` als Platzhalter (grau) oder als Wert dargestellt ist (W2-30), blieb ungeprüft.
+- Kontrast der neuen Frames: nicht erneut gemessen (gleiche Bausteine und Farben wie zuvor).
+- Tastatur und Screenreader erst am Bau.
+
+**Hinweis (kein Befund, nicht geändert):** `00d` sagt „Das dauert meist weniger als eine Minute.“ Die Messung vom 03.12. zeigt einen Median von rund 16 Sekunden, aber auch Läufe bis 57 Sekunden und Zeitüberschreitungen. Der Satz ist als Erwartung formuliert und wird beim Bau mit den Schwellen (90 Sekunden bis `00d2`) abgeglichen.

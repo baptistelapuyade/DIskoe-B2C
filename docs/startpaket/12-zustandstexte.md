@@ -1277,6 +1277,42 @@ Deutsch aus den Figma-Frames EVV-01 bis 05 und EVA-01 und 02; Englisch ist Vorsc
 | Z37.result.eyebrow.text | Text · Ergebnis | Text · Result | EVT-00g/00h, Eyebrow |
 | Z37.result.eyebrow.both | Flyer und Text · Ergebnis | Flyer and text · Result | EVT-00g/00h, Eyebrow |
 
+### Flyer oder Text: weitere Texte nach Quelle und Startseite (Z37, Welle 2, Stand 03.12.2026)
+Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2-18 bis W2-20). Die Varianten `flyer`/`text`/`both` folgen der Regel oben. Deutsch steht in den Figma-Frames (`EVT-01d`, `01d2`, `00g`, `00g2`, `04e`, `04e2`, Startseite `ORG-103h` bis `103j`); die englische Fassung ist ein **Vorschlag von Claude**, vom Founder nicht bestätigt.
+
+| ID | Deutsch | English | Wo |
+|---|---|---|---|
+| Z37.basics.lead.flyer | Prüfe, was wir aus deinem Flyer gelesen haben, und ändere, was nicht stimmt. | Check what we read from your flyer and change anything that’s wrong. | EVT-01d, Lead |
+| Z37.basics.lead.text | Prüfe, was wir aus deinem Text gelesen haben, und ändere, was nicht stimmt. | Check what we read from your text and change anything that’s wrong. | EVT-01d2, Lead |
+| Z37.basics.lead.both | Prüfe, was wir aus deinem Flyer und Text gelesen haben, und ändere, was nicht stimmt. | Check what we read from your flyer and text and change anything that’s wrong. | EVT-01d, Lead (Quelle beides) |
+| Z37.basics.description.missing.flyer | Auf dem Flyer stand keine Beschreibung. Schreib ein paar Sätze. | The flyer had no description. Write a few sentences. | EVT-01d, Hinweis am Feld Beschreibung |
+| Z37.basics.description.missing.text | Im Text stand keine Beschreibung. Schreib ein paar Sätze. | The text had no description. Write a few sentences. | EVT-01d2, Hinweis am Feld Beschreibung |
+| Z37.basics.description.missing.both | Im Flyer und Text stand keine Beschreibung. Schreib ein paar Sätze. | Neither the flyer nor the text had a description. Write a few sentences. | EVT-01d, Hinweis (Quelle beides) |
+| Z37.side.title.flyer | Dein Flyer | Your flyer | EVT-00g/00h/01d/02d/02e/04e, Spaltentitel |
+| Z37.side.title.text | Dein Text | Your text | EVT-00g/00h/00g2/01d2, Spaltentitel; bei Quelle beides stehen beide Karten untereinander |
+| Z37.side.showAll | Alles anzeigen | Show all | Karte „Dein Text“, Button |
+| Z37.side.openTab | Bild in neuem Tab öffnen | Open image in new tab | EVT-00g/00h/00k, Link |
+| Z37.side.zoomHint | Zum Vergrößern mit zwei Fingern auseinanderziehen. | Pinch with two fingers to zoom in. | EVT-00k, Hinweis (Mobil) |
+| Z37.result.end.notFound | Nicht gefunden. Das Ende ist freiwillig. | Not found. The end time is optional. | EVT-00g/00g2, Zeile Ende (Pille „Fehlt“) |
+| Z37.price.currency.label | Währung | Currency | EVT-04e/04e2, Feld |
+| Z37.price.currency.placeholder | Währung wählen | Choose a currency | EVT-04e2, Auswahl leer |
+| Z37.price.currency.unclear.flyer | Auf dem Flyer steht „12“, aber keine Währung. Wähle sie aus. | The flyer says “12” but no currency. Choose one. | EVT-04e2, Hinweis; Betrag aus der Auslese als Beispiel |
+| Z37.price.currency.unclear.text | Im Text steht „12“, aber keine Währung. Wähle sie aus. | The text says “12” but no currency. Choose one. | wie oben, Quelle Text |
+| Z37.price.currency.unclear.both | Im Flyer und Text steht „12“, aber keine Währung. Wähle sie aus. | The flyer and text say “12” but no currency. Choose one. | wie oben, Quelle beides |
+| Z37.text.tooLong | Dein Text ist zu lang. Es passen höchstens 20.000 Zeichen. | Your text is too long. The limit is 20,000 characters. | EVT-00b/00c, Fehler am Textfeld (**kein Frame**; Zähler erst ab 90 % der Grenze) |
+| Z37.homestate.read.running.title | Wir lesen dein Event aus. Du kannst die Seite verlassen. | We’re reading your event. You can leave this page. | ORG-103h, Nachricht |
+| Z37.homestate.read.running.hint | Das Ergebnis liegt danach hier für dich bereit. Nichts wird ohne dich gespeichert oder veröffentlicht. | The result will be waiting here for you. Nothing is saved or published without you. | ORG-103h, Hinweistext |
+| Z37.homestate.read.running.action | Zum Auslesen | Go to reading | ORG-103h, Button → EVT-00d |
+| Z37.homestate.read.ready.title | Dein Ergebnis liegt bereit. Prüfe die Vorschläge Schritt für Schritt. | Your result is ready. Check the suggestions step by step. | ORG-103i, Nachricht |
+| Z37.homestate.read.ready.hint | Nichts davon ist bestätigt oder öffentlich. | None of it is confirmed or public. | ORG-103i, Hinweistext |
+| Z37.homestate.read.ready.action | Ergebnis ansehen | View result | ORG-103i, Button → EVT-00g/00h |
+| Z37.homestate.read.failed.title | Das Auslesen hat nicht geklappt. | Reading didn’t work. | ORG-103j, Nachricht |
+| Z37.homestate.read.failed.hint | Versuch es noch einmal oder leg das Event von Hand an. | Try again or create the event by hand. | ORG-103j, Hinweistext |
+| Z37.homestate.read.failed.retry | Noch einmal versuchen | Try again | ORG-103j, Button → EVT-00d |
+| Z37.homestate.read.failed.manual | Event von Hand anlegen | Create event by hand | ORG-103j, Button → EVT-01a |
+
+Hinweise: Die Zeilen mit „Quelle beides“ sind nur als Katalogzeile vorhanden; in Figma steht je Frame ein Beispiel (`both` in `00g`/`00h`, `flyer` in `01d`/`02d`/`04e`, `text` in `00g2`/`01d2`). Bei der Währung nennt `Z37.price.currency.unclear.*` den Betrag aus dem Ergebnis; beim Bau wird „12“ durch den gelesenen Wert ersetzt. Die Startseiten-Texte gelten nur für den Erstablauf (Profil fertig, erstes Event fehlt); bei weiteren Events und im Live-Zustand sind die Zustände nicht gezeichnet (Vorschlag: dieselben Texte in der Karte „Dein Bereich“, offen).
+
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.
 
