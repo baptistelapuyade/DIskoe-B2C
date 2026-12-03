@@ -145,6 +145,47 @@ describe("priceLabel of the price forms (EVT-04)", () => {
   });
 });
 
+describe("other currencies", () => {
+  it("uses a symbol for euro, pound and dollar", () => {
+    expect(formatMoney("de", 1000, "GBP")).toBe("10,00 £");
+    expect(formatMoney("en", 1000, "GBP")).toBe("£10.00");
+    expect(formatMoney("de", 1250, "USD")).toBe("12,50 $");
+    expect(formatMoney("en", 1250, "USD")).toBe("$12.50");
+  });
+
+  it("shows the code for every other currency, with a space", () => {
+    expect(formatMoney("de", 1250, "CHF")).toBe("12,50 CHF");
+    expect(formatMoney("en", 1250, "CHF")).toBe("CHF 12.50");
+    expect(formatMoney("en", 2000, "AUD")).toBe("AUD 20.00");
+  });
+
+  it("writes a range with the currency once", () => {
+    const range = {
+      state: "provided",
+      model: "range",
+      amountMinor: 1500,
+      maxAmountMinor: 4000,
+      currency: "GBP",
+    } as const;
+    expect(priceLabel("de", range)).toBe("15,00–40,00 £");
+    expect(priceLabel("en", range)).toBe("£15.00–40.00");
+    expect(priceLabel("en", { ...range, currency: "CHF" })).toBe(
+      "CHF 15.00–40.00",
+    );
+  });
+
+  it("falls back to euro only where no currency is given", () => {
+    expect(
+      priceLabel("en", {
+        state: "provided",
+        model: "range",
+        amountMinor: 1000,
+        maxAmountMinor: 2000,
+      }),
+    ).toBe("€10.00–20.00");
+  });
+});
+
 describe("English price texts (Z27.price.*)", () => {
   it("formats cents with the symbol first and a decimal point", () => {
     expect(formatMoney("en", 1250)).toBe("€12.50");

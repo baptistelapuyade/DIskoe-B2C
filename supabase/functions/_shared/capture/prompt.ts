@@ -4,6 +4,7 @@
 
 import {
   ACCESS_KINDS,
+  CURRENCIES,
   EXTRACTABLE_PRICE_MODELS,
   PRIMARY_FORMATS,
 } from "./schema.ts";
@@ -38,7 +39,10 @@ export function buildSystemInstruction(today: string): string {
     "- place: { name, addressLine, postalCode, city }, each null if not printed. addressLine is street and house number.",
     "- price: model one of " +
       EXTRACTABLE_PRICE_MODELS.join(", ") +
-      ". amountMinor and maxAmountMinor are whole numbers in cent (12,50 EUR = 1250). fixed, from_price and min_donation need amountMinor. range needs both and maxAmountMinor greater than amountMinor. free and donation have both null. Use free ONLY if the material says so explicitly (for example 'Eintritt frei'). If no price is stated, set value to null. A missing price is never free.",
+      ". amountMinor and maxAmountMinor are whole numbers in the minor unit of the currency (12,50 EUR = 1250; 10 GBP = 1000). fixed, from_price and min_donation need amountMinor. range needs both and maxAmountMinor greater than amountMinor. free and donation have both null and currency null. Use free ONLY if the material says so explicitly (for example 'Eintritt frei', 'free entry'). If no price is stated, set value to null. A missing price is never free.",
+    "- price.currency: the ISO 4217 code, one of " +
+      CURRENCIES.join(", ") +
+      ". Take it from what is printed with the price: a symbol like \u20ac or \u00a3, or a code or prefix like CHF, USD, US$ or M$ (M$ means MXN). A bare '$' is ambiguous (US, Canada, Australia, Mexico and others use it): then use the currency of the country the venue is in, but only if the flyer states that country clearly (country name, a city or state that identifies it, a full address). Never conclude the country from the language of the flyer alone. If no symbol or code is printed and you take the currency from the country, set uncertain to true. If you cannot tell, set currency to null; never fall back to a default currency and never assume USD or EUR. A currency that is not in the list: set the whole price value to null.",
     "- access: kinds is a list of " +
       ACCESS_KINDS.join(", ") +
       ". Mapping: walk_in = just come by, no ticket and no registration needed; door = tickets at the door ('Abendkasse', 'AK'); online_ticket = ticket sale online; online_registration = registration needed. onlineTicketUrl and onlineRegistrationUrl are https links printed in the material, otherwise null. If nothing about access is stated, set value to null.",
@@ -115,6 +119,7 @@ export const RESPONSE_SCHEMA = {
         model: { type: "STRING", enum: [...EXTRACTABLE_PRICE_MODELS] },
         amountMinor: { type: "INTEGER", nullable: true },
         maxAmountMinor: { type: "INTEGER", nullable: true },
+        currency: { type: "STRING", enum: [...CURRENCIES], nullable: true },
       },
       required: ["model"],
     }),

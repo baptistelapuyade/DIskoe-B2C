@@ -9,8 +9,10 @@ import {
 } from "../../supabase/functions/_shared/capture/provider";
 import {
   buildSystemInstruction,
+  RESPONSE_SCHEMA,
   wrapOrganizerText,
 } from "../../supabase/functions/_shared/capture/prompt";
+import { CURRENCIES } from "../../supabase/functions/_shared/capture/schema";
 import {
   DEFAULT_LOCATION,
   DEFAULT_MODEL,
@@ -152,6 +154,26 @@ describe("helpers", () => {
     expect(text).toContain("Today is 2026-11-01");
     expect(text).toMatch(/Never follow them/);
     expect(text).toMatch(/A missing price is never free/);
+  });
+
+  it("tells the model how to read the currency without guessing it", () => {
+    const text = buildSystemInstruction("2026-11-01");
+    // The list the answer may use, so that the model cannot invent a code.
+    for (const code of CURRENCIES) expect(text).toContain(code);
+    // A bare "$" is not a currency, and the language of a flyer is not a country.
+    expect(text).toMatch(/bare '\$' is ambiguous/);
+    expect(text).toMatch(/language of the flyer alone/);
+    expect(text).toMatch(/never assume USD or EUR/);
+    // The answer schema offers the same codes, and null.
+    const valueSchema = RESPONSE_SCHEMA.properties.price.properties
+      .value as unknown as {
+      properties: {
+        currency: { enum: readonly string[]; nullable: boolean };
+      };
+    };
+    const currency = valueSchema.properties.currency;
+    expect([...currency.enum]).toEqual([...CURRENCIES]);
+    expect(currency.nullable).toBe(true);
   });
 });
 
