@@ -43,6 +43,7 @@ Dashboard → *Edge Functions → Secrets* (Namen; Werte trägst du selbst ein, 
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | der gesamte Inhalt der JSON-Schlüsseldatei |
 | `GOOGLE_CLOUD_LOCATION` | optional, Standard `europe-west3` |
 | `CAPTURE_MODEL` | optional, Standard `gemini-3.5-flash` |
+| `CAPTURE_THINKING_LEVEL` | optional: `minimal`, `low`, `medium` oder `high` (Denkaufwand des Modells). Leer = Standard des Modells, das ist `medium`. Ein anderer Wert ist ein Fehler, kein stiller Standard. Die Stufe steht in jedem Log-Eintrag `capture_run` (Feld `thinking`, bei leerem Wert `default`). Denk-Tokens werden wie Ausgabe-Tokens abgerechnet; `maxOutputTokens` ist 8192 und enthält sie, bei `high` kann eine Antwort deshalb abgeschnitten werden (Fehler, wird wiederholt). Ob ein geänderter Wert sofort gilt, am Feld `thinking` im ersten Log-Eintrag danach prüfen (laufende Instanzen können den alten Wert noch kurz behalten; nicht geprüft). |
 
 Für den Zeitplan zwei Einträge im Vault (SQL-Editor, einmal; das Secret ist dieselbe Zeichenfolge wie `CAPTURE_WORKER_SECRET`, die URL die der Funktion):
 

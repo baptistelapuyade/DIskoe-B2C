@@ -7,6 +7,8 @@
 //   GOOGLE_SERVICE_ACCOUNT_JSON  service account key of the Google project
 //   GOOGLE_CLOUD_LOCATION        optional, default europe-west3
 //   CAPTURE_MODEL                optional, default gemini-3.5-flash
+//   CAPTURE_THINKING_LEVEL       optional: minimal | low | medium | high
+//                                (empty = the model's default, medium)
 // Provided by Supabase: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 
 import { createClient } from "npm:@supabase/supabase-js@2.109.0";
@@ -43,6 +45,7 @@ function buildProvider(): ExtractionProvider | null {
       serviceAccount: parseServiceAccount(raw),
       location: Deno.env.get("GOOGLE_CLOUD_LOCATION") || undefined,
       model: Deno.env.get("CAPTURE_MODEL") || undefined,
+      thinkingLevel: Deno.env.get("CAPTURE_THINKING_LEVEL") || undefined,
     });
   } catch {
     return null;
