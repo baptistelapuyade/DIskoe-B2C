@@ -37,7 +37,7 @@ export type VertexConfig = {
 };
 
 export const DEFAULT_LOCATION = "europe-west3";
-export const DEFAULT_MODEL = "gemini-2.5-flash";
+export const DEFAULT_MODEL = "gemini-3.5-flash";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SCOPE = "https://www.googleapis.com/auth/cloud-platform";
 
@@ -276,11 +276,26 @@ export class VertexProvider implements ExtractionProvider {
         content?: { parts?: Array<{ text?: string }> };
       }>;
       promptFeedback?: { blockReason?: string };
+      usageMetadata?: {
+        promptTokenCount?: unknown;
+        candidatesTokenCount?: unknown;
+        thoughtsTokenCount?: unknown;
+      };
     };
     try {
       body = await response.json();
     } catch {
       throw new ProviderError("provider_error", true, "answer is not JSON");
+    }
+
+    if (input.onUsage && body.usageMetadata) {
+      const count = (n: unknown) =>
+        typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0;
+      input.onUsage({
+        promptTokens: count(body.usageMetadata.promptTokenCount),
+        outputTokens: count(body.usageMetadata.candidatesTokenCount),
+        thoughtTokens: count(body.usageMetadata.thoughtsTokenCount),
+      });
     }
 
     if (body.promptFeedback?.blockReason) {

@@ -18,6 +18,7 @@ import {
   extractEvent,
   type FlyerImage,
   type ProviderErrorCode,
+  type Usage,
 } from "./provider.ts";
 import type { CaptureResult } from "./schema.ts";
 
@@ -75,6 +76,10 @@ export async function processRun(
     return "skipped";
   }
 
+  // Token counts of the request (a holder object, because the callback runs
+  // inside the provider).
+  const usage: { value: Usage | null } = { value: null };
+
   const done = (
     outcome: RunOutcome,
     extra: Record<string, string | number | boolean> = {},
@@ -85,6 +90,13 @@ export async function processRun(
       outcome,
       attempt: run.attempts,
       ms: deps.now().getTime() - started,
+      ...(usage.value
+        ? {
+            tokens_in: usage.value.promptTokens,
+            tokens_out: usage.value.outputTokens,
+            tokens_think: usage.value.thoughtTokens,
+          }
+        : {}),
       ...extra,
     });
 
@@ -103,7 +115,14 @@ export async function processRun(
   }
 
   const outcome = await extractEvent(
-    { flyers, text: run.source_text, today: berlinToday(deps.now()) },
+    {
+      flyers,
+      text: run.source_text,
+      today: berlinToday(deps.now()),
+      onUsage: (u) => {
+        usage.value = u;
+      },
+    },
     deps.provider,
   );
 
