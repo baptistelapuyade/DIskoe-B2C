@@ -4,6 +4,7 @@
 //  - clipped:  sichtbarer Knoten ragt über seinen Eltern-Knoten, der beschneidet (Text, Feld, Button abgeschnitten)
 //  - overflow: ragt über den Eltern-Knoten, der nicht beschneidet (Überlappung, Überlauf)
 //  - text-cut: Text mit fester Größe oder Auslassung, dessen Text höher wäre als sein Kasten
+//  - stroke-clipped: Außenrand (Stroke OUTSIDE, z. B. Outline-Buttons) wird von einem Eltern-Rahmen mit „Inhalt beschneiden“ abgeschnitten; der Messrahmen enthält Ränder nicht, daher eigene Prüfung
 // Erwartete Ausnahmen (nicht beheben): Icon-Rahmen bis 9 px (zählen als Rauschen), Galerie-Reihen und
 // „Seitenausschnitt (läuft weiter)“ (bewusst beschnitten), Texte mit gewollter Auslassung (maxLines).
 const FRAME_IDS = [];
@@ -21,6 +22,7 @@ async function wrappedHeight(t) {
   tmp.textTruncation = "DISABLED"; tmp.resize(Math.max(1, t.width), 20); tmp.textAutoResize = "HEIGHT";
   return tmp.height;
 }
+function strokeExt(n) { if (!("strokes" in n) || !n.strokes || !n.strokes.some(x => x.visible !== false) || n.strokeAlign !== "OUTSIDE") return 0; const w = n.strokeWeight; return typeof w === "number" ? w : Math.max(n.strokeTopWeight || 0, n.strokeBottomWeight || 0, n.strokeLeftWeight || 0, n.strokeRightWeight || 0); }
 const frames = [];
 for (const id of FRAME_IDS) frames.push(await figma.getNodeByIdAsync(id));
 for (const id of SECTION_IDS) { const s = await figma.getNodeByIdAsync(id); for (const c of s.children) if (["FRAME", "COMPONENT", "INSTANCE"].includes(c.type)) frames.push(c); }
@@ -40,6 +42,8 @@ for (const F of frames) {
         else iss.push([P.clipsContent ? "clipped" : "overflow", n.type, n.name.slice(0, 26), n.type === "TEXT" ? n.characters.slice(0, 24) : "", Math.round(over), P.name.slice(0, 20)]);
       }
     }
+    const ext = strokeExt(n);
+    if (ext) { for (let a = n.parent; a && a !== F; a = a.parent) { if (a.clipsContent === true && a.absoluteBoundingBox) { const ab = a.absoluteBoundingBox; if (nb.x - ext < ab.x - 0.5 || nb.y - ext < ab.y - 0.5 || nb.x + nb.width + ext > ab.x + ab.width + 0.5 || nb.y + nb.height + ext > ab.y + ab.height + 0.5) { iss.push(["stroke-clipped", n.type, n.name.slice(0, 26), "", ext, a.name.slice(0, 20)]); break; } } } }
     if (n.type === "TEXT" && n.textAutoResize !== "WIDTH_AND_HEIGHT" && (n.textAutoResize === "NONE" || n.textTruncation === "ENDING")) {
       const h = await wrappedHeight(n); if (h !== null && h > n.height + 2) iss.push(["text-cut", "TEXT", n.name.slice(0, 20), n.characters.slice(0, 24), Math.round(h - n.height), n.textTruncation]);
     }
