@@ -7,7 +7,7 @@ Jedes Muster hat eine Referenz in Figma (Desktop und Mobil). Schritte in Profil 
 
 | Nr. | Muster | Verhalten | Referenz |
 |---|---|---|---|
-| M1 | Speichert | Hauptbutton gesperrt, Text „Speichere …“, Info-Hinweis; zweite Aktion gesperrt | `EVT-09a` |
+| M1 | Speichert | Hauptbutton gesperrt, Text „Speichert …“, Info-Hinweis; zweite Aktion gesperrt | `EVT-09a` |
 | M2 | Speichern fehlgeschlagen (Serverfehler) | Fehlerhinweis über dem Formular, Eingaben bleiben, „Noch einmal versuchen“, „Später weitermachen“ | `EVT-09` |
 | M3 | Keine Verbindung | Warnhinweis, Eingaben bleiben, gleiche Aktionen wie M2 | `EVT-09b` |
 | M4 | Verlassen ohne Sichern | Bestätigungsseite statt Dialog: zurück und noch einmal versuchen oder verlassen; Eingaben des Schritts bleiben in diesem Browser | `EVT-09c` |
