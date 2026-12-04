@@ -95,7 +95,13 @@ Legende: **Frame** = Ladezustand in Figma vorhanden; **Text** = Katalogtext vorh
 3. **Beschriftung: beibehalten** (dritte Person plus „…“). Die drei Ausreißer in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“) stehen als Angleichungsvorschlag in `12-zustandstexte.md` (Z38); **Code unverändert**, Folgeaufgabe nach der Entscheidung.
 4. **Spinner: immer Spinner plus Text.**
 
-**Offen:** (a) `ORG-103h` hat keinen Weg zurück zu `00d`/„Von Hand anlegen“; Vorschlag: nach 90 Sekunden Text wie `103j`. (b) Die Aktionen-Zeile in Block 1 (`ORG-97/98/02/02b`) läuft 42 px über; (c) die gebauten Buttons im Code sind nicht einzeln geprüft (siehe „Nicht geprüft“).
+**Offen:** die gebauten Buttons im Code sind nicht einzeln geprüft (siehe „Nicht geprüft“).
+
+## Anwendung in den Frames (04.12.2026, Founder: „überall, wo es Sinn ergibt“)
+- **Ergebnis der Suche in allen Seiten (3.201 Button-Instanzen):** Jede Beschriftung mit „…“ steht bereits im Zustand `Loading` (`ORG-96`, `EVT-09a`, `ORG-103h` je Desktop und Mobil, dazu die Beispielkarten). Weitere Frames mit laufendem Vorgang gibt es nicht; nach Entscheidung 2 bekommen die übrigen Aktionen keinen eigenen Frame, sondern gelten über die Mustertafel und die Regel UX-27 für den Bau.
+- **Wartezeit statt Laden (LB-08):** `ORG-98` zeigt „Neuen Code senden (45 s)“ im Zustand Disabled, ohne Spinner. Die Wartezeit-Anzeige von `FOL-02c` ist kein `DISKOE / Button` (nicht geändert).
+- **Manueller Ausweg:** Nach 90 Sekunden wechselt `ORG-103h` auf `ORG-103h2` (Knoten `3306:62445` / `3306:62461`) mit der zweiten Aktion „Event von Hand anlegen“.
+- **Aktionen-Zeilen:** Buttonreihen, die über die Spalte ragten (`ORG-97/98/02/02b`, `MRK-03a/b/c`, `PRF-01b`, `PLS-03a`), brechen jetzt um.
 
 ## Nicht geprüft
 - **Figma:** Alle Buttons wurden über Beschriftung und Zustand abgefragt, nicht Frame für Frame angesehen. Buttons, die kein `DISKOE / Button`-Instance sind (z. B. Textlinks mit Aktion), fehlen in der Zählung.

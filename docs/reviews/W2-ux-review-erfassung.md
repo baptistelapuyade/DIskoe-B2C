@@ -152,7 +152,7 @@ Alle Vorschläge zu W2-18 bis W2-31 sind in Figma umgesetzt (Seite 20, Block 2b 
 **Regeln für den Bau (W2-20, Vorschlag, zur Bestätigung):**
 - „Zurück“ in `00d` führt zu `00c`; Flyer und Text bleiben.
 - Ein laufendes Auslesen gilt nur, solange sich Flyer und Text nicht geändert haben; sonst wird es verworfen und beim nächsten „Auslesen“ neu gestartet.
-- Die Startseite zeigt je nach Stand des Auftrags `103h` (läuft, Button im Ladezustand ohne Aktion), `103i` (Ergebnis bereit) oder `103j` (fehlgeschlagen); „Ergebnis ansehen“ führt zu `00g`/`00h`, „Noch einmal versuchen“ zu `00d`, „Event von Hand anlegen“ zu `EVT-01a`. **Offen:** `103h` hat keinen Weg zurück zu `00d` oder zu „Von Hand anlegen“, falls das Auslesen hängt; Vorschlag: nach 90 Sekunden wechselt die Karte auf `103j`-ähnlichen Text mit „Von Hand anlegen“.
+- Die Startseite zeigt je nach Stand des Auftrags `103h` (läuft, Button im Ladezustand ohne Aktion), `103i` (Ergebnis bereit) oder `103j` (fehlgeschlagen); „Ergebnis ansehen“ führt zu `00g`/`00h`, „Noch einmal versuchen“ zu `00d`, „Event von Hand anlegen“ zu `EVT-01a`. **Entschieden und gezeichnet (Founder 04.12.2026):** Nach 90 Sekunden wechselt `103h` auf `103h2` (Text „Das dauert länger als gewöhnlich“, Button im Ladezustand, zweite Aktion „Event von Hand anlegen“). Es gibt in jedem Zustand einen manuellen Ausweg.
 - Textlänge (W2-26): Fehlertext „Dein Text ist zu lang. Es passen höchstens 20.000 Zeichen.“ ist nur als Katalogzeile da, es gibt dafür keinen Frame.
 
 **Neue Texte** stehen mit Z-IDs im Katalog (`12-zustandstexte.md`, Abschnitt „Z37, Stand 03.12.2026“). Das Englisch ist ein Vorschlag von Claude.

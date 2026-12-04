@@ -1303,6 +1303,9 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 | Z37.homestate.read.running.title | Wir lesen dein Event aus. Du kannst die Seite verlassen. | We’re reading your event. You can leave this page. | ORG-103h, Nachricht |
 | Z37.homestate.read.running.hint | Das Ergebnis liegt danach hier für dich bereit. Nichts wird ohne dich gespeichert oder veröffentlicht. | The result will be waiting here for you. Nothing is saved or published without you. | ORG-103h, Hinweistext |
 | Z37.homestate.read.running.action | Wird gelesen … | Reading … | ORG-103h, Button im Ladezustand (deaktiviert, mit Spinner; keine Aktion) |
+| Z37.homestate.read.slow.title | Das dauert länger als gewöhnlich. Du kannst die Seite verlassen. | This is taking longer than usual. You can leave this page. | ORG-103h2, Nachricht (nach 90 Sekunden) |
+| Z37.homestate.read.slow.hint | Das Ergebnis liegt danach hier für dich bereit. Du kannst das Event auch von Hand anlegen. Nichts wird ohne dich gespeichert oder veröffentlicht. | The result will be waiting here for you. You can also create the event by hand. Nothing is saved or published without you. | ORG-103h2, Hinweistext |
+| Z37.homestate.read.slow.manual | Event von Hand anlegen | Create event by hand | ORG-103h2, zweite Aktion → EVT-01a (Text wie `Z37.homestate.read.failed.manual`) |
 | Z37.homestate.read.ready.title | Dein Ergebnis liegt bereit. Prüfe die Vorschläge Schritt für Schritt. | Your result is ready. Check the suggestions step by step. | ORG-103i, Nachricht |
 | Z37.homestate.read.ready.hint | Nichts davon ist bestätigt oder öffentlich. | None of it is confirmed or public. | ORG-103i, Hinweistext |
 | Z37.homestate.read.ready.action | Ergebnis ansehen | View result | ORG-103i, Button → EVT-00g/00h |
