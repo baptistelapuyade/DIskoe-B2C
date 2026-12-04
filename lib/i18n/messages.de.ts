@@ -326,7 +326,7 @@ export const de = {
   "Z24.retry": "Noch einmal versuchen",
   "Z24.saving.title": "Wir speichern deinen Entwurf …",
   "Z24.saving.line": "Das dauert einen Moment. Bleib kurz auf dieser Seite.",
-  "Z24.saving.button": "Speichere …",
+  "Z24.saving.button": "Speichert …",
   "Z24.failed.title": "Das Speichern hat nicht geklappt.",
   "Z24.failed.line":
     "Deine Eingaben sind noch da. Versuche es noch einmal. Klappt es weiter nicht, schreib uns.",
@@ -890,7 +890,7 @@ export const de = {
   "Z29.publish.fail.line":
     "Öffentlich ist weiter der bisherige Stand. Deine Änderungen sind gespeichert. Versuche es noch einmal.",
   "Z29.publish.go": "Jetzt veröffentlichen",
-  "Z29.publish.pending": "Veröffentliche …",
+  "Z29.publish.pending": "Veröffentlicht …",
   "Z29.publish.retry": "Noch einmal versuchen",
   "Z29.publish.back": "Zurück zur Vorschau",
   "Z29.done.title": "Deine Änderungen sind live",
@@ -1361,7 +1361,7 @@ export const de = {
   "Z36.image.line":
     "Das Event ist veröffentlicht, das Bild wird noch kopiert. Versuche es noch einmal.",
   "Z36.image.retry": "Bild noch einmal veröffentlichen",
-  "Z36.image.pending": "Versuche es …",
+  "Z36.image.pending": "Versucht es …",
   "Z36.image.fail":
     "Das Bild konnte nicht veröffentlicht werden. Versuche es später noch einmal.",
   "Z37.home.eyebrow": "DISKOE B2C Alpha",
