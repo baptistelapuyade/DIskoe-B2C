@@ -15,7 +15,7 @@
 ## Übergreifende Regeln für Übergänge
 | Regel | Gilt für |
 |---|---|
-| **Zur Startseite** führt zur Organizer-Startseite im passenden Stand: Profil in Arbeit `ORG-103a`, Profil fertig ohne Event `103b`, bereit zum Einreichen `103c`, in Prüfung `103d`, Rückfrage `103e`, live `103f`, live mit Änderungen `103g`. | alle Organizer-Flows |
+| **Zur Startseite** führt zur Organizer-Startseite im passenden Stand: Profil in Arbeit `ORG-103a`, Profil fertig ohne Event `103b`, bereit zum Einreichen `103c`, in Prüfung `103d`, Rückfrage `103e`, live `103f`, live mit Änderungen `103g`; seit 03.12. außerdem im Erstablauf Auslesen läuft `103h`, Ergebnis bereit `103i`, Auslesen nicht geklappt `103j`. | alle Organizer-Flows |
 | **Später weitermachen** sichert den Entwurf und führt zur Startseite (Profil) bzw. `EVT-08` (Event). | Schrittfolgen Profil und Event |
 | **Fehler beim Speichern oder Senden** bleibt auf dem Screen, Eingaben bleiben, „Noch einmal versuchen“. Es gibt nie einen stillen Verlust. | alle |
 | **Antwortzustände** bleiben getrennt (`provided / unknown / not_applicable / skipped / unanswered`); ein unbekannter Preis wird nie „Frei“. | Event-Schritte, Eventseite |
@@ -51,6 +51,10 @@ Section „Flow 1 Block 1“ (2965:6020). ORG-01 und ORG-02 sind seit 09.11. in 
 | ORG-103e | 2966:8648 | Rückfrage von DISKOE | Angabe korrigieren → `RFG-01a`/`b` | |
 | ORG-103f | 2965:7079 | Live | Profil teilen → `LIV-02`; Profil ansehen → `PUB-06a`; Weiteres Event anlegen → `EVT-00a` | |
 | ORG-103g | 2966:8862 | Live, Änderungen bereit | Vorschau ansehen und veröffentlichen → `LPA-03a`; Profil ansehen → `PUB-06a` | |
+| ORG-103h (neu 03.12.) | 3291:24145 (Mobil 3291:24161) | Startseite: Auslesen läuft (nach `EVT-00d`/`00d2`, Seite verlassen) | Button „Wird gelesen …“ im Ladezustand (deaktiviert, mit Spinner, keine Aktion); Profil ansehen → `ORG-06` | Auftrag im Hintergrund, das Ergebnis erscheint von selbst in `103i`; nach 90 Sekunden wechselt die Karte auf `ORG-103h2` (Text „Das dauert länger als gewöhnlich“, Button bleibt im Ladezustand, zweite Aktion „Event von Hand anlegen“ → `EVT-01a`); es gibt immer einen manuellen Ausweg; gilt nur, solange Flyer und Text unverändert sind |
+| ORG-103h2 (neu 04.12.) | 3306:62445 (Mobil 3306:62461) | Startseite: Auslesen dauert länger (nach 90 Sekunden in `103h`) | Button „Wird gelesen …“ im Ladezustand (keine Aktion); Event von Hand anlegen → `EVT-01a` | Manueller Ausweg (Founder 04.12.): „Event von Hand anlegen“ **bricht den Auslese-Auftrag ab** (kein Ergebnis in `103i`, keine zwei Wege gleichzeitig, keine weiteren KI-Kosten); der Hinweistext sagt es vorher (`Z37.homestate.read.slow.hint`). Beim Bau: Abbruch und Anlegen in einer Aktion, Abbruch-Fehler blockiert das Anlegen nicht |
+| ORG-103i (neu 03.12.) | 3291:24178 (Mobil 3291:24194) | Startseite: Ergebnis liegt bereit | Ergebnis ansehen → `EVT-00g`/`00h`; Profil ansehen → `ORG-06` | Vorschläge, nichts bestätigt |
+| ORG-103j (neu 03.12.) | 3291:24211 (Mobil 3291:24227) | Startseite: Auslesen nicht geklappt | Noch einmal versuchen → `EVT-00d`; Event von Hand anlegen → `EVT-01a` | Material bleibt erhalten |
 
 Die Aktionen der Startseite stehen in Block 1 in Karten; die Beschriftungen oben stammen aus der Vorgängerfassung (ORG-A+) und sind im Review zu bestätigen. **Einstiege (neu 09.11.):** Auf allen sieben Startseiten-Zuständen steht unter der Profilkarte die Karte „Dein Bereich“ mit Zeilen: **Events** → `EVL-01a` (ab `103c`), **Profil bearbeiten** → `LPA-01a` (nur `103f`, `103g`), **Preise und Warteliste** → `PLS-01a` (alle Zustände, bei vorhandenem Eintrag `PLS-01b`). Beschriftungen sind Vorschläge.
 
@@ -111,6 +115,9 @@ Section „Flow 1 Block 2b“ (3173:39715; bis 10.11. ein Frame mit der ID 3010:
 | EVT-00d2 (neu 01.12.) | 3279:23519 (Mobil 3279:23664) | Auslesen dauert länger | Von Hand weitermachen → `EVT-01a`; Seite verlassen erlaubt, Auslesen läuft im Hintergrund, Ergebnis auf der Startseite | Auftrag im Hintergrund |
 | EVT-00i2 (neu 01.12.) | 3279:23867 (Mobil 3279:23984) | Datei zu groß (getrennt von falschem Format) | wie `EVT-00b` | zwei Fehlertexte |
 | EVT-00k (neu 01.12.) | Mobil 3279:24093 | Flyer als Vollbild neben den Vorschlägen | zurück zu `EVT-01d`/`02d`/`04e` | Flyer bleibt beim Prüfen erreichbar |
+| EVT-00g2 (neu 03.12.) | 3290:24100 (Mobil 3290:24297) | Ergebnis, Quelle nur Text | wie `EVT-00g`: Angaben prüfen → `EVT-01d2`; Flyer oder Text ändern → `00b` | Muster für `text`; nur Karte „Dein Text“ |
+| EVT-01d2 (neu 03.12.) | 3291:23747 (Mobil 3291:23865) | Grundlagen, Vorschläge aus Text | Passt so, weiter → `EVT-02d` | Muster für `text`; Pillen „Vorschlag aus deinem Text“ |
+| EVT-04e2 (neu 03.12.) | 3290:23516 (Mobil 3290:23679) | Preis und Zugang, Währung unklar | wie `EVT-04e`; ohne gewählte Währung bleibt „Bitte prüfen“ | Betrag ohne Währung wird nie als Euro gezeigt (UX-01, B2) |
 | EVT-02e (neu 01.12.) | 3278:22868 (Mobil 3278:23067) | Widerspruch Flyer/Text beim Datum | Auswahl → Passt so → `EVT-03a` | Muster für Konflikte auch bei Preis und Ort (nicht gezeichnet) |
 | EVT-03c (neu 10.11.) | 3113:35334 (Mobil 3113:35425) | Ort ausgefüllt | Weiter zu Preis und Zugang → `EVT-04a`/`b`/`c` | |
 | EVT-05d / e / f (neu 10.11.) | 3113:34005 / 34306 / 34468 (Mobil 3113:34200 / 34391 / 34553) | Eventbild: lädt hoch / zu klein / falsches Format | wie `EVT-05a` | „zu klein“: 400 × 400 Pixel (Founder 10.11., bestätigt 11.11.: „sollte passen“; ein Hinweis „kann unscharf wirken“ unter ca. 800 px ist als spätere Option offen) |

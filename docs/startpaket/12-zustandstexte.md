@@ -412,7 +412,7 @@ Deutsch aus den Figma-Frames ORG-03a bis ORG-06 (Section „Block 2a“, Ready f
 | Z24.retry | Noch einmal versuchen | Try again | Hauptaktion nach einem Fehler, Z03 |
 | Z24.saving.title | Wir speichern deinen Entwurf … | We're saving your draft … | EVT-09a, Z02 |
 | Z24.saving.line | Das dauert einen Moment. Bleib kurz auf dieser Seite. | This takes a moment. Please stay on this page. | EVT-09a (im Katalog bisher: „Bitte lade die Seite nicht neu.“, der Frame gilt) |
-| Z24.saving.button | Speichere … | Saving … | EVT-09a, Button während des Speicherns, gesperrt |
+| Z24.saving.button | Speichert … | Saving … | EVT-09a, Button während des Speicherns, gesperrt |
 | Z24.failed.title | Das Speichern hat nicht geklappt. | Saving didn't work. | EVT-09, Z03 |
 | Z24.failed.line | Deine Eingaben sind noch da. Versuche es noch einmal. Klappt es weiter nicht, schreib uns. | What you entered is still here. Try again. If it still doesn't work, write to us. | EVT-09, Sonderfall Z03b |
 | Z24.offline.title | Keine Verbindung. | No connection. | EVT-09b |
@@ -920,7 +920,7 @@ Deutsch aus den Figma-Frames LPA-01a bis LPA-06b, LPA-01d und LPA-03c (Dev-Statu
 | Z29.publish.fail.title | Das Veröffentlichen hat nicht geklappt. | Publishing didn’t work. | LPA-04c, Hinweis (Fehler), Zeile 1 |
 | Z29.publish.fail.line | Öffentlich ist weiter der bisherige Stand. Deine Änderungen sind gespeichert. Versuche es noch einmal. | The public page still shows its current version. Your changes are saved. Try again. | LPA-04c, Hinweis (Fehler), Zeile 2 |
 | Z29.publish.go | Jetzt veröffentlichen | Publish now | LPA-04a/b, Hauptbutton |
-| Z29.publish.pending | Veröffentliche … | Publishing … | LPA-04a bis c, Hauptbutton während des Sendens |
+| Z29.publish.pending | Veröffentlicht … | Publishing … | LPA-04a bis c, Hauptbutton während des Sendens |
 | Z29.publish.retry | Noch einmal versuchen | Try again | LPA-04c, Hauptbutton |
 | Z29.publish.back | Zurück zur Vorschau | Back to the preview | LPA-04a bis c, Button |
 | Z29.done.title | Deine Änderungen sind live | Your changes are live | LPA-05, Titel (Eyebrow „Live“ aus Z28.live.eyebrow) |
@@ -1277,6 +1277,75 @@ Deutsch aus den Figma-Frames EVV-01 bis 05 und EVA-01 und 02; Englisch ist Vorsc
 | Z37.result.eyebrow.text | Text · Ergebnis | Text · Result | EVT-00g/00h, Eyebrow |
 | Z37.result.eyebrow.both | Flyer und Text · Ergebnis | Flyer and text · Result | EVT-00g/00h, Eyebrow |
 
+### Flyer oder Text: weitere Texte nach Quelle und Startseite (Z37, Welle 2, Stand 03.12.2026)
+Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2-18 bis W2-20). Die Varianten `flyer`/`text`/`both` folgen der Regel oben. Deutsch steht in den Figma-Frames (`EVT-01d`, `01d2`, `00g`, `00g2`, `04e`, `04e2`, Startseite `ORG-103h` bis `103j`); die englische Fassung ist ein **Vorschlag von Claude**, vom Founder nicht bestätigt.
+
+| ID | Deutsch | English | Wo |
+|---|---|---|---|
+| Z37.basics.lead.flyer | Prüfe, was wir aus deinem Flyer gelesen haben, und ändere, was nicht stimmt. | Check what we read from your flyer and change anything that’s wrong. | EVT-01d, Lead |
+| Z37.basics.lead.text | Prüfe, was wir aus deinem Text gelesen haben, und ändere, was nicht stimmt. | Check what we read from your text and change anything that’s wrong. | EVT-01d2, Lead |
+| Z37.basics.lead.both | Prüfe, was wir aus deinem Flyer und Text gelesen haben, und ändere, was nicht stimmt. | Check what we read from your flyer and text and change anything that’s wrong. | EVT-01d, Lead (Quelle beides) |
+| Z37.basics.description.missing.flyer | Auf dem Flyer stand keine Beschreibung. Schreib ein paar Sätze. | The flyer had no description. Write a few sentences. | EVT-01d, Hinweis am Feld Beschreibung |
+| Z37.basics.description.missing.text | Im Text stand keine Beschreibung. Schreib ein paar Sätze. | The text had no description. Write a few sentences. | EVT-01d2, Hinweis am Feld Beschreibung |
+| Z37.basics.description.missing.both | Im Flyer und Text stand keine Beschreibung. Schreib ein paar Sätze. | Neither the flyer nor the text had a description. Write a few sentences. | EVT-01d, Hinweis (Quelle beides) |
+| Z37.side.title.flyer | Dein Flyer | Your flyer | EVT-00g/00h/01d/02d/02e/04e, Spaltentitel |
+| Z37.side.title.text | Dein Text | Your text | EVT-00g/00h/00g2/01d2, Spaltentitel; bei Quelle beides stehen beide Karten untereinander |
+| Z37.side.showAll | Alles anzeigen | Show all | Karte „Dein Text“, Button |
+| Z37.side.openTab | Bild in neuem Tab öffnen | Open image in new tab | EVT-00g/00h/00k, Link |
+| Z37.side.zoomHint | Zum Vergrößern mit zwei Fingern auseinanderziehen. | Pinch with two fingers to zoom in. | EVT-00k, Hinweis (Mobil) |
+| Z37.result.end.notFound | Nicht gefunden. Das Ende ist freiwillig. | Not found. The end time is optional. | EVT-00g/00g2, Zeile Ende (Pille „Fehlt“) |
+| Z37.price.currency.label | Währung | Currency | EVT-04e/04e2, Feld |
+| Z37.price.currency.placeholder | Währung wählen | Choose a currency | EVT-04e2, Auswahl leer |
+| Z37.price.currency.unclear.flyer | Auf dem Flyer steht „12“, aber keine Währung. Wähle sie aus. | The flyer says “12” but no currency. Choose one. | EVT-04e2, Hinweis; Betrag aus der Auslese als Beispiel |
+| Z37.price.currency.unclear.text | Im Text steht „12“, aber keine Währung. Wähle sie aus. | The text says “12” but no currency. Choose one. | wie oben, Quelle Text |
+| Z37.price.currency.unclear.both | Im Flyer und Text steht „12“, aber keine Währung. Wähle sie aus. | The flyer and text say “12” but no currency. Choose one. | wie oben, Quelle beides |
+| Z37.text.tooLong | Dein Text ist zu lang. Es passen höchstens 20.000 Zeichen. | Your text is too long. The limit is 20,000 characters. | EVT-00b/00c, Fehler am Textfeld (**kein Frame**; Zähler erst ab 90 % der Grenze) |
+| Z37.homestate.read.running.title | Wir lesen dein Event aus. Du kannst die Seite verlassen. | We’re reading your event. You can leave this page. | ORG-103h, Nachricht |
+| Z37.homestate.read.running.hint | Das Ergebnis liegt danach hier für dich bereit. Nichts wird ohne dich gespeichert oder veröffentlicht. | The result will be waiting here for you. Nothing is saved or published without you. | ORG-103h, Hinweistext |
+| Z37.homestate.read.running.action | Wird gelesen … | Reading … | ORG-103h, Button im Ladezustand (deaktiviert, mit Spinner; keine Aktion) |
+| Z37.homestate.read.slow.title | Das dauert länger als gewöhnlich. Du kannst die Seite verlassen. | This is taking longer than usual. You can leave this page. | ORG-103h2, Nachricht (nach 90 Sekunden) |
+| Z37.homestate.read.slow.hint | Das Ergebnis liegt danach hier für dich bereit. Wenn du das Event von Hand anlegst, brechen wir das Auslesen ab. Nichts wird ohne dich gespeichert oder veröffentlicht. | The result will be waiting here for you. If you create the event by hand, we stop the reading. Nothing is saved or published without you. | ORG-103h2, Hinweistext |
+| Z37.homestate.read.slow.manual | Event von Hand anlegen | Create event by hand | ORG-103h2, zweite Aktion → EVT-01a (Text wie `Z37.homestate.read.failed.manual`) |
+| Z37.homestate.read.ready.title | Dein Ergebnis liegt bereit. Prüfe die Vorschläge Schritt für Schritt. | Your result is ready. Check the suggestions step by step. | ORG-103i, Nachricht |
+| Z37.homestate.read.ready.hint | Nichts davon ist bestätigt oder öffentlich. | None of it is confirmed or public. | ORG-103i, Hinweistext |
+| Z37.homestate.read.ready.action | Ergebnis ansehen | View result | ORG-103i, Button → EVT-00g/00h |
+| Z37.homestate.read.failed.title | Das Auslesen hat nicht geklappt. | Reading didn’t work. | ORG-103j, Nachricht |
+| Z37.homestate.read.failed.hint | Versuch es noch einmal oder leg das Event von Hand an. | Try again or create the event by hand. | ORG-103j, Hinweistext |
+| Z37.homestate.read.failed.retry | Noch einmal versuchen | Try again | ORG-103j, Button → EVT-00d |
+| Z37.homestate.read.failed.manual | Event von Hand anlegen | Create event by hand | ORG-103j, Button → EVT-01a |
+
+Hinweise: Die Zeilen mit „Quelle beides“ sind nur als Katalogzeile vorhanden; in Figma steht je Frame ein Beispiel (`both` in `00g`/`00h`, `flyer` in `01d`/`02d`/`04e`, `text` in `00g2`/`01d2`). Bei der Währung nennt `Z37.price.currency.unclear.*` den Betrag aus dem Ergebnis; beim Bau wird „12“ durch den gelesenen Wert ersetzt. Die Startseiten-Texte gelten nur für den Erstablauf (Profil fertig, erstes Event fehlt); bei weiteren Events und im Live-Zustand sind die Zustände nicht gezeichnet (Vorschlag: dieselben Texte in der Karte „Dein Bereich“, offen).
+
+### Ladezustand von Buttons (Z38, Regel UX-27, Stand 04.12.2026)
+Gemeinsame Regel für alle Buttons, die etwas an den Server schicken (`09-ux-framework.md`, UX-27). Der Button zeigt Spinner plus diese Beschriftung. **Muster:** Verb in der dritten Person plus „…“ (Englisch: Verb auf „-ing“ plus „…“); bei Mails mit Objekt („Code wird gesendet …“). Die Zeilen der einzelnen Aktionen stehen weiter bei ihrem Screen (Spalte „Quelle“); hier nur die gemeinsamen Zeilen und die Angleichung. Die englische Fassung ist ein **Vorschlag von Claude**.
+
+| ID | Deutsch | English | Wo |
+|---|---|---|---|
+| Z38.longwait.line | Das dauert länger als gewöhnlich. Bleib kurz auf dieser Seite. | This is taking longer than usual. Please stay on this page. | unter dem Button im Ladezustand, nach etwa 10 Sekunden |
+| Z38.cooldown.resend | Neuen Code senden ({s} s) | Send a new code ({s} s) | ORG-98, Button in der Wartezeit (Disabled, **ohne** Spinner; `Z21.code.resend` plus Sekunden) |
+| Z38.upload.pending | Lädt hoch … | Uploading … | Datei-Button während des Hochladens (Vorschlag; bei `Z23` steht die Meldung im Frame, nicht am Button) |
+
+**Bestehende Beschriftungen nach Aktion** (Quelle: Katalogzeile, Stand Code in `lib/i18n/messages.*.ts`):
+
+| Aktion | Beschriftung (DE) | Quelle |
+|---|---|---|
+| Code senden | Code wird gesendet … | `Z21.email.sending` |
+| Speichern (Entwurf) | Speichert … (geändert 04.12., bisher „Speichere …“) | `Z24.saving.button`, Figma `EVT-09a` bereits „Speichert …“ |
+| Einreichen | Reicht ein … | `Z27.confirm.pending` |
+| Zurückziehen | Zieht zurück … | `Z27.withdraw.pending` |
+| Änderungen speichern | Speichert … | `Z29.edit.saving`, `Z31.edit.saving` |
+| Veröffentlichen | Veröffentlicht … (geändert 04.12., bisher „Veröffentliche …“) | `Z29.publish.pending` |
+| Verwerfen | Verwirft … | `Z29/Z30/Z31.discard.pending` |
+| Als neues Event kopieren | Legt an … | `Z32.copy.pending` |
+| Verschieben | Verschiebt … | `Z33.reschedule.pending` |
+| Termin eintragen | Trägt ein … | `Z33.schedule.pending` |
+| Absagen | Sagt ab … | `Z33.cancel.pending` |
+| Wieder öffnen | Öffnet … | `Z33.reopen.pending` |
+| Bild-Anfrage | Versucht es … (geändert 04.12., bisher „Versuche es …“) | `Z36.image.pending` |
+| Event auslesen | Wird gelesen … | `Z37.homestate.read.running.action` |
+
+**Angleichung (Founder bestätigt 04.12.2026):** Drei Zeilen standen in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“), alle anderen in der dritten. Geändert auf „Speichert …“, „Veröffentlicht …“, „Versucht es …“ (Katalog oben). „Code wird gesendet …“ bleibt als bewusste Ausnahme mit Objekt. **Im Code ist noch nichts geändert**; die Texte in `lib/i18n/messages.*.ts` ziehen in einem eigenen kleinen PR nach.
+
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.
 
@@ -1467,7 +1536,7 @@ Die Frames `NACH-17` (2855:38933) und `NACH-18` (2896:735, vorher S5-C und S5-F)
 | Z36.image.title | Das Eventbild ist noch nicht öffentlich. | The event image isn’t public yet. | NACH-18, Hinweis (kein Frame; Vorschlag) |
 | Z36.image.line | Das Event ist veröffentlicht, das Bild wird noch kopiert. Versuche es noch einmal. | The event is published, the image is still being copied. Try again. | wie oben |
 | Z36.image.retry | Bild noch einmal veröffentlichen | Publish the image again | wie oben, Button |
-| Z36.image.pending | Versuche es … | Trying … | wie oben, Button während der Anfrage |
+| Z36.image.pending | Versucht es … | Trying … | wie oben, Button während der Anfrage |
 | Z36.image.fail | Das Bild konnte nicht veröffentlicht werden. Versuche es später noch einmal. | The image couldn’t be published. Try again later. | wie oben, Fehlerzeile |
 
 ### Platzhalter und Profilauswahl (Z37, Welle 1, Stand 01.12.2026)
