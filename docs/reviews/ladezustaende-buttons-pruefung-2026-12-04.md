@@ -92,7 +92,7 @@ Legende: **Frame** = Ladezustand in Figma vorhanden; **Text** = Katalogtext vorh
 ## Entscheidungen des Founders (04.12.2026, 11:20) und Umsetzung
 1. **Baustein: ja.** `DISKOE / Button` hat `State = Loading` (Figma Seite 10, `2453:242`). Umgestellt und als Bild geprüft: `ORG-96`, `EVT-09a` (Text jetzt „Speichert …“), `ORG-103h`. Regel **UX-27** steht im UX-Framework (§4.4) und in der Checkliste (B6).
 2. **Zeichnung: eine Mustertafel** statt Frame je Screen (nicht rund 120 Frames). Gebaut in Figma Seite 20, Section „MUSTER · Speichern, Laden, Fehler“, Band „Ladezustand von Buttons“: Regelkarte (`3303:24260`) und neun Beispielkarten (Formular absenden, Einreichen/Bestätigen, Absagen/Löschen, Zeilenaktion, Datei laden, Mail/Code senden mit Wartezeit, langer Vorgang, Fehler am Ende, Mobil Large). Bild geprüft; dabei fand ich beschnittene Rahmen der Outline-Buttons durch meine Hilfsrahmen und habe sie behoben.
-3. **Beschriftung: beibehalten** (dritte Person plus „…“). Die drei Ausreißer in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“) stehen als Angleichungsvorschlag in `12-zustandstexte.md` (Z38); **Code unverändert**, Folgeaufgabe nach der Entscheidung.
+3. **Beschriftung: beibehalten** (dritte Person plus „…“). Die drei Ausreißer in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“) sind am 04.12. (Founder: „deinen Vorschlag nehmen“) im Katalog auf „Speichert …“, „Veröffentlicht …“, „Versucht es …“ geändert (Z38); **Code unverändert**, folgt in einem eigenen PR.
 4. **Spinner: immer Spinner plus Text.**
 
 **Offen:** die gebauten Buttons im Code sind nicht einzeln geprüft (siehe „Nicht geprüft“).

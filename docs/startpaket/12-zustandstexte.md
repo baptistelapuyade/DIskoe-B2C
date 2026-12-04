@@ -412,7 +412,7 @@ Deutsch aus den Figma-Frames ORG-03a bis ORG-06 (Section „Block 2a“, Ready f
 | Z24.retry | Noch einmal versuchen | Try again | Hauptaktion nach einem Fehler, Z03 |
 | Z24.saving.title | Wir speichern deinen Entwurf … | We're saving your draft … | EVT-09a, Z02 |
 | Z24.saving.line | Das dauert einen Moment. Bleib kurz auf dieser Seite. | This takes a moment. Please stay on this page. | EVT-09a (im Katalog bisher: „Bitte lade die Seite nicht neu.“, der Frame gilt) |
-| Z24.saving.button | Speichere … | Saving … | EVT-09a, Button während des Speicherns, gesperrt |
+| Z24.saving.button | Speichert … | Saving … | EVT-09a, Button während des Speicherns, gesperrt |
 | Z24.failed.title | Das Speichern hat nicht geklappt. | Saving didn't work. | EVT-09, Z03 |
 | Z24.failed.line | Deine Eingaben sind noch da. Versuche es noch einmal. Klappt es weiter nicht, schreib uns. | What you entered is still here. Try again. If it still doesn't work, write to us. | EVT-09, Sonderfall Z03b |
 | Z24.offline.title | Keine Verbindung. | No connection. | EVT-09b |
@@ -920,7 +920,7 @@ Deutsch aus den Figma-Frames LPA-01a bis LPA-06b, LPA-01d und LPA-03c (Dev-Statu
 | Z29.publish.fail.title | Das Veröffentlichen hat nicht geklappt. | Publishing didn’t work. | LPA-04c, Hinweis (Fehler), Zeile 1 |
 | Z29.publish.fail.line | Öffentlich ist weiter der bisherige Stand. Deine Änderungen sind gespeichert. Versuche es noch einmal. | The public page still shows its current version. Your changes are saved. Try again. | LPA-04c, Hinweis (Fehler), Zeile 2 |
 | Z29.publish.go | Jetzt veröffentlichen | Publish now | LPA-04a/b, Hauptbutton |
-| Z29.publish.pending | Veröffentliche … | Publishing … | LPA-04a bis c, Hauptbutton während des Sendens |
+| Z29.publish.pending | Veröffentlicht … | Publishing … | LPA-04a bis c, Hauptbutton während des Sendens |
 | Z29.publish.retry | Noch einmal versuchen | Try again | LPA-04c, Hauptbutton |
 | Z29.publish.back | Zurück zur Vorschau | Back to the preview | LPA-04a bis c, Button |
 | Z29.done.title | Deine Änderungen sind live | Your changes are live | LPA-05, Titel (Eyebrow „Live“ aus Z28.live.eyebrow) |
@@ -1330,21 +1330,21 @@ Gemeinsame Regel für alle Buttons, die etwas an den Server schicken (`09-ux-fra
 | Aktion | Beschriftung (DE) | Quelle |
 |---|---|---|
 | Code senden | Code wird gesendet … | `Z21.email.sending` |
-| Speichern (Entwurf) | Speichert … (Vorschlag, bisher „Speichere …“) | `Z24.saving.button`, Figma `EVT-09a` bereits „Speichert …“ |
+| Speichern (Entwurf) | Speichert … (geändert 04.12., bisher „Speichere …“) | `Z24.saving.button`, Figma `EVT-09a` bereits „Speichert …“ |
 | Einreichen | Reicht ein … | `Z27.confirm.pending` |
 | Zurückziehen | Zieht zurück … | `Z27.withdraw.pending` |
 | Änderungen speichern | Speichert … | `Z29.edit.saving`, `Z31.edit.saving` |
-| Veröffentlichen | Veröffentlicht … (Vorschlag, bisher „Veröffentliche …“) | `Z29.publish.pending` |
+| Veröffentlichen | Veröffentlicht … (geändert 04.12., bisher „Veröffentliche …“) | `Z29.publish.pending` |
 | Verwerfen | Verwirft … | `Z29/Z30/Z31.discard.pending` |
 | Als neues Event kopieren | Legt an … | `Z32.copy.pending` |
 | Verschieben | Verschiebt … | `Z33.reschedule.pending` |
 | Termin eintragen | Trägt ein … | `Z33.schedule.pending` |
 | Absagen | Sagt ab … | `Z33.cancel.pending` |
 | Wieder öffnen | Öffnet … | `Z33.reopen.pending` |
-| Bild-Anfrage | Versucht es … (Vorschlag, bisher „Versuche es …“) | `Z36.image.pending` |
+| Bild-Anfrage | Versucht es … (geändert 04.12., bisher „Versuche es …“) | `Z36.image.pending` |
 | Event auslesen | Wird gelesen … | `Z37.homestate.read.running.action` |
 
-**Angleichung (Vorschlag, Founder entscheidet):** Drei Zeilen stehen in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“), alle anderen in der dritten. Vorschlag: auf „Speichert …“, „Veröffentlicht …“, „Versucht es …“ ändern. „Code wird gesendet …“ bleibt als bewusste Ausnahme mit Objekt. **Im Code ist noch nichts geändert**; die Texte in `lib/i18n/messages.*.ts` ziehen nach der Entscheidung nach (Folgeaufgabe).
+**Angleichung (Founder bestätigt 04.12.2026):** Drei Zeilen standen in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“), alle anderen in der dritten. Geändert auf „Speichert …“, „Veröffentlicht …“, „Versucht es …“ (Katalog oben). „Code wird gesendet …“ bleibt als bewusste Ausnahme mit Objekt. **Im Code ist noch nichts geändert**; die Texte in `lib/i18n/messages.*.ts` ziehen in einem eigenen kleinen PR nach.
 
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.
@@ -1536,7 +1536,7 @@ Die Frames `NACH-17` (2855:38933) und `NACH-18` (2896:735, vorher S5-C und S5-F)
 | Z36.image.title | Das Eventbild ist noch nicht öffentlich. | The event image isn’t public yet. | NACH-18, Hinweis (kein Frame; Vorschlag) |
 | Z36.image.line | Das Event ist veröffentlicht, das Bild wird noch kopiert. Versuche es noch einmal. | The event is published, the image is still being copied. Try again. | wie oben |
 | Z36.image.retry | Bild noch einmal veröffentlichen | Publish the image again | wie oben, Button |
-| Z36.image.pending | Versuche es … | Trying … | wie oben, Button während der Anfrage |
+| Z36.image.pending | Versucht es … | Trying … | wie oben, Button während der Anfrage |
 | Z36.image.fail | Das Bild konnte nicht veröffentlicht werden. Versuche es später noch einmal. | The image couldn’t be published. Try again later. | wie oben, Fehlerzeile |
 
 ### Platzhalter und Profilauswahl (Z37, Welle 1, Stand 01.12.2026)
