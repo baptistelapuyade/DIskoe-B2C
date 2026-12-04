@@ -141,7 +141,7 @@ Alle Vorschläge zu W2-18 bis W2-31 sind in Figma umgesetzt (Seite 20, Block 2b 
 | `EVT-04e2` Preis und Zugang, Währung unklar | 3290:23516 / 3290:23679 | Betrag ohne Währung: Auswahl „Währung wählen“ leer, „Bitte prüfen“, Hinweis „Auf dem Flyer steht „12“, aber keine Währung. Wähle sie aus.“ | W2-18 |
 | `EVT-00g2` Ergebnis, nur Text | 3290:24100 / 3290:24297 | Quelle `text`: nur die Karte „Dein Text“, Eyebrow „Text · Ergebnis“, Ende „Fehlt“, Preis mit Währung und Textstelle | W2-19 |
 | `EVT-01d2` Grundlagen, Vorschläge aus Text | 3291:23747 / 3291:23865 | Quelle `text`: Lead „aus deinem Text gelesen“, Pillen „Vorschlag aus deinem Text“, Hinweis „Im Text stand keine Beschreibung.“, Spalte (Mobil: Zeile) „Dein Text“ | W2-19 |
-| `ORG-103h` Startseite, Auslesen läuft | 3291:24145 / 3291:24161 | „Wir lesen dein Event aus. Du kannst die Seite verlassen.“ Button „Zum Auslesen“ | W2-20 |
+| `ORG-103h` Startseite, Auslesen läuft | 3291:24145 / 3291:24161 | „Wir lesen dein Event aus. Du kannst die Seite verlassen.“ Button im Ladezustand „Wird gelesen …“ (deaktiviert, mit Spinner, Muster wie `ORG-96`; geändert am 04.12. auf Hinweis des Founders) | W2-20 |
 | `ORG-103i` Startseite, Ergebnis liegt bereit | 3291:24178 / 3291:24194 | „Dein Ergebnis liegt bereit. Prüfe die Vorschläge Schritt für Schritt.“ Button „Ergebnis ansehen“ | W2-20 |
 | `ORG-103j` Startseite, Auslesen nicht geklappt | 3291:24211 / 3291:24227 | „Das Auslesen hat nicht geklappt.“ Buttons „Noch einmal versuchen“, „Event von Hand anlegen“ | W2-20 |
 
@@ -152,7 +152,7 @@ Alle Vorschläge zu W2-18 bis W2-31 sind in Figma umgesetzt (Seite 20, Block 2b 
 **Regeln für den Bau (W2-20, Vorschlag, zur Bestätigung):**
 - „Zurück“ in `00d` führt zu `00c`; Flyer und Text bleiben.
 - Ein laufendes Auslesen gilt nur, solange sich Flyer und Text nicht geändert haben; sonst wird es verworfen und beim nächsten „Auslesen“ neu gestartet.
-- Die Startseite zeigt je nach Stand des Auftrags `103h` (läuft), `103i` (Ergebnis bereit) oder `103j` (fehlgeschlagen); „Ergebnis ansehen“ führt zu `00g`/`00h`, „Noch einmal versuchen“ zu `00d`, „Event von Hand anlegen“ zu `EVT-01a`.
+- Die Startseite zeigt je nach Stand des Auftrags `103h` (läuft, Button im Ladezustand ohne Aktion), `103i` (Ergebnis bereit) oder `103j` (fehlgeschlagen); „Ergebnis ansehen“ führt zu `00g`/`00h`, „Noch einmal versuchen“ zu `00d`, „Event von Hand anlegen“ zu `EVT-01a`. **Offen:** `103h` hat keinen Weg zurück zu `00d` oder zu „Von Hand anlegen“, falls das Auslesen hängt; Vorschlag: nach 90 Sekunden wechselt die Karte auf `103j`-ähnlichen Text mit „Von Hand anlegen“.
 - Textlänge (W2-26): Fehlertext „Dein Text ist zu lang. Es passen höchstens 20.000 Zeichen.“ ist nur als Katalogzeile da, es gibt dafür keinen Frame.
 
 **Neue Texte** stehen mit Z-IDs im Katalog (`12-zustandstexte.md`, Abschnitt „Z37, Stand 03.12.2026“). Das Englisch ist ein Vorschlag von Claude.

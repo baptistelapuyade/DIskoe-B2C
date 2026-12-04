@@ -1302,7 +1302,7 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 | Z37.text.tooLong | Dein Text ist zu lang. Es passen höchstens 20.000 Zeichen. | Your text is too long. The limit is 20,000 characters. | EVT-00b/00c, Fehler am Textfeld (**kein Frame**; Zähler erst ab 90 % der Grenze) |
 | Z37.homestate.read.running.title | Wir lesen dein Event aus. Du kannst die Seite verlassen. | We’re reading your event. You can leave this page. | ORG-103h, Nachricht |
 | Z37.homestate.read.running.hint | Das Ergebnis liegt danach hier für dich bereit. Nichts wird ohne dich gespeichert oder veröffentlicht. | The result will be waiting here for you. Nothing is saved or published without you. | ORG-103h, Hinweistext |
-| Z37.homestate.read.running.action | Zum Auslesen | Go to reading | ORG-103h, Button → EVT-00d |
+| Z37.homestate.read.running.action | Wird gelesen … | Reading … | ORG-103h, Button im Ladezustand (deaktiviert, mit Spinner; keine Aktion) |
 | Z37.homestate.read.ready.title | Dein Ergebnis liegt bereit. Prüfe die Vorschläge Schritt für Schritt. | Your result is ready. Check the suggestions step by step. | ORG-103i, Nachricht |
 | Z37.homestate.read.ready.hint | Nichts davon ist bestätigt oder öffentlich. | None of it is confirmed or public. | ORG-103i, Hinweistext |
 | Z37.homestate.read.ready.action | Ergebnis ansehen | View result | ORG-103i, Button → EVT-00g/00h |
