@@ -1313,6 +1313,36 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 
 Hinweise: Die Zeilen mit „Quelle beides“ sind nur als Katalogzeile vorhanden; in Figma steht je Frame ein Beispiel (`both` in `00g`/`00h`, `flyer` in `01d`/`02d`/`04e`, `text` in `00g2`/`01d2`). Bei der Währung nennt `Z37.price.currency.unclear.*` den Betrag aus dem Ergebnis; beim Bau wird „12“ durch den gelesenen Wert ersetzt. Die Startseiten-Texte gelten nur für den Erstablauf (Profil fertig, erstes Event fehlt); bei weiteren Events und im Live-Zustand sind die Zustände nicht gezeichnet (Vorschlag: dieselben Texte in der Karte „Dein Bereich“, offen).
 
+### Ladezustand von Buttons (Z38, Regel UX-27, Stand 04.12.2026)
+Gemeinsame Regel für alle Buttons, die etwas an den Server schicken (`09-ux-framework.md`, UX-27). Der Button zeigt Spinner plus diese Beschriftung. **Muster:** Verb in der dritten Person plus „…“ (Englisch: Verb auf „-ing“ plus „…“); bei Mails mit Objekt („Code wird gesendet …“). Die Zeilen der einzelnen Aktionen stehen weiter bei ihrem Screen (Spalte „Quelle“); hier nur die gemeinsamen Zeilen und die Angleichung. Die englische Fassung ist ein **Vorschlag von Claude**.
+
+| ID | Deutsch | English | Wo |
+|---|---|---|---|
+| Z38.longwait.line | Das dauert länger als gewöhnlich. Bleib kurz auf dieser Seite. | This is taking longer than usual. Please stay on this page. | unter dem Button im Ladezustand, nach etwa 10 Sekunden |
+| Z38.cooldown.resend | Neuen Code senden ({s} s) | Send a new code ({s} s) | ORG-98, Button in der Wartezeit (Disabled, **ohne** Spinner; `Z21.code.resend` plus Sekunden) |
+| Z38.upload.pending | Lädt hoch … | Uploading … | Datei-Button während des Hochladens (Vorschlag; bei `Z23` steht die Meldung im Frame, nicht am Button) |
+
+**Bestehende Beschriftungen nach Aktion** (Quelle: Katalogzeile, Stand Code in `lib/i18n/messages.*.ts`):
+
+| Aktion | Beschriftung (DE) | Quelle |
+|---|---|---|
+| Code senden | Code wird gesendet … | `Z21.email.sending` |
+| Speichern (Entwurf) | Speichert … (Vorschlag, bisher „Speichere …“) | `Z24.saving.button`, Figma `EVT-09a` bereits „Speichert …“ |
+| Einreichen | Reicht ein … | `Z27.confirm.pending` |
+| Zurückziehen | Zieht zurück … | `Z27.withdraw.pending` |
+| Änderungen speichern | Speichert … | `Z29.edit.saving`, `Z31.edit.saving` |
+| Veröffentlichen | Veröffentlicht … (Vorschlag, bisher „Veröffentliche …“) | `Z29.publish.pending` |
+| Verwerfen | Verwirft … | `Z29/Z30/Z31.discard.pending` |
+| Als neues Event kopieren | Legt an … | `Z32.copy.pending` |
+| Verschieben | Verschiebt … | `Z33.reschedule.pending` |
+| Termin eintragen | Trägt ein … | `Z33.schedule.pending` |
+| Absagen | Sagt ab … | `Z33.cancel.pending` |
+| Wieder öffnen | Öffnet … | `Z33.reopen.pending` |
+| Bild-Anfrage | Versucht es … (Vorschlag, bisher „Versuche es …“) | `Z36.image.pending` |
+| Event auslesen | Wird gelesen … | `Z37.homestate.read.running.action` |
+
+**Angleichung (Vorschlag, Founder entscheidet):** Drei Zeilen stehen in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“), alle anderen in der dritten. Vorschlag: auf „Speichert …“, „Veröffentlicht …“, „Versucht es …“ ändern. „Code wird gesendet …“ bleibt als bewusste Ausnahme mit Objekt. **Im Code ist noch nichts geändert**; die Texte in `lib/i18n/messages.*.ts` ziehen nach der Entscheidung nach (Folgeaufgabe).
+
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.
 

@@ -89,6 +89,14 @@ Legende: **Frame** = Ladezustand in Figma vorhanden; **Text** = Katalogtext vorh
 4. **Spinner:** Immer Spinner plus Text (wie `103h`, Vorschlag) oder nur Text (wie Code und `ORG-96`)?
 5. **Reihenfolge:** Wichtigste zuerst (Absagen, Verschieben, Veröffentlichen, Sperren, Folgen, Abo beenden, Einreichen), danach der Rest. Die Mustertafel braucht nur eine Entscheidung zu 1 bis 4.
 
+## Entscheidungen des Founders (04.12.2026, 11:20) und Umsetzung
+1. **Baustein: ja.** `DISKOE / Button` hat `State = Loading` (Figma Seite 10, `2453:242`). Umgestellt und als Bild geprüft: `ORG-96`, `EVT-09a` (Text jetzt „Speichert …“), `ORG-103h`. Regel **UX-27** steht im UX-Framework (§4.4) und in der Checkliste (B6).
+2. **Zeichnung: eine Mustertafel** statt Frame je Screen (nicht rund 120 Frames). Gebaut in Figma Seite 20, Section „MUSTER · Speichern, Laden, Fehler“, Band „Ladezustand von Buttons“: Regelkarte (`3303:24260`) und neun Beispielkarten (Formular absenden, Einreichen/Bestätigen, Absagen/Löschen, Zeilenaktion, Datei laden, Mail/Code senden mit Wartezeit, langer Vorgang, Fehler am Ende, Mobil Large). Bild geprüft; dabei fand ich beschnittene Rahmen der Outline-Buttons durch meine Hilfsrahmen und habe sie behoben.
+3. **Beschriftung: beibehalten** (dritte Person plus „…“). Die drei Ausreißer in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“) stehen als Angleichungsvorschlag in `12-zustandstexte.md` (Z38); **Code unverändert**, Folgeaufgabe nach der Entscheidung.
+4. **Spinner: immer Spinner plus Text.**
+
+**Offen:** (a) `ORG-103h` hat keinen Weg zurück zu `00d`/„Von Hand anlegen“; Vorschlag: nach 90 Sekunden Text wie `103j`. (b) Die Aktionen-Zeile in Block 1 (`ORG-97/98/02/02b`) läuft 42 px über; (c) die gebauten Buttons im Code sind nicht einzeln geprüft (siehe „Nicht geprüft“).
+
 ## Nicht geprüft
 - **Figma:** Alle Buttons wurden über Beschriftung und Zustand abgefragt, nicht Frame für Frame angesehen. Buttons, die kein `DISKOE / Button`-Instance sind (z. B. Textlinks mit Aktion), fehlen in der Zählung.
 - **Seite 20** wurde nur nach gesperrten oder „…“-Buttons durchsucht, nicht nach der Zahl der Aktionen je Frame; die Liste der Aktionen stammt aus Flow-Karte und Katalog.
