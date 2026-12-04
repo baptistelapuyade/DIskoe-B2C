@@ -4,6 +4,7 @@
 //  - clipped:  sichtbarer Knoten ragt über seinen Eltern-Knoten, der beschneidet (Text, Feld, Button abgeschnitten)
 //  - overflow: ragt über den Eltern-Knoten, der nicht beschneidet (Überlappung, Überlauf)
 //  - text-cut: Text mit fester Größe oder Auslassung, dessen Text höher wäre als sein Kasten
+//  - shadow-clipped: Schlagschatten (z. B. an Buttons) wird von einem beschneidenden Eltern-Rahmen abgeschnitten
 //  - stroke-clipped: Außenrand (Stroke OUTSIDE, z. B. Outline-Buttons) wird von einem Eltern-Rahmen mit „Inhalt beschneiden“ abgeschnitten; der Messrahmen enthält Ränder nicht, daher eigene Prüfung
 // Erwartete Ausnahmen (nicht beheben): Icon-Rahmen bis 9 px (zählen als Rauschen), Galerie-Reihen und
 // „Seitenausschnitt (läuft weiter)“ (bewusst beschnitten), Texte mit gewollter Auslassung (maxLines).
@@ -44,6 +45,7 @@ for (const F of frames) {
     }
     const ext = strokeExt(n);
     if (ext) { for (let a = n.parent; a && a !== F; a = a.parent) { if (a.clipsContent === true && a.absoluteBoundingBox) { const ab = a.absoluteBoundingBox; if (nb.x - ext < ab.x - 0.5 || nb.y - ext < ab.y - 0.5 || nb.x + nb.width + ext > ab.x + ab.width + 0.5 || nb.y + nb.height + ext > ab.y + ab.height + 0.5) { iss.push(["stroke-clipped", n.type, n.name.slice(0, 26), "", ext, a.name.slice(0, 20)]); break; } } } }
+    if ("effects" in n) { const sh = n.effects.filter(e => e.visible !== false && e.type === "DROP_SHADOW"); if (sh.length) { let l = 0, r = 0, t = 0, b = 0; for (const e of sh) { const sp = e.spread || 0, rad = e.radius || 0; l = Math.max(l, rad + sp - e.offset.x); r = Math.max(r, rad + sp + e.offset.x); t = Math.max(t, rad + sp - e.offset.y); b = Math.max(b, rad + sp + e.offset.y); } for (let a = n.parent; a && a !== F; a = a.parent) { if (a.clipsContent === true && a.absoluteBoundingBox) { const ab = a.absoluteBoundingBox; if (Math.max(ab.x - (nb.x - l), (nb.x + nb.width + r) - (ab.x + ab.width), ab.y - (nb.y - t), (nb.y + nb.height + b) - (ab.y + ab.height)) > 1.5) { iss.push(["shadow-clipped", n.type, n.name.slice(0, 26), "", 0, a.name.slice(0, 20)]); break; } } } } }
     if (n.type === "TEXT" && n.textAutoResize !== "WIDTH_AND_HEIGHT" && (n.textAutoResize === "NONE" || n.textTruncation === "ENDING")) {
       const h = await wrappedHeight(n); if (h !== null && h > n.height + 2) iss.push(["text-cut", "TEXT", n.name.slice(0, 20), n.characters.slice(0, 24), Math.round(h - n.height), n.textTruncation]);
     }
