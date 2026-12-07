@@ -18,6 +18,17 @@ export const config = {
   // Node.js runtime: Amplify SSR does not support Edge middleware.
   runtime: "nodejs",
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2?|ico)$).*)",
+    {
+      source:
+        "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2?|ico)$).*)",
+      // Server Action calls (POST with this header) skip the middleware.
+      // In the production build the Node.js middleware clones the request
+      // body, and for uploads of about 0.5 MB and more that races with the
+      // action: the file is missing when the action runs (found in the
+      // capture flow, Welle 2). Every action checks access itself
+      // (requireOwnedEvent, requireOwnedProfileId, requireFounder, ...) and
+      // refreshes the session through its own client, so no check moves here.
+      missing: [{ type: "header", key: "next-action" }],
+    },
   ],
 };
