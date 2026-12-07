@@ -1327,4 +1327,125 @@ export const en: Record<MessageId, string> = {
   "Z37.home.title": "The technical foundation is in place.",
   "Z37.home.lead": "Features are added in separate, reviewable steps.",
   "Z37.picker.title": "Which profile is it for?",
+  "Z37.read.eyebrow.flyer": "Flyer · Reading",
+  "Z37.read.eyebrow.text": "Text · Reading",
+  "Z37.read.eyebrow.both": "Flyer and text · Reading",
+  "Z37.read.title.flyer": "We’re reading your flyer",
+  "Z37.read.title.text": "We’re reading your text",
+  "Z37.read.title.both": "We’re reading your flyer and text",
+  "Z37.read.progress.flyer": "Your flyer is being read …",
+  "Z37.read.progress.text": "Your text is being read …",
+  "Z37.read.progress.both": "Your flyer and text are being read …",
+  "Z37.read.slow.progress.flyer": "Your flyer is still being read …",
+  "Z37.read.slow.progress.text": "Your text is still being read …",
+  "Z37.read.slow.progress.both": "Your flyer and text are still being read …",
+  "Z37.read.slow.line.flyer":
+    "You can keep waiting or enter the event by hand. Your flyer isn’t lost.",
+  "Z37.read.slow.line.text":
+    "You can keep waiting or enter the event by hand. Your text isn’t lost.",
+  "Z37.read.slow.line.both":
+    "You can keep waiting or enter the event by hand. Your flyer and text aren’t lost.",
+  "Z37.read.unavailable.flyer": "Your flyer is saved. Nothing is lost.",
+  "Z37.read.unavailable.text": "Your text is saved. Nothing is lost.",
+  "Z37.read.unavailable.both":
+    "Your flyer and text are saved. Nothing is lost.",
+  "Z37.read.empty.flyer": "We couldn’t find any event details in your flyer.",
+  "Z37.read.empty.text": "We couldn’t find any event details in your text.",
+  "Z37.read.empty.both":
+    "We couldn’t find any event details in your flyer and text.",
+  "Z37.side.title.flyer": "Your flyer",
+  "Z37.side.title.text": "Your text",
+  "Z37.text.tooLong": "Your text is too long. The limit is 20,000 characters.",
+  "Z37.homestate.read.running.title":
+    "We’re reading your event. You can leave this page.",
+  "Z37.homestate.read.running.hint":
+    "The result will be waiting here for you. Nothing is saved or published without you.",
+  "Z37.homestate.read.running.action": "Reading …",
+  "Z37.homestate.read.slow.title":
+    "This is taking longer than usual. You can leave this page.",
+  "Z37.homestate.read.slow.hint":
+    "The result will be waiting here for you. If you create the event by hand, we stop the reading. Nothing is saved or published without you.",
+  "Z37.homestate.read.slow.manual": "Create event by hand",
+  "Z37.homestate.read.ready.title":
+    "Your result is ready. Check the suggestions step by step.",
+  "Z37.homestate.read.ready.hint": "None of it is confirmed or public.",
+  "Z37.homestate.read.ready.action": "View result",
+  "Z37.homestate.read.failed.title": "Reading didn’t work.",
+  "Z37.homestate.read.failed.hint": "Try again or create the event by hand.",
+  "Z37.homestate.read.failed.retry": "Try again",
+  "Z37.homestate.read.failed.manual": "Create event by hand",
+  "Z38.longwait.line":
+    "This is taking longer than usual. Please stay on this page.",
+  "Z38.upload.pending": "Uploading …",
+  "Z37.read.manual.hint":
+    "If you create the event by hand, we stop the reading.",
+  "Z38.capture.start.pending": "Reading …",
+  "Z38.capture.retry.pending": "Trying …",
+  "Z38.capture.manual.pending": "Creating …",
+  "Z38.capture.restart.pending": "Discarding …",
+  "Z39.start.eyebrow.first": "First event · Start",
+  "Z39.start.eyebrow.more": "Event · Start",
+  "Z39.start.title.first": "How do you want to create your first event?",
+  "Z39.start.title.more": "How do you want to create your event?",
+  "Z39.start.lead":
+    "If you already have a flyer or an announcement text, this is the fastest way. You check and confirm everything yourself at the end.",
+  "Z39.start.material.pill": "Fastest",
+  "Z39.start.material.title": "Use a flyer or text",
+  "Z39.start.material.text":
+    "Upload a flyer, paste a text or both. We read the title, date, place, price and more. These are suggestions, you check them.",
+  "Z39.start.material.action": "Add a flyer or text",
+  "Z39.start.manual.title": "Enter by hand",
+  "Z39.start.manual.text": "You enter everything yourself, step by step.",
+  "Z39.start.manual.action": "Create by hand",
+  "Z39.start.later": "Continue later",
+  "Z39.input.eyebrow": "Flyer or text · Start",
+  "Z39.input.title": "What do you already have?",
+  "Z39.input.lead":
+    "Upload a flyer, paste a text or both. One of them is enough.",
+  "Z39.input.missing.title": "Something is missing.",
+  "Z39.input.missing.line": "Add a flyer or a text.",
+  "Z39.input.flyer.label": "Add a flyer",
+  "Z39.input.flyer.hint":
+    "Up to three images. JPG, PNG or WebP, up to 5 MB each",
+  "Z39.input.add": "Add another image",
+  "Z39.input.count": "{n} of 3 images.",
+  "Z39.input.remove": "Remove",
+  "Z39.input.text.label": "Text or extra info",
+  "Z39.input.text.placeholder":
+    "e.g. announcement from Instagram, doors at 9 pm, free entry",
+  "Z39.input.text.hint":
+    "For example your announcement or details that are not on the flyer (doors, entry, line-up). We read both together.",
+  "Z39.input.text.count": "{n} of {max} characters",
+  "Z39.input.privacy":
+    "We only use the flyer and text for reading. They are not published. To read them we send them to an AI service in the EU. We keep your flyer and text until the event is published or discarded, at most 30 days after your last change. You can choose the flyer as the event image later, on purpose.",
+  "Z39.input.privacy.more": "More in the {link}.",
+  "Z39.input.privacy.link": "privacy policy",
+  "Z39.input.submit": "Read flyer or text",
+  "Z39.input.manual": "Enter by hand instead",
+  "Z39.input.failed.title": "We couldn’t start the reading.",
+  "Z39.input.failed.line": "Your material is still here. Try again.",
+  "Z39.upload.named": "“{name}”: {line}",
+  "Z39.upload.max.title": "We didn’t add the fourth image.",
+  "Z39.upload.max.line":
+    "You can add three images at most. Remove one to continue.",
+  "Z39.upload.failed.title": "Uploading didn’t work.",
+  "Z39.upload.failed.line": "This image wasn’t saved. Try again.",
+  "Z39.read.lead":
+    "This usually takes less than a minute. You can leave this page; the result will be waiting on your start page.",
+  "Z39.read.notice.title": "Nothing is published.",
+  "Z39.read.notice.line":
+    "You check every detail before anything becomes public.",
+  "Z39.read.slow.title": "This is taking longer than usual.",
+  "Z39.read.failed.title": "That didn’t work",
+  "Z39.read.failed.notice.title": "The service isn’t available right now.",
+  "Z39.read.failed.notice.line": "Try again or enter the event by hand.",
+  "Z39.read.empty.title": "We found nothing",
+  "Z39.read.empty.notice.title":
+    "The image may be blurry or the text too short.",
+  "Z39.read.empty.notice.line":
+    "Try another flyer or text, or enter the event by hand.",
+  "Z39.read.empty.restart": "Choose another flyer or text",
+  "Z39.material.view": "View",
+  "Z39.interim.result":
+    "You will soon be able to check the suggestions here. Until then you can create the event by hand.",
 };

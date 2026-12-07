@@ -18,6 +18,8 @@
   --lavender: #c3a4cc;
   /* Figma variables neutral/100, 800, 900 (public event page bands). */
   --neutral-100: #f5f3f0;
+  /* Figma variable neutral/600: fill of the primary button in State=Loading. */
+  --neutral-600: #5b5956;
   --neutral-800: #2b2a29;
   --neutral-900: #181817;
   --border-strong: #8e8e87;
@@ -78,6 +80,7 @@
   --color-brand-yellow: var(--yellow);
   --color-brand-lavender: var(--lavender);
   --color-neutral-100: var(--neutral-100);
+  --color-neutral-600: var(--neutral-600);
   --color-neutral-800: var(--neutral-800);
   --color-neutral-900: var(--neutral-900);
   --color-hover: var(--hover);
@@ -129,7 +132,11 @@ body {
 .crop-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(to right, var(--foreground) var(--fill, 0%), var(--border) var(--fill, 0%));
+  background: linear-gradient(
+    to right,
+    var(--foreground) var(--fill, 0%),
+    var(--border) var(--fill, 0%)
+  );
 }
 .crop-range::-webkit-slider-thumb {
   appearance: none;

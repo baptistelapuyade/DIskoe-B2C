@@ -1,8 +1,11 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
+import { SubmitButton } from "@/components/capture/submit-button";
 import { ProgressSteps } from "@/components/layout/progress-steps";
 import { Pill } from "@/components/ui/pill";
-import { LinkButton } from "@/components/ui/button";
+import { Button, LinkButton } from "@/components/ui/button";
+import type { CaptureHome } from "@/lib/domain/capture";
 import {
   HOME_STEP_COUNT,
   homeState,
@@ -15,6 +18,12 @@ import { t, type Lang, type MessageId } from "@/lib/i18n";
 import { siteUrl } from "@/lib/public/site";
 import type { OwnerProfileView } from "@/lib/profile/load";
 import { initials } from "@/lib/text/initials";
+
+import {
+  abortToManual,
+  restartInput,
+  retryCapture,
+} from "@/app/(organizer)/organizer/events/new/actions";
 
 import { ShareProfile } from "./share-profile";
 
@@ -33,6 +42,14 @@ export type ProfileHomeData = {
   // This profile's events, oldest first.
   events: HomeEvent[];
   firstEvent: FirstEventState;
+  // The open flyer or text reading of this profile (ORG-103h to 103j).
+  capture?: {
+    state: CaptureHome;
+    runId: string;
+    // The run found no event details (EVT-00f): "try again" would give the
+    // same answer, so the card offers other material instead.
+    empty: boolean;
+  } | null;
 };
 
 const STEP_IDS: readonly MessageId[] = [
@@ -59,13 +76,14 @@ type Action = {
 };
 
 export function homeData(data: ProfileHomeData) {
-  const { view, events, firstEvent } = data;
+  const { view, events, firstEvent, capture } = data;
   return homeState({
     status: view.status,
     live: view.live,
     gaps: view.gaps,
     firstEvent,
     hasPublishedEvent: events.some((event) => event.published),
+    capture: capture?.state ?? null,
   });
 }
 
@@ -207,6 +225,101 @@ export function ProfileCard({
       break;
   }
 
+  // A reading is open (ORG-103h to 103j): the card shows it instead of the
+  // actions of its kind. Pills and progress stay those of the profile.
+  const extra: ReactNode[] = [];
+  const capture = state.capture && data.capture ? data.capture : null;
+
+  if (capture) {
+    const runForm = (
+      key: string,
+      action: (formData: FormData) => Promise<void>,
+      label: string,
+      pendingLabel: string,
+      variant: "primaryLg" | "ghostLg",
+    ) => (
+      <form key={key} action={action} className="w-full md:w-auto">
+        <input type="hidden" name="runId" value={capture.runId} />
+        <input type="hidden" name="profileId" value={view.profile.id} />
+        <SubmitButton
+          label={label}
+          pendingLabel={pendingLabel}
+          variant={variant}
+          className="w-full md:w-auto"
+        />
+      </form>
+    );
+    const manual = runForm(
+      "manual",
+      abortToManual,
+      t(lang, "Z37.homestate.read.failed.manual"),
+      t(lang, "Z38.capture.manual.pending"),
+      "ghostLg",
+    );
+    const reading = (
+      <Button
+        key="reading"
+        variant="primaryLg"
+        loading
+        className="w-full md:w-auto"
+      >
+        {t(lang, "Z37.homestate.read.running.action")}
+      </Button>
+    );
+    const viewHref = kind === "live" ? publicHref : `${base}/preview`;
+
+    share = false;
+    actions.length = 0;
+
+    switch (state.capture) {
+      case "running":
+        message = t(lang, "Z37.homestate.read.running.title");
+        hint = t(lang, "Z37.homestate.read.running.hint");
+        extra.push(reading);
+        actions.push(viewProfile(viewHref));
+        break;
+      case "slow":
+        message = t(lang, "Z37.homestate.read.slow.title");
+        hint = t(lang, "Z37.homestate.read.slow.hint");
+        extra.push(reading, manual);
+        break;
+      case "ready":
+        message = t(lang, "Z37.homestate.read.ready.title");
+        hint = t(lang, "Z37.homestate.read.ready.hint");
+        actions.push(
+          {
+            key: "result",
+            label: t(lang, "Z37.homestate.read.ready.action"),
+            href: newEventHref(view.profile.id),
+            variant: "primaryLg",
+          },
+          viewProfile(viewHref),
+        );
+        break;
+      default:
+        message = t(lang, "Z37.homestate.read.failed.title");
+        hint = t(lang, "Z37.homestate.read.failed.hint");
+        extra.push(
+          capture.empty
+            ? runForm(
+                "restart",
+                restartInput,
+                t(lang, "Z39.read.empty.restart"),
+                t(lang, "Z38.capture.restart.pending"),
+                "primaryLg",
+              )
+            : runForm(
+                "retry",
+                retryCapture,
+                t(lang, "Z37.homestate.read.failed.retry"),
+                t(lang, "Z38.capture.retry.pending"),
+                "primaryLg",
+              ),
+          manual,
+        );
+    }
+  }
+
   const pills = (
     <>
       {kind === "profile_in_progress" ||
@@ -269,6 +382,7 @@ export function ProfileCard({
               failedText={t(lang, "Z22.share.failed")}
             />
           ) : null}
+          {extra}
           {actions.map((action) => (
             <LinkButton
               key={action.key}

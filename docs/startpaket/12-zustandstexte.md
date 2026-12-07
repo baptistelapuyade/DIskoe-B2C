@@ -1346,6 +1346,73 @@ Gemeinsame Regel für alle Buttons, die etwas an den Server schicken (`09-ux-fra
 
 **Angleichung (Founder bestätigt 04.12.2026):** Drei Zeilen standen in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“), alle anderen in der dritten. Geändert auf „Speichert …“, „Veröffentlicht …“, „Versucht es …“ (Katalog oben). „Code wird gesendet …“ bleibt als bewusste Ausnahme mit Objekt. **Im Code ist noch nichts geändert**; die Texte in `lib/i18n/messages.*.ts` ziehen in einem eigenen kleinen PR nach.
 
+### Flyer oder Text: Start, Eingabe und Auslesen (Z39, Welle 2, Stand 07.12.2026)
+Texte der Frames `EVT-00a` bis `00j` und `00d` bis `00f` (Deutsch aus Figma, Stand 07.12.2026). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Die Texte der Startseitenkarten `ORG-103h` bis `103j` stehen oben bei `Z37.homestate.*`, die Überschriften und Eyebrows des Auslesens bei `Z37.read.*`.
+
+| ID | Deutsch | English | Wo |
+|---|---|---|---|
+| Z39.start.eyebrow.first | Erstes Event · Start | First event · Start | EVT-00a, Eyebrow (Erstablauf) |
+| Z39.start.eyebrow.more | Event · Start | Event · Start | EVT-00a2, Eyebrow (weitere Events) |
+| Z39.start.title.first | Wie legst du dein erstes Event an? | How do you want to create your first event? | EVT-00a, Überschrift |
+| Z39.start.title.more | Wie legst du dein Event an? | How do you want to create your event? | EVT-00a2, Überschrift |
+| Z39.start.lead | Wenn du schon einen Flyer oder einen Ankündigungstext hast, geht es am schnellsten. Du prüfst und bestätigst am Ende alles selbst. | If you already have a flyer or an announcement text, this is the fastest way. You check and confirm everything yourself at the end. | EVT-00a/00a2, Lead |
+| Z39.start.material.pill | Am schnellsten | Fastest | EVT-00a/00a2, Pille an der ersten Karte |
+| Z39.start.material.title | Flyer oder Text verwenden | Use a flyer or text | EVT-00a/00a2, Karte 1 |
+| Z39.start.material.text | Lade einen Flyer hoch, füg einen Text ein oder beides. Wir lesen Titel, Datum, Ort, Preis und mehr aus. Das sind Vorschläge, du prüfst sie. | Upload a flyer, paste a text or both. We read the title, date, place, price and more. These are suggestions, you check them. | EVT-00a/00a2, Karte 1 |
+| Z39.start.material.action | Flyer oder Text hinzufügen | Add a flyer or text | EVT-00a/00a2, Button → EVT-00b |
+| Z39.start.manual.title | Von Hand eintragen | Enter by hand | EVT-00a/00a2, Karte 2 |
+| Z39.start.manual.text | Du trägst alles selbst ein, Schritt für Schritt. | You enter everything yourself, step by step. | EVT-00a/00a2, Karte 2 |
+| Z39.start.manual.action | Von Hand anlegen | Create by hand | EVT-00a/00a2, Button → EVT-01a |
+| Z39.start.later | Später weitermachen | Continue later | EVT-00a/00a2, Link zur Startseite |
+| Z39.input.eyebrow | Flyer oder Text · Start | Flyer or text · Start | EVT-00b bis 00j, Eyebrow |
+| Z39.input.title | Was hast du schon? | What do you already have? | EVT-00b bis 00j, Überschrift |
+| Z39.input.lead | Lade einen Flyer hoch, füg einen Text ein oder beides. Eins davon reicht. | Upload a flyer, paste a text or both. One of them is enough. | EVT-00b bis 00j, Lead |
+| Z39.input.missing.title | Es fehlt noch etwas. | Something is missing. | EVT-00b2, Hinweis (Fehler) |
+| Z39.input.missing.line | Füge einen Flyer oder einen Text hinzu. | Add a flyer or a text. | EVT-00b2, Hinweis (Fehler) |
+| Z39.input.flyer.label | Flyer hinzufügen | Add a flyer | EVT-00b, Titel des Upload-Bausteins ohne Bild |
+| Z39.input.flyer.hint | Bis zu drei Bilder. JPG, PNG oder WebP, bis 5 MB je Bild | Up to three images. JPG, PNG or WebP, up to 5 MB each | EVT-00b, Hilfetext im Baustein ohne Bild |
+| Z39.input.add | Weiteres Bild hinzufügen | Add another image | EVT-00c/00j, Button unter den Bild-Karten |
+| Z39.input.count | {n} von 3 Bildern. | {n} of 3 images. | EVT-00c/00j, Zähler neben dem Button |
+| Z39.input.remove | Entfernen | Remove | EVT-00c/00j, Button in der Bild-Karte |
+| Z39.input.text.label | Text oder Zusatzinfos | Text or extra info | EVT-00b bis 00j, Feldname |
+| Z39.input.text.placeholder | z. B. Ankündigung von Instagram, Einlass ab 21 Uhr, Eintritt frei | e.g. announcement from Instagram, doors at 9 pm, free entry | EVT-00b, Platzhalter |
+| Z39.input.text.hint | Zum Beispiel deine Ankündigung oder Infos, die nicht auf dem Flyer stehen (Einlass, Eintritt, Line-up). Wir lesen beides zusammen. | For example your announcement or details that are not on the flyer (doors, entry, line-up). We read both together. | EVT-00b, Hilfetext am Feld |
+| Z39.input.text.count | {n} von {max} Zeichen | {n} of {max} characters | EVT-00b/00c, Zähler am Textfeld ab 90 % der Grenze (**kein Frame**; Mustertext, Founder prüft) |
+| Z39.input.privacy | Flyer und Text nutzen wir nur zum Auslesen. Sie werden nicht veröffentlicht. Zum Auslesen schicken wir sie an einen KI-Dienst in der EU. Wir speichern deinen Flyer und Text, bis das Event veröffentlicht oder verworfen ist, höchstens 30 Tage nach deiner letzten Änderung. Als Eventbild kannst du den Flyer später bewusst wählen. | We only use the flyer and text for reading. They are not published. To read them we send them to an AI service in the EU. We keep your flyer and text until the event is published or discarded, at most 30 days after your last change. You can choose the flyer as the event image later, on purpose. | EVT-00b bis 00j, Hinweis zum Dienst (Satz „Mehr dazu …“ folgt als Link) |
+| Z39.input.privacy.more | Mehr dazu in der {link}. | More in the {link}. | EVT-00b bis 00j, letzter Satz des Hinweises; {link} ist der Link auf die Datenschutzerklärung |
+| Z39.input.privacy.link | Datenschutzerklärung | privacy policy | EVT-00b bis 00j, Linktext |
+| Z39.input.submit | Flyer oder Text auslesen | Read flyer or text | EVT-00b bis 00j, Hauptbutton → EVT-00d |
+| Z39.input.manual | Stattdessen von Hand eintragen | Enter by hand instead | EVT-00b bis 00j, zweiter Button → EVT-01a |
+| Z39.input.failed.title | Das Auslesen konnte nicht gestartet werden. | We couldn’t start the reading. | EVT-00b/00c, Hinweis (Fehler, **kein Frame**) |
+| Z39.input.failed.line | Dein Material ist noch da. Versuche es noch einmal. | Your material is still here. Try again. | EVT-00b/00c, Hinweis (Fehler, **kein Frame**) |
+| Z39.upload.named | „{name}“: {line} | “{name}”: {line} | EVT-00i/00i2, Fehlerzeile mit Dateiname vor dem Text von `Z23.upload.format.line` bzw. `Z23.upload.tooBig.line` |
+| Z39.upload.max.title | Das vierte Bild haben wir nicht übernommen. | We didn’t add the fourth image. | EVT-00j, Hinweis (Fehler) |
+| Z39.upload.max.line | Du kannst höchstens drei Bilder hinzufügen. Entferne eins, dann geht es weiter. | You can add three images at most. Remove one to continue. | EVT-00j, Hinweis (Fehler) |
+| Z39.upload.failed.title | Das Hochladen hat nicht geklappt. | Uploading didn’t work. | EVT-00b/00c, Hinweis (Fehler, **kein Frame**; Titel wie `Z23.upload.failed.title`) |
+| Z39.upload.failed.line | Dieses Bild wurde nicht gespeichert. Versuche es noch einmal. | This image wasn’t saved. Try again. | EVT-00b/00c, Hinweis (Fehler, **kein Frame**) |
+| Z39.read.lead | Das dauert meist weniger als eine Minute. Du kannst die Seite verlassen, das Ergebnis liegt danach auf deiner Startseite bereit. | This usually takes less than a minute. You can leave this page; the result will be waiting on your start page. | EVT-00d, Lead |
+| Z39.read.notice.title | Es wird nichts veröffentlicht. | Nothing is published. | EVT-00d/00d2, Hinweis (Info), Zeile 1 |
+| Z39.read.notice.line | Du prüfst alle Angaben, bevor etwas öffentlich wird. | You check every detail before anything becomes public. | EVT-00d/00d2, Hinweis (Info), Zeile 2 |
+| Z39.read.slow.title | Das dauert länger als gewöhnlich. | This is taking longer than usual. | EVT-00d2, Hinweis (Warnung), Zeile 1 |
+| Z39.read.failed.title | Das hat nicht geklappt | That didn’t work | EVT-00e, Überschrift |
+| Z39.read.failed.notice.title | Der Dienst ist gerade nicht erreichbar. | The service isn’t available right now. | EVT-00e, Hinweis (Fehler), Zeile 1 |
+| Z39.read.failed.notice.line | Versuche es noch einmal oder trage das Event von Hand ein. | Try again or enter the event by hand. | EVT-00e, Hinweis (Fehler), Zeile 2 |
+| Z39.read.empty.title | Wir haben nichts gefunden | We found nothing | EVT-00f, Überschrift |
+| Z39.read.empty.notice.title | Das Bild ist vielleicht unscharf oder der Text zu kurz. | The image may be blurry or the text too short. | EVT-00f, Hinweis (Warnung), Zeile 1 |
+| Z39.read.empty.notice.line | Probiere einen anderen Flyer oder Text, oder trage das Event von Hand ein. | Try another flyer or text, or enter the event by hand. | EVT-00f, Hinweis (Warnung), Zeile 2 |
+| Z39.read.empty.restart | Anderen Flyer oder Text wählen | Choose another flyer or text | EVT-00f, Hauptbutton → EVT-00b (verwirft das Material) |
+| Z39.material.view | Ansehen | View | EVT-00e/00f, Button an der Flyer-Karte (öffnet das Bild in einem neuen Tab) |
+| Z39.interim.result | Die Vorschläge kannst du hier bald prüfen. Bis dahin kannst du das Event von Hand anlegen. | You will soon be able to check the suggestions here. Until then you can create the event by hand. | **Übergang bis PR 2** (Ansicht der Vorschläge `EVT-00g`), entfällt dann |
+
+**Ladezustände der neuen Buttons (UX-27, Stand 07.12.2026):**
+
+| ID | Deutsch | English | Wo |
+|---|---|---|---|
+| Z38.capture.start.pending | Liest aus … | Reading … | Button „Flyer oder Text auslesen“ (EVT-00b bis 00j) im Ladezustand |
+| Z38.capture.retry.pending | Versucht es … | Trying … | Button „Noch einmal versuchen“ (EVT-00e, ORG-103j) im Ladezustand |
+| Z38.capture.manual.pending | Legt an … | Creating … | Button „Event von Hand anlegen“ (EVT-00d bis 00f, ORG-103h2/103j) im Ladezustand; bricht das Auslesen ab |
+| Z38.capture.restart.pending | Verwirft … | Discarding … | Button „Anderen Flyer oder Text wählen“ (EVT-00f) im Ladezustand |
+
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.
 
