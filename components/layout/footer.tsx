@@ -15,7 +15,7 @@ export function Footer({
     <footer className={divider ? "border-border border-t" : undefined}>
       <nav
         aria-label={t(lang, "Z20.legal.nav")}
-        className="flex gap-6 px-6 pt-1 pb-6 md:gap-8 md:px-12"
+        className="mx-auto flex w-full max-w-[1128px] gap-6 px-6 pt-1 pb-6 md:gap-8 md:px-12"
       >
         {(
           [
