@@ -509,6 +509,11 @@ Deutsch aus den Figma-Frames ORG-03a bis ORG-06 (Section „Block 2a“, Ready f
 | Z25.link.tooLong | Der Link ist zu lang. Höchstens {max} Zeichen. | The link is too long. {max} characters at most. | Fehlertext (kein Frame) |
 | Z25.image.label | Eventbild hinzufügen | Add event image | Beschriftung des Upload-Blocks EVT-05a |
 | Z25.image.missingHint | Ohne Bild kannst du weiterarbeiten. Zum Einreichen braucht dein Event ein Bild. | You can carry on without an image. To submit, your event needs one. | Hinweis EVT-05a, 05c bis 05f |
+| Z25.image.flyer.title | Aus deinem Flyer | From your flyer | EVT-05g, Titel des Blocks (nur wenn ein Flyer aus der Erfassung zum Event gehört) |
+| Z25.image.flyer.hint | Diesen Flyer hast du schon hochgeladen. Du musst ihn nicht noch einmal hochladen. | You already uploaded this flyer. You don't need to upload it again. | EVT-05g, Hinweis an der Flyer-Karte |
+| Z25.image.flyer.use | Als Eventbild verwenden | Use as event image | EVT-05g, Button an der Flyer-Karte (setzt das Eventbild sofort, kein Zuschnitt) |
+| Z25.image.flyer.using | Übernimmt … | Using … | EVT-05g, Button im Ladezustand (UX-27) |
+| Z25.image.upload.other | Oder ein anderes Bild hinzufügen | Or add a different image | EVT-05g, Titel des Upload-Blocks, wenn ein Flyer da ist (sonst `Z25.image.label`) |
 | Z25.atmosphere.group | Atmosphärebegriffe | Atmosphere terms | Beschriftung der Begriffe für Screenreader (kein Frame) |
 | Z25.atmosphere.count | {n} von {max} gewählt. | {n} of {max} selected. | Zähler EVT-06a/b |
 | Z25.atmosphere.needed | Eine Angabe zur Atmosphäre braucht dein Event zum Einreichen. | Your event needs an atmosphere entry to be submitted. | Hinweis EVT-06a, solange nichts gewählt ist |
@@ -1343,6 +1348,7 @@ Gemeinsame Regel für alle Buttons, die etwas an den Server schicken (`09-ux-fra
 | Wieder öffnen | Öffnet … | `Z33.reopen.pending` |
 | Bild-Anfrage | Versucht es … (geändert 04.12., bisher „Versuche es …“) | `Z36.image.pending` |
 | Event auslesen | Wird gelesen … | `Z37.homestate.read.running.action` |
+| Flyer als Eventbild | Übernimmt … | `Z25.image.flyer.using` |
 
 **Angleichung (Founder bestätigt 04.12.2026):** Drei Zeilen standen in der ersten Person („Speichere …“, „Veröffentliche …“, „Versuche es …“), alle anderen in der dritten. Geändert auf „Speichert …“, „Veröffentlicht …“, „Versucht es …“ (Katalog oben). „Code wird gesendet …“ bleibt als bewusste Ausnahme mit Objekt. **Im Code ist noch nichts geändert**; die Texte in `lib/i18n/messages.*.ts` ziehen in einem eigenen kleinen PR nach.
 
