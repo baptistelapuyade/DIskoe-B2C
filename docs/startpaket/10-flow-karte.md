@@ -82,9 +82,9 @@ Section „Flow 1 Block 2b“ (3173:39715; bis 10.11. ein Frame mit der ID 3010:
 |---|---|---|---|---|
 | EVT-00a | 3014:14796 | Start: Material oder von Hand | Flyer oder Text hinzufügen → `00b`; Von Hand anlegen → `EVT-01a`; Später weitermachen → Startseite | |
 | EVT-00b / c | 3014:15170 / 15532 | Flyer und Text leer / ausgefüllt | Flyer oder Text auslesen → `00d`; Weiteres Bild hinzufügen (bis drei); Stattdessen von Hand eintragen → `EVT-01a` | Flyer an Google-Modell (Frankfurt), Hinweis zum Dienst |
-| EVT-00d | 3013:14603 | Wird gelesen | Von Hand weitermachen → `EVT-01a`; Ergebnis → `00g`/`00h`; Fehler → `00e`/`00f` | |
-| EVT-00e | 3013:14892 | Dienst nicht erreichbar | Noch einmal versuchen → `00d`; Von Hand eintragen → `EVT-01a` | |
-| EVT-00f | 3013:15238 | Nichts erkannt | Anderes Material wählen → `00b`; Von Hand eintragen → `EVT-01a` | |
+| EVT-00d | 3013:14603 | Wird gelesen | Event von Hand anlegen → `EVT-01a` (bricht das Auslesen ab, 07.12.); Ergebnis → `00g`/`00h`; Fehler → `00e`/`00f` | |
+| EVT-00e | 3013:14892 | Dienst nicht erreichbar | Noch einmal versuchen → `00d`; Event von Hand anlegen → `EVT-01a` (Beschriftung angeglichen 07.12.) | |
+| EVT-00f | 3013:15238 | Nichts erkannt | Anderes Material wählen → `00b`; Event von Hand anlegen → `EVT-01a` (Beschriftung angeglichen 07.12.) | |
 | EVT-00g / h | 3013:15586 / 3014:15912 | Ergebnis / Flyer und Text widersprechen sich | Angaben prüfen → `EVT-01d`; Flyer oder Text ändern → `00b` | Vorschläge sind nie bestätigt (kein Grün) |
 | EVT-01a / b / c | 3010:11351 / 11815 / 12368 | Grundlagen leer / Fehler / ausgefüllt | Weiter zu Datum und Uhrzeit → `EVT-02a` | |
 | EVT-01d | 3013:15981 | Grundlagen, Vorschläge aus Flyer | Passt so, weiter → `EVT-02d` | Bestätigung erst mit „Passt so“ |
@@ -112,7 +112,7 @@ Section „Flow 1 Block 2b“ (3173:39715; bis 10.11. ein Frame mit der ID 3010:
 | EVT-00i / j (neu 10.11.) | 3113:33505 / 3113:33711 (Mobil 3113:33612 / 3113:33886) | Flyer oder Text: Datei nicht verwendbar / zu viele Bilder | wie `EVT-00b`/`c` | Muster M5; Grenzen 5 MB, drei Bilder |
 | EVT-00a2 (neu 01.12.) | 3279:23090 (Mobil 3279:23146) | Start bei weiteren Events | wie `EVT-00a` | Fortschrittsleiste nur im Erstablauf (erstes Event); die Folgeschritte für weitere Events sind nicht einzeln gezeichnet, die Leiste entfällt dort beim Bau |
 | EVT-00b2 (neu 01.12.) | 3279:23194 (Mobil 3279:23345) | Nichts angegeben, Hinweis „Es fehlt noch etwas“ | wie `EVT-00b` | Erstablauf, mit Fortschritt |
-| EVT-00d2 (neu 01.12.) | 3279:23519 (Mobil 3279:23664) | Auslesen dauert länger | Von Hand weitermachen → `EVT-01a`; Seite verlassen erlaubt, Auslesen läuft im Hintergrund, Ergebnis auf der Startseite | Auftrag im Hintergrund |
+| EVT-00d2 (neu 01.12.) | 3279:23519 (Mobil 3279:23664) | Auslesen dauert länger | Event von Hand anlegen → `EVT-01a` (bricht das Auslesen ab, 07.12.); Seite verlassen erlaubt, das Auslesen läuft weiter, Ergebnis auf der Startseite | Auftrag im Hintergrund |
 | EVT-00i2 (neu 01.12.) | 3279:23867 (Mobil 3279:23984) | Datei zu groß (getrennt von falschem Format) | wie `EVT-00b` | zwei Fehlertexte |
 | EVT-00k (neu 01.12.) | Mobil 3279:24093 | Flyer als Vollbild neben den Vorschlägen | zurück zu `EVT-01d`/`02d`/`04e` | Flyer bleibt beim Prüfen erreichbar |
 | EVT-00g2 (neu 03.12.) | 3290:24100 (Mobil 3290:24297) | Ergebnis, Quelle nur Text | wie `EVT-00g`: Angaben prüfen → `EVT-01d2`; Flyer oder Text ändern → `00b` | Muster für `text`; nur Karte „Dein Text“ |
