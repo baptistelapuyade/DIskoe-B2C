@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { deflateSync } from "node:zlib";
 
 import { expect, type Page } from "@playwright/test";
@@ -45,6 +46,27 @@ export function solidPng(width: number, height: number): Buffer {
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", header),
     chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+// A valid PNG of random pixels that does not compress: about 3 bytes per pixel,
+// so 1200 x 1200 is about 4.3 MB. For the upload size check.
+export function noisePng(width: number, height: number): Buffer {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // bit depth
+  header[9] = 2; // colour type: RGB
+
+  const row = (): Buffer =>
+    Buffer.concat([Buffer.from([0]), randomBytes(width * 3)]);
+  const raw = Buffer.concat(Array.from({ length: height }, row));
+
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(raw, { level: 0 })),
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
