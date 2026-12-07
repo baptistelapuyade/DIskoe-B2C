@@ -72,67 +72,90 @@ export function CaptureInputForm({
 
   function pick(forKey: string | null) {
     target.current = forKey;
-    inputRef.current?.click();
+    if (inputRef.current) {
+      // Adding may take several files at once (the rest beyond the limit is
+      // refused with a notice, EVT-00j); replacing takes exactly one.
+      inputRef.current.multiple = forKey === null;
+      inputRef.current.click();
+    }
   }
 
-  function choose(file: File | undefined) {
-    if (!file) return;
+  function choose(files: File[]) {
+    if (files.length === 0) return;
 
     const replacing = target.current;
+    const room = replacing
+      ? 1
+      : Math.max(CAPTURE_LIMITS.images - items.length, 0);
+    const taken = files.slice(0, room);
+    const overflow = !replacing && files.length > taken.length;
 
-    if (!replacing && items.length >= CAPTURE_LIMITS.images) {
-      setProblem({ kind: "max", name: file.name });
-      return;
+    // Checked here before anything is sent; the first problem is the one shown.
+    let first: Problem | null = null;
+    const valid: File[] = [];
+
+    for (const file of taken) {
+      if (!ACCEPT.split(",").includes(file.type)) {
+        first ??= { kind: "format", name: file.name };
+      } else if (file.size > LIMITS.imageBytes) {
+        first ??= { kind: "tooBig", name: file.name, bytes: file.size };
+      } else {
+        valid.push(file);
+      }
     }
-    if (!ACCEPT.split(",").includes(file.type)) {
-      setProblem({ kind: "format", name: file.name });
-      return;
-    }
-    if (file.size > LIMITS.imageBytes) {
-      setProblem({ kind: "tooBig", name: file.name, bytes: file.size });
-      return;
-    }
+
+    const maxProblem: Problem | null = overflow
+      ? { kind: "max", name: files[taken.length].name }
+      : null;
 
     setProblem(null);
 
-    const data = new FormData();
-    data.set("image", file);
+    if (valid.length === 0) {
+      setProblem(first ?? maxProblem);
+      return;
+    }
 
     startUpload(async () => {
-      const result = await uploadCaptureFlyer(profileId, data);
+      for (const file of valid) {
+        const data = new FormData();
+        data.set("image", file);
 
-      if (result.status === "error") {
-        setProblem(
-          result.code === "tooBig"
-            ? {
-                kind: "tooBig",
-                name: file.name,
-                bytes: result.bytes ?? file.size,
-              }
-            : { kind: result.code, name: file.name },
-        );
-        return;
+        const result = await uploadCaptureFlyer(profileId, data);
+
+        if (result.status === "error") {
+          first ??=
+            result.code === "tooBig"
+              ? {
+                  kind: "tooBig",
+                  name: file.name,
+                  bytes: result.bytes ?? file.size,
+                }
+              : { kind: result.code, name: file.name };
+          continue;
+        }
+
+        const previewUrl = URL.createObjectURL(file);
+        urls.current.push(previewUrl);
+        const item: Item = {
+          key: crypto.randomUUID(),
+          assetId: result.assetId,
+          fileName: result.fileName ?? file.name,
+          previewUrl,
+        };
+
+        setItems((current) => {
+          if (replacing) {
+            const old = current.find((entry) => entry.key === replacing);
+            if (old) void removeCaptureFlyer(old.assetId);
+            return current.map((entry) =>
+              entry.key === replacing ? item : entry,
+            );
+          }
+          return [...current, item];
+        });
       }
 
-      const previewUrl = URL.createObjectURL(file);
-      urls.current.push(previewUrl);
-      const item: Item = {
-        key: crypto.randomUUID(),
-        assetId: result.assetId,
-        fileName: result.fileName ?? file.name,
-        previewUrl,
-      };
-
-      setItems((current) => {
-        if (replacing) {
-          const old = current.find((entry) => entry.key === replacing);
-          if (old) void removeCaptureFlyer(old.assetId);
-          return current.map((entry) =>
-            entry.key === replacing ? item : entry,
-          );
-        }
-        return [...current, item];
-      });
+      setProblem(first ?? maxProblem);
     });
   }
 
@@ -169,7 +192,7 @@ export function CaptureInputForm({
     switch (problem?.kind) {
       case "missing":
         return (
-          <Notice tone="error" title={t(lang, "Z39.input.missing.title")}>
+          <Notice tone="warning" title={t(lang, "Z39.input.missing.title")}>
             {t(lang, "Z39.input.missing.line")}
           </Notice>
         );
@@ -196,7 +219,7 @@ export function CaptureInputForm({
         );
       case "max":
         return (
-          <Notice tone="error" title={t(lang, "Z39.upload.max.title")}>
+          <Notice tone="warning" title={t(lang, "Z39.upload.max.title")}>
             {t(lang, "Z39.upload.max.line")}
           </Notice>
         );
@@ -229,7 +252,7 @@ export function CaptureInputForm({
       tabIndex={-1}
       aria-hidden="true"
       onChange={(event) => {
-        choose(event.target.files?.[0]);
+        choose(Array.from(event.target.files ?? []));
         // The same file can be chosen again after an error.
         event.target.value = "";
       }}
@@ -246,7 +269,7 @@ export function CaptureInputForm({
       }}
     >
       {notice}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         {items.length === 0 ? (
           <div className="border-border flex flex-col gap-3 rounded-md border p-4">
             <p className="text-sm leading-5 font-medium">
@@ -272,53 +295,93 @@ export function CaptureInputForm({
             </div>
           </div>
         ) : (
-          items.map((item) => (
-            <div
-              key={item.key}
-              className="border-border flex flex-col gap-3 rounded-md border p-4"
-            >
-              <div className="size-[200px] max-w-full overflow-hidden rounded">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.previewUrl}
-                  alt=""
-                  draggable={false}
-                  className="size-full object-cover"
-                />
+          items.map((item) =>
+            items.length === 1 ? (
+              <div
+                key={item.key}
+                className="border-border flex flex-col gap-3 rounded-md border p-4"
+              >
+                <div className="size-[200px] max-w-full overflow-hidden rounded">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.previewUrl}
+                    alt=""
+                    draggable={false}
+                    className="size-full object-cover"
+                  />
+                </div>
+                <p className="text-sm leading-5 font-medium break-all">
+                  {item.fileName}
+                </p>
+                <p className="text-muted-foreground text-xs leading-4">
+                  {t(lang, "Z23.upload.another")}
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    variant="ghostLg"
+                    onClick={() => pick(item.key)}
+                    disabled={busy}
+                  >
+                    {t(lang, "Z23.upload.choose")}
+                  </Button>
+                  <Button
+                    variant="ghostLg"
+                    onClick={() => remove(item.key)}
+                    disabled={busy}
+                  >
+                    {t(lang, "Z39.input.remove")}
+                  </Button>
+                </div>
               </div>
-              <p className="text-sm leading-5 font-medium break-all">
-                {item.fileName}
-              </p>
-              <p className="text-muted-foreground text-xs leading-4">
-                {t(lang, "Z23.upload.another")}
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  variant="ghostLg"
-                  onClick={() => pick(item.key)}
-                  disabled={busy}
-                >
-                  {t(lang, "Z23.upload.choose")}
-                </Button>
-                <Button
-                  variant="ghostLg"
-                  onClick={() => remove(item.key)}
-                  disabled={busy}
-                >
-                  {t(lang, "Z39.input.remove")}
-                </Button>
+            ) : (
+              // Two or three images: the compact row (DISKOE / Image Row,
+              // 72 px preview, 98 px high), EVT-00j.
+              <div
+                key={item.key}
+                className="border-border flex items-start gap-4 rounded-md border p-3"
+              >
+                <div className="size-[72px] shrink-0 overflow-hidden rounded">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.previewUrl}
+                    alt=""
+                    draggable={false}
+                    className="size-full object-cover"
+                  />
+                </div>
+                <div className="flex min-w-0 flex-col gap-2">
+                  <p className="text-sm leading-5 font-medium break-all">
+                    {item.fileName}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                      variant="ghostLg"
+                      onClick={() => pick(item.key)}
+                      disabled={busy}
+                    >
+                      {t(lang, "Z23.upload.choose")}
+                    </Button>
+                    <Button
+                      variant="ghostLg"
+                      onClick={() => remove(item.key)}
+                      disabled={busy}
+                    >
+                      {t(lang, "Z39.input.remove")}
+                    </Button>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))
+            ),
+          )
         )}
         {items.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
             <Button
               variant="secondary"
-              className="shadow-sm"
+              className="w-full shadow-sm md:w-auto"
               onClick={() => pick(null)}
               loading={uploading && target.current === null}
-              disabled={starting}
+              disabled={starting || items.length >= CAPTURE_LIMITS.images}
             >
               {uploading && target.current === null
                 ? t(lang, "Z38.upload.pending")

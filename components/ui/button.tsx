@@ -62,11 +62,14 @@ export function Button({
   // Locked but not greyed out: the loading state keeps its full colour. The
   // primary buttons take the Figma loading fill (neutral/600).
   const classes = buttonClass(variant, className);
+  const loadingClasses = classes
+    .replace("disabled:opacity-60", "")
+    .replace(/\bbg-primary\b(?!-)/, "bg-neutral-600");
 
   return (
     <button
       type={type}
-      className={loading ? classes.replace("disabled:opacity-60", "") : classes}
+      className={loading ? loadingClasses : classes}
       disabled={loading || disabled}
       aria-busy={loading || undefined}
       {...props}
