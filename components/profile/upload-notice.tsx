@@ -4,7 +4,7 @@ import { t, type Lang } from "@/lib/i18n";
 
 import type { UploadError } from "./use-image-upload";
 
-function megabytes(lang: Lang, bytes: number): string {
+export function megabytes(lang: Lang, bytes: number): string {
   return `${new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-US", {
     maximumFractionDigits: 1,
   }).format(bytes / (1024 * 1024))} MB`;

@@ -83,4 +83,52 @@ describe("homeState", () => {
       expect(kind({ status, live: true })).toBe("live");
     }
   });
+
+  it("103h to 103j: a reading replaces the actions of the first-event card", () => {
+    for (const capture of ["running", "slow", "ready", "failed"] as const) {
+      expect(homeState({ ...base, capture })).toMatchObject({
+        kind: "profile_done",
+        stage: 1,
+        capture,
+      });
+    }
+  });
+
+  it("a reading also shows on a live profile (further events)", () => {
+    expect(
+      homeState({ ...base, live: true, status: "published", capture: "ready" }),
+    ).toMatchObject({ kind: "live", stage: 4, capture: "ready" });
+  });
+
+  it("a reading is not shown where the card has something more urgent", () => {
+    expect(
+      homeState({
+        ...base,
+        status: "incomplete",
+        gaps: ["name"],
+        capture: "running",
+      }).capture,
+    ).toBeNull();
+    expect(
+      homeState({ ...base, status: "in_review", capture: "running" }).capture,
+    ).toBeNull();
+    expect(
+      homeState({ ...base, status: "question", capture: "running" }).capture,
+    ).toBeNull();
+    expect(
+      homeState({ ...base, firstEvent: "ready", capture: "running" }).capture,
+    ).toBeNull();
+    expect(
+      homeState({
+        ...base,
+        live: true,
+        status: "update_ready",
+        capture: "running",
+      }).capture,
+    ).toBeNull();
+  });
+
+  it("without a reading the state carries none", () => {
+    expect(homeState(base).capture).toBeNull();
+  });
 });

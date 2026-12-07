@@ -82,13 +82,21 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   await page.waitForURL("**/signed-out", SLOW);
   await signInWithCode(page, emails.ownerA);
 
-  // 1. Step 1 "Worum geht es?" (EVT-01a). No draft exists until the first
-  // save. The start page leads a new profile through its details first
-  // (ORG-103a), so the step is opened directly.
+  // 1. The start of a new event (EVT-00a) offers flyer or text and the manual
+  // way; the manual way is step 1 "Worum geht es?" (EVT-01a). No draft exists
+  // until the first save. The start page leads a new profile through its
+  // details first (ORG-103a), so the page is opened directly.
   await expect(page.getByRole("heading", { name: "Dein Profil" })).toBeVisible(
     SLOW,
   );
   await page.goto(`/organizer/events/new?profile=${profileA}`);
+  await expect(
+    page.getByRole("heading", {
+      name: "Wie legst du dein erstes Event an?",
+      level: 1,
+    }),
+  ).toBeVisible(SLOW);
+  await page.getByRole("link", { name: "Von Hand anlegen" }).click();
   await expect(
     page.getByRole("heading", { name: "Worum geht es?", level: 1 }),
   ).toBeVisible(SLOW);
@@ -104,7 +112,7 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
     await gate;
     await route.continue().catch(() => {});
   });
-  await early.goto(`/organizer/events/new?profile=${profileA}`, {
+  await early.goto(`/organizer/events/new/manual?profile=${profileA}`, {
     waitUntil: "commit",
   });
   await expect(early.getByLabel("Beschreibung", { exact: true })).toBeDisabled(

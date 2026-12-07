@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 
+import { ReadingRefresh } from "@/components/capture/reading-refresh";
 import { AreaCard, ProfileCard } from "@/components/home/profile-card";
 import type { ProfileHomeData } from "@/components/home/profile-card";
 import { AuthShell } from "@/components/layout/auth-shell";
 import { requireAccess } from "@/lib/auth/server";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { loadCaptureSummaries } from "@/lib/capture/load";
+import { captureHome, isReading } from "@/lib/domain/capture";
 import type { FirstEventState } from "@/lib/domain/home-state";
 import { loadOwnerEvents } from "@/lib/event/load";
 import { loadPublicationView } from "@/lib/event/publication";
 import { t } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 import { loadOwnerProfileView } from "@/lib/profile/load";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -67,14 +71,20 @@ export default async function OrganizerHome() {
     );
   }
 
-  const [views, allEvents] = await Promise.all([
+  const supabase = await createClient();
+  const [views, allEvents, captures] = await Promise.all([
     Promise.all(
       access.profiles.map((profile) =>
         loadOwnerProfileView(profile.id, "/organizer"),
       ),
     ),
     loadOwnerEvents(access.profiles.map((p) => p.id)),
+    loadCaptureSummaries(
+      supabase,
+      access.profiles.map((p) => p.id),
+    ),
   ]);
+  const now = Date.now();
   // The list is newest first; the first event of a profile is its oldest.
   const oldestFirst = [...allEvents].reverse();
 
@@ -95,7 +105,20 @@ export default async function OrganizerHome() {
         firstEvent = publication.status === "ready" ? "ready" : "incomplete";
       }
 
-      return { view, events, firstEvent };
+      const run = captures.get(view.profile.id);
+
+      return {
+        view,
+        events,
+        firstEvent,
+        capture: run
+          ? {
+              state: captureHome(run.status, run.createdAt, now),
+              runId: run.id,
+              empty: run.status === "empty",
+            }
+          : null,
+      };
     }),
   );
 
@@ -112,6 +135,10 @@ export default async function OrganizerHome() {
           {t(lang, "Z22.home.lead")}
         </p>
       </header>
+
+      {[...captures.values()].some((run) => isReading(run.status)) ? (
+        <ReadingRefresh />
+      ) : null}
 
       <ul className="flex flex-col gap-8">
         {data.map((item) => (

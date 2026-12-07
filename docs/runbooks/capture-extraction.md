@@ -57,6 +57,13 @@ Ohne diese zwei Einträge tut der Zeitplan nichts, und die App muss die Funktion
 ### 3. App (ab Slice 3)
 Amplify → *Environment variables*: `CAPTURE_WORKER_URL` (dieselbe URL) und `CAPTURE_WORKER_SECRET` (derselbe Wert). Nie in `NEXT_PUBLIC_*`.
 
+## App (Stand 2026-12-07, Welle 2 PR 1)
+- Die App startet das Auslesen nach `create_capture_run` mit einem POST an die Funktion (`CAPTURE_WORKER_URL`, `CAPTURE_WORKER_SECRET`; nur Namen, Werte als Amplify-Umgebungsvariablen, die Namen stehen in der Liste in `amplify.yml`; nach dem Ergänzen ist ein Redeploy nötig). Schlägt der Aufruf fehl, bleibt der Auftrag `queued`; der Zeitplan (jede Minute) holt ihn ab.
+- Je Profil gibt es höchstens ein offenes Auslesen (`event_linked_at is null`); ein zweites scheitert mit `DK003`/`run_open`.
+- „Noch einmal versuchen“ ruft `retry_capture_run` (nur bei `failed`, Versuche zurück auf 0, wieder `queued`). „Nichts gefunden“ (`empty`) hat keinen Wiederholen-Knopf, sondern „Anderen Flyer oder Text wählen“ (verwirft den Auftrag).
+- Hochgeladene Originale ohne Auftrag (Seite während des Uploads verlassen) löscht `purge_capture_runs` nach 24 Stunden, sofern weder ein Auftrag noch ein Eventbild sie nutzt.
+- Die Seite fragt alle 3 Sekunden nach; „dauert länger“ erscheint nach 90 Sekunden (serverseitig berechnet).
+
 ## Ohne Einrichtung
 Fehlt `GOOGLE_SERVICE_ACCOUNT_JSON`, übernimmt die Funktion keinen Auftrag; er bleibt `queued`, die Seite zeigt nach dem Zeitlimit „dauert länger“ und bietet den manuellen Weg an. Fehlt `CAPTURE_WORKER_SECRET` oder ist es kürzer als 24 Zeichen, antwortet die Funktion auf alles mit 500.
 

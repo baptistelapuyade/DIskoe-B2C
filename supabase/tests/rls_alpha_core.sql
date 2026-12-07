@@ -1793,7 +1793,7 @@ insert into tests.expected_exec values
   ('public', 'discard_event_draft'), ('public', 'discard_event_changes'),
   ('app_private', 'private_media_unreferenced'),
   ('public', 'create_capture_run'), ('public', 'discard_capture_run'),
-  ('public', 'link_capture_run_event');
+  ('public', 'link_capture_run_event'), ('public', 'retry_capture_run');
 select tests.expect_count($q$
   select n.nspname, p.proname
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1949,6 +1949,7 @@ insert into tests.expected_objects values
   ('function', 'public', 'create_capture_run'),
   ('function', 'public', 'discard_capture_run'),
   ('function', 'public', 'link_capture_run_event'),
+  ('function', 'public', 'retry_capture_run'),
   ('function', 'public', 'claim_capture_run'),
   ('function', 'public', 'finish_capture_run'),
   ('function', 'public', 'purge_capture_runs'),
@@ -2460,6 +2461,18 @@ select tests.as_superuser();
 -- ===========================================================================
 -- 10. Capture runs (Welle 2, Slice 1): flyer and text reading
 -- ===========================================================================
+-- One open run per profile (migration 20261207100000): every run of this
+-- section gets a profile of its own, except run1 (profile pa, linked below).
+select tests.as_user(:'uid_f');
+select public.provision_profile_owner(:'uid_a', 'cap-owner-2', 'Capture 2') as pc2 \gset
+select public.provision_profile_owner(:'uid_a', 'cap-owner-3', 'Capture 3') as pc3 \gset
+select public.provision_profile_owner(:'uid_a', 'cap-owner-4', 'Capture 4') as pc4 \gset
+select public.provision_profile_owner(:'uid_a', 'cap-owner-5', 'Capture 5') as pc5 \gset
+select public.provision_profile_owner(:'uid_a', 'cap-owner-6', 'Capture 6') as pc6 \gset
+select public.provision_profile_owner(:'uid_a', 'cap-owner-7', 'Capture 7') as pc7 \gset
+select public.provision_profile_owner(:'uid_a', 'cap-owner-8', 'Capture 8') as pc8 \gset
+select public.provision_profile_owner(:'uid_a', 'cap-owner-9', 'Capture 9') as pc9 \gset
+
 select tests.as_superuser();
 insert into public.media_assets (uploader_id, private_object_path, mime_type)
 values (:'uid_a', :'uid_a' || '/cap-1.jpg', 'image/jpeg') returning id as ca1 \gset
@@ -2495,8 +2508,8 @@ select tests.expect_error(format('select public.create_capture_run(%L, %L::uuid[
 -- Starting a reading
 select tests.as_user(:'uid_a');
 select public.create_capture_run(:'pa', array[:'ca1', :'ca2']::uuid[], '  Fr 20.11., Einlass 21 Uhr  ') as run1 \gset
-select public.create_capture_run(:'pa', '{}'::uuid[], 'Only a text') as run2 \gset
-select public.create_capture_run(:'pa', array[:'ca3']::uuid[], null) as run3 \gset
+select public.create_capture_run(:'pc2', '{}'::uuid[], 'Only a text') as run2 \gset
+select public.create_capture_run(:'pc3', array[:'ca3']::uuid[], null) as run3 \gset
 select tests.expect_true(format($q$select status = 'queued' and source_text = 'Fr 20.11., Einlass 21 Uhr' and attempts = 0 and result is null from public.capture_runs where id = %L$q$, :'run1'),
   'a new run is queued and keeps the trimmed text');
 select tests.expect_true(format($q$select count(*) = 2 and min(position) = 1 and max(position) = 2 from public.capture_run_flyers where run_id = %L$q$, :'run1'),
@@ -2585,7 +2598,9 @@ select tests.expect_true(format($q$select status = 'failed' and error_code = 'to
   'the owner reads the failure');
 
 -- Linking to an event draft
-select tests.expect_error(format('select public.link_capture_run_event(%L, %L)', :'run3', :'el'),
+select tests.as_user(:'uid_a');
+insert into public.events (organizer_id, slug) values (:'pc3', 'capture-failed-run-event') returning id as el3 \gset
+select tests.expect_error(format('select public.link_capture_run_event(%L, %L)', :'run3', :'el3'),
   'DK003', 'a failed run cannot be linked');
 select tests.as_user(:'uid_b');
 select tests.expect_error(format('select public.link_capture_run_event(%L, %L)', :'run1', :'el'),
@@ -2630,7 +2645,7 @@ select tests.expect_count(format('select id from public.capture_runs where id in
 
 -- Old runs go; a flyer chosen as event image stays
 select tests.as_user(:'uid_a');
-select public.create_capture_run(:'pa', array[:'ca4']::uuid[], null) as run4 \gset
+select public.create_capture_run(:'pc4', array[:'ca4']::uuid[], null) as run4 \gset
 insert into public.media_uses (asset_id, event_id, role, alt_text)
 values (:'ca4', :'el', 'event_image', 'Chosen flyer');
 select tests.as_superuser();
@@ -2648,7 +2663,7 @@ select tests.expect_count(format('select id from public.media_assets where id = 
 
 -- Throwing a run away
 select tests.as_user(:'uid_a');
-select public.create_capture_run(:'pa', '{}'::uuid[], 'Discard me') as run5 \gset
+select public.create_capture_run(:'pc5', '{}'::uuid[], 'Discard me') as run5 \gset
 select tests.as_user(:'uid_b');
 select tests.expect_error(format('select public.discard_capture_run(%L)', :'run5'), '42501',
   'B cannot discard the run of A');
@@ -2663,16 +2678,81 @@ select tests.as_superuser();
 insert into public.media_assets (uploader_id, private_object_path, mime_type)
 values (:'uid_a', :'uid_a' || '/cap-5.jpg', 'image/jpeg') returning id as ca5 \gset
 select tests.as_user(:'uid_a');
-select public.create_capture_run(:'pa', array[:'ca5']::uuid[], null) as run6 \gset
+select public.create_capture_run(:'pc6', array[:'ca5']::uuid[], null) as run6 \gset
 select tests.expect_true(format($q$select public.discard_capture_run(%L) = array[%L]$q$, :'run6', :'uid_a' || '/cap-5.jpg'),
   'discarding returns the path of the original that nobody uses any more');
+select tests.as_superuser();
+
+-- One open run per profile
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pc5', '{}'::uuid[], 'First') as run5b \gset
+select tests.expect_error(format('select public.create_capture_run(%L, %L::uuid[], %L)', :'pc5', '{}', 'Second'),
+  'DK003', 'a second open run of the same profile is refused', 'run_open');
+select tests.as_superuser();
+select tests.expect_error(format('insert into public.capture_runs (owner_id, profile_id, source_text) values (%L, %L, %L)', :'uid_a', :'pc5', 'Race'),
+  '23505', 'the index refuses a second open run even without the function');
+select tests.as_user(:'uid_a');
+select tests.expect_true(format('select cardinality(public.discard_capture_run(%L)) = 0', :'run5b'),
+  'the open run is thrown away');
+select public.create_capture_run(:'pc5', '{}'::uuid[], 'Again') as run5c \gset
+select tests.expect_ok(format('select public.discard_capture_run(%L)', :'run5c'),
+  'after throwing the open run away a new one can start');
+
+-- Try again after a failure
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pc6', '{}'::uuid[], 'Retry me') as run6r \gset
+select tests.expect_error(format('select public.retry_capture_run(%L)', :'run6r'), 'DK003',
+  'a run that did not fail cannot be retried');
+select tests.as_superuser();
+select public.claim_capture_run(:'run6r');
+select public.finish_capture_run(:'run6r', 'failed', null, 'test-model', 'provider_unavailable');
+select tests.as_user(:'uid_b');
+select tests.expect_error(format('select public.retry_capture_run(%L)', :'run6r'), '42501',
+  'B cannot retry the run of A');
+select tests.as_anon();
+select tests.expect_error(format('select public.retry_capture_run(%L)', :'run6r'), '42501',
+  'anon cannot retry a run');
+select tests.as_user(:'uid_a');
+select public.retry_capture_run(:'run6r');
+select tests.expect_true(format($q$select status = 'queued' and attempts = 0 and error_code is null and finished_at is null and claimed_at is null from public.capture_runs where id = %L$q$, :'run6r'),
+  'a failed run goes back to the queue with fresh attempts');
+select tests.expect_error(format('select public.retry_capture_run(%L)', :'run6r'), 'DK003',
+  'a queued run cannot be retried again');
+select tests.expect_ok(format('select public.discard_capture_run(%L)', :'run6r'), 'cleanup: the retried run is thrown away');
+
+-- Originals that nobody uses go after a day
+select tests.as_superuser();
+insert into public.media_assets (uploader_id, private_object_path, mime_type, created_at)
+values (:'uid_a', :'uid_a' || '/orphan-old.jpg', 'image/jpeg', now() - interval '2 days');
+insert into public.media_assets (uploader_id, private_object_path, mime_type)
+values (:'uid_a', :'uid_a' || '/orphan-new.jpg', 'image/jpeg');
+insert into public.media_assets (uploader_id, private_object_path, mime_type, created_at)
+values (:'uid_a', :'uid_a' || '/orphan-used.jpg', 'image/jpeg', now() - interval '2 days')
+returning id as ou \gset
+insert into public.media_uses (asset_id, event_id, role, alt_text)
+values (:'ou', :'el', 'event_image', 'Used');
+insert into public.media_assets (uploader_id, private_object_path, mime_type, created_at)
+values (:'uid_a', :'uid_a' || '/orphan-flyer.jpg', 'image/jpeg', now() - interval '2 days')
+returning id as of \gset
+select tests.as_user(:'uid_a');
+select public.create_capture_run(:'pc5', array[:'of']::uuid[], null) as run5d \gset
+select tests.as_superuser();
+set role service_role;
+select tests.expect_true(format($q$select public.purge_capture_runs() = array[%L]$q$, :'uid_a' || '/orphan-old.jpg'),
+  'the purge removes an abandoned original and returns only its path');
+reset role;
+select tests.expect_count(format('select id from public.media_assets where private_object_path in (%L, %L, %L)', :'uid_a' || '/orphan-new.jpg', :'uid_a' || '/orphan-used.jpg', :'uid_a' || '/orphan-flyer.jpg'), 3,
+  'a new original, a used one and one linked to a run stay');
+select tests.as_user(:'uid_a');
+select tests.expect_true(format('select cardinality(public.discard_capture_run(%L)) = 1', :'run5d'),
+  'cleanup: the run with the flyer is thrown away');
 select tests.as_superuser();
 
 -- ===========================================================================
 -- 10b. Worker support (Welle 2, Slice 2): release and the call of the function
 -- ===========================================================================
 select tests.as_user(:'uid_a');
-select public.create_capture_run(:'pa', '{}'::uuid[], 'Release me') as run7 \gset
+select public.create_capture_run(:'pc7', '{}'::uuid[], 'Release me') as run7 \gset
 select tests.expect_error(format('select public.release_capture_run(%L)', :'run7'), '42501',
   'an owner cannot release a run');
 select tests.as_anon();
@@ -2723,7 +2803,7 @@ select (to_regnamespace('net') is null and to_regnamespace('vault') is null) as 
 update public.capture_runs set status = 'failed', error_code = 'provider_error', finished_at = now()
  where status in ('queued', 'running');
 select tests.as_user(:'uid_a');
-select public.create_capture_run(:'pa', '{}'::uuid[], 'Pending') as run8 \gset
+select public.create_capture_run(:'pc8', '{}'::uuid[], 'Pending') as run8 \gset
 select tests.as_superuser();
 alter table public.capture_runs disable trigger capture_runs_touch_updated_at;
 update public.capture_runs set updated_at = now() - interval '30 seconds' where id = :'run8';
@@ -2763,7 +2843,7 @@ delete from tests.net_calls;
 update public.capture_runs set status = 'failed', error_code = 'provider_error', finished_at = now()
  where status in ('queued', 'running');
 select tests.as_user(:'uid_a');
-select public.create_capture_run(:'pa', '{}'::uuid[], 'Stalled') as run9 \gset
+select public.create_capture_run(:'pc9', '{}'::uuid[], 'Stalled') as run9 \gset
 select tests.as_superuser();
 set role service_role;
 select public.claim_capture_run(:'run9');

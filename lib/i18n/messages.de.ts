@@ -1369,6 +1369,137 @@ export const de = {
   "Z37.home.lead":
     "Fachfunktionen werden in eigenen, überprüfbaren Schritten ergänzt.",
   "Z37.picker.title": "Für welches Profil?",
+  "Z37.read.eyebrow.flyer": "Flyer · Auslesen",
+  "Z37.read.eyebrow.text": "Text · Auslesen",
+  "Z37.read.eyebrow.both": "Flyer und Text · Auslesen",
+  "Z37.read.title.flyer": "Wir lesen deinen Flyer",
+  "Z37.read.title.text": "Wir lesen deinen Text",
+  "Z37.read.title.both": "Wir lesen deinen Flyer und Text",
+  "Z37.read.progress.flyer": "Dein Flyer wird gelesen …",
+  "Z37.read.progress.text": "Dein Text wird gelesen …",
+  "Z37.read.progress.both": "Flyer und Text werden gelesen …",
+  "Z37.read.slow.progress.flyer": "Dein Flyer wird noch gelesen …",
+  "Z37.read.slow.progress.text": "Dein Text wird noch gelesen …",
+  "Z37.read.slow.progress.both": "Flyer und Text werden noch gelesen …",
+  "Z37.read.slow.line.flyer":
+    "Du kannst weiter warten oder das Event von Hand eintragen. Dein Flyer geht nicht verloren.",
+  "Z37.read.slow.line.text":
+    "Du kannst weiter warten oder das Event von Hand eintragen. Dein Text geht nicht verloren.",
+  "Z37.read.slow.line.both":
+    "Du kannst weiter warten oder das Event von Hand eintragen. Dein Flyer und dein Text gehen nicht verloren.",
+  "Z37.read.unavailable.flyer":
+    "Dein Flyer ist gespeichert. Es ist nichts verloren.",
+  "Z37.read.unavailable.text":
+    "Dein Text ist gespeichert. Es ist nichts verloren.",
+  "Z37.read.unavailable.both":
+    "Dein Flyer und dein Text sind gespeichert. Es ist nichts verloren.",
+  "Z37.read.empty.flyer":
+    "In deinem Flyer konnten wir keine Eventangaben erkennen.",
+  "Z37.read.empty.text":
+    "In deinem Text konnten wir keine Eventangaben erkennen.",
+  "Z37.read.empty.both":
+    "In deinem Flyer und Text konnten wir keine Eventangaben erkennen.",
+  "Z37.side.title.flyer": "Dein Flyer",
+  "Z37.side.title.text": "Dein Text",
+  "Z37.text.tooLong":
+    "Dein Text ist zu lang. Es passen höchstens 20.000 Zeichen.",
+  "Z37.homestate.read.running.title":
+    "Wir lesen dein Event aus. Du kannst die Seite verlassen.",
+  "Z37.homestate.read.running.hint":
+    "Das Ergebnis liegt danach hier für dich bereit. Nichts wird ohne dich gespeichert oder veröffentlicht.",
+  "Z37.homestate.read.running.action": "Wird gelesen …",
+  "Z37.homestate.read.slow.title":
+    "Das dauert länger als gewöhnlich. Du kannst die Seite verlassen.",
+  "Z37.homestate.read.slow.hint":
+    "Das Ergebnis liegt danach hier für dich bereit. Wenn du das Event von Hand anlegst, brechen wir das Auslesen ab. Nichts wird ohne dich gespeichert oder veröffentlicht.",
+  "Z37.homestate.read.slow.manual": "Event von Hand anlegen",
+  "Z37.homestate.read.ready.title":
+    "Dein Ergebnis liegt bereit. Prüfe die Vorschläge Schritt für Schritt.",
+  "Z37.homestate.read.ready.hint":
+    "Nichts davon ist bestätigt oder öffentlich.",
+  "Z37.homestate.read.ready.action": "Ergebnis ansehen",
+  "Z37.homestate.read.failed.title": "Das Auslesen hat nicht geklappt.",
+  "Z37.homestate.read.failed.hint":
+    "Versuch es noch einmal oder leg das Event von Hand an.",
+  "Z37.homestate.read.failed.retry": "Noch einmal versuchen",
+  "Z37.homestate.read.failed.manual": "Event von Hand anlegen",
+  "Z38.longwait.line":
+    "Das dauert länger als gewöhnlich. Bleib kurz auf dieser Seite.",
+  "Z38.upload.pending": "Lädt hoch …",
+  "Z37.read.manual.hint":
+    "Wenn du das Event von Hand anlegst, brechen wir das Auslesen ab.",
+  "Z38.capture.start.pending": "Liest aus …",
+  "Z38.capture.retry.pending": "Versucht es …",
+  "Z38.capture.manual.pending": "Legt an …",
+  "Z38.capture.restart.pending": "Verwirft …",
+  "Z39.start.eyebrow.first": "Erstes Event · Start",
+  "Z39.start.eyebrow.more": "Event · Start",
+  "Z39.start.title.first": "Wie legst du dein erstes Event an?",
+  "Z39.start.title.more": "Wie legst du dein Event an?",
+  "Z39.start.lead":
+    "Wenn du schon einen Flyer oder einen Ankündigungstext hast, geht es am schnellsten. Du prüfst und bestätigst am Ende alles selbst.",
+  "Z39.start.material.pill": "Am schnellsten",
+  "Z39.start.material.title": "Flyer oder Text verwenden",
+  "Z39.start.material.text":
+    "Lade einen Flyer hoch, füg einen Text ein oder beides. Wir lesen Titel, Datum, Ort, Preis und mehr aus. Das sind Vorschläge, du prüfst sie.",
+  "Z39.start.material.action": "Flyer oder Text hinzufügen",
+  "Z39.start.manual.title": "Von Hand eintragen",
+  "Z39.start.manual.text": "Du trägst alles selbst ein, Schritt für Schritt.",
+  "Z39.start.manual.action": "Von Hand anlegen",
+  "Z39.start.later": "Später weitermachen",
+  "Z39.input.eyebrow": "Flyer oder Text · Start",
+  "Z39.input.title": "Was hast du schon?",
+  "Z39.input.lead":
+    "Lade einen Flyer hoch, füg einen Text ein oder beides. Eins davon reicht.",
+  "Z39.input.missing.title": "Es fehlt noch etwas.",
+  "Z39.input.missing.line": "Füge einen Flyer oder einen Text hinzu.",
+  "Z39.input.flyer.label": "Flyer hinzufügen",
+  "Z39.input.flyer.hint":
+    "Bis zu drei Bilder. JPG, PNG oder WebP, bis 5 MB je Bild",
+  "Z39.input.add": "Weiteres Bild hinzufügen",
+  "Z39.input.count": "{n} von 3 Bildern.",
+  "Z39.input.remove": "Entfernen",
+  "Z39.input.text.label": "Text oder Zusatzinfos",
+  "Z39.input.text.placeholder":
+    "z. B. Ankündigung von Instagram, Einlass ab 21 Uhr, Eintritt frei",
+  "Z39.input.text.hint":
+    "Zum Beispiel deine Ankündigung oder Infos, die nicht auf dem Flyer stehen (Einlass, Eintritt, Line-up). Wir lesen beides zusammen.",
+  "Z39.input.text.count": "{n} von {max} Zeichen",
+  "Z39.input.privacy":
+    "Flyer und Text nutzen wir nur zum Auslesen. Sie werden nicht veröffentlicht. Zum Auslesen schicken wir sie an einen KI-Dienst in der EU. Wir speichern deinen Flyer und Text, bis das Event veröffentlicht oder verworfen ist, höchstens 30 Tage nach deiner letzten Änderung. Als Eventbild kannst du den Flyer später bewusst wählen.",
+  "Z39.input.privacy.more": "Mehr dazu in der {link}.",
+  "Z39.input.privacy.link": "Datenschutzerklärung",
+  "Z39.input.submit": "Flyer oder Text auslesen",
+  "Z39.input.manual": "Stattdessen von Hand eintragen",
+  "Z39.input.failed.title": "Das Auslesen konnte nicht gestartet werden.",
+  "Z39.input.failed.line":
+    "Dein Material ist noch da. Versuche es noch einmal.",
+  "Z39.upload.named": "„{name}“: {line}",
+  "Z39.upload.max.title": "Das vierte Bild haben wir nicht übernommen.",
+  "Z39.upload.max.line":
+    "Du kannst höchstens drei Bilder hinzufügen. Entferne eins, dann geht es weiter.",
+  "Z39.upload.failed.title": "Das Hochladen hat nicht geklappt.",
+  "Z39.upload.failed.line":
+    "Dieses Bild wurde nicht gespeichert. Versuche es noch einmal.",
+  "Z39.read.lead":
+    "Das dauert meist weniger als eine Minute. Du kannst die Seite verlassen, das Ergebnis liegt danach auf deiner Startseite bereit.",
+  "Z39.read.notice.title": "Es wird nichts veröffentlicht.",
+  "Z39.read.notice.line":
+    "Du prüfst alle Angaben, bevor etwas öffentlich wird.",
+  "Z39.read.slow.title": "Das dauert länger als gewöhnlich.",
+  "Z39.read.failed.title": "Das hat nicht geklappt",
+  "Z39.read.failed.notice.title": "Der Dienst ist gerade nicht erreichbar.",
+  "Z39.read.failed.notice.line":
+    "Versuche es noch einmal oder trage das Event von Hand ein.",
+  "Z39.read.empty.title": "Wir haben nichts gefunden",
+  "Z39.read.empty.notice.title":
+    "Das Bild ist vielleicht unscharf oder der Text zu kurz.",
+  "Z39.read.empty.notice.line":
+    "Probiere einen anderen Flyer oder Text, oder trage das Event von Hand ein.",
+  "Z39.read.empty.restart": "Anderen Flyer oder Text wählen",
+  "Z39.material.view": "Ansehen",
+  "Z39.interim.result":
+    "Die Vorschläge kannst du hier bald prüfen. Bis dahin kannst du das Event von Hand anlegen.",
 } as const;
 
 export type MessageId = keyof typeof de;

@@ -5,6 +5,8 @@
 // with the Supabase MCP `generate_typescript_types`. The columns and function of
 // 20261117120000_profile_links_and_slug.sql (instagram_handle, extra_links,
 // change_profile_slug) and 20261117130000 (public_profiles.profile_image_crop) were added by hand and match the migration.
+// The capture tables, the four owner functions (create, discard, link, retry) of 20261202100000_capture_runs.sql and the enum
+// capture_status were added by hand (Welle 2) and match the migration.
 // Regenerate after every schema change (see docs/STATUS.md).
 //
 // Caution: these types describe table columns, not column privileges. Clients
@@ -42,6 +44,78 @@ export type Database = {
           created_at?: string
           is_founder?: boolean
           user_id?: string
+        }
+        Relationships: []
+      }
+      capture_run_flyers: {
+        Row: {
+          asset_id: string
+          position: number
+          run_id: string
+        }
+        Insert: {
+          asset_id: string
+          position: number
+          run_id: string
+        }
+        Update: {
+          asset_id?: string
+          position?: number
+          run_id?: string
+        }
+        Relationships: []
+      }
+      capture_runs: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          error_code: string | null
+          event_id: string | null
+          event_linked_at: string | null
+          finished_at: string | null
+          id: string
+          model: string | null
+          owner_id: string
+          profile_id: string
+          result: Json | null
+          source_text: string | null
+          status: Database["public"]["Enums"]["capture_status"]
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          error_code?: string | null
+          event_id?: string | null
+          event_linked_at?: string | null
+          finished_at?: string | null
+          id?: string
+          model?: string | null
+          owner_id: string
+          profile_id: string
+          result?: Json | null
+          source_text?: string | null
+          status?: Database["public"]["Enums"]["capture_status"]
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          error_code?: string | null
+          event_id?: string | null
+          event_linked_at?: string | null
+          finished_at?: string | null
+          id?: string
+          model?: string | null
+          owner_id?: string
+          profile_id?: string
+          result?: Json | null
+          source_text?: string | null
+          status?: Database["public"]["Enums"]["capture_status"]
+          updated_at?: string
         }
         Relationships: []
       }
@@ -868,6 +942,14 @@ export type Database = {
         Args: { p_kind: string; p_profile_id: string; p_revision_id: string }
         Returns: string
       }
+      create_capture_run: {
+        Args: { p_asset_ids: string[]; p_profile_id: string; p_text: string }
+        Returns: string
+      }
+      discard_capture_run: {
+        Args: { p_run_id: string }
+        Returns: string[]
+      }
       discard_event_changes: {
         Args: { p_event_id: string; p_expected_draft_revision_id: string }
         Returns: string[]
@@ -889,6 +971,10 @@ export type Database = {
           p_revision_id: string
           p_success: boolean
         }
+        Returns: undefined
+      }
+      link_capture_run_event: {
+        Args: { p_event_id: string; p_run_id: string }
         Returns: undefined
       }
       postpone_event: {
@@ -951,6 +1037,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      retry_capture_run: {
+        Args: { p_run_id: string }
+        Returns: undefined
+      }
       reschedule_event: {
         Args: {
           p_event_id: string
@@ -1005,6 +1095,7 @@ export type Database = {
         | "not_applicable"
         | "skipped"
         | "unanswered"
+      capture_status: "queued" | "running" | "done" | "empty" | "failed"
       event_status:
         | "scheduled"
         | "rescheduled"
@@ -1165,6 +1256,7 @@ export const Constants = {
         "skipped",
         "unanswered",
       ],
+      capture_status: ["queued", "running", "done", "empty", "failed"],
       event_status: [
         "scheduled",
         "rescheduled",
