@@ -1,10 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import {
-  expect,
-  test,
-  type BrowserContext,
-  type Page,
-} from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import type { Database } from "../lib/db/types";
 
@@ -13,6 +8,7 @@ import { makeFounder, provisionAs, sql, userIdByEmail } from "./support/seed";
 import { germanContext } from "./support/language";
 import {
   chooseProfileImage,
+  noisePng,
   saveDetails,
   solidPng,
   submitProfileWithoutEvent,
@@ -36,7 +32,6 @@ const emails = {
 const slugA = `alpha-${run}`;
 const slugB = `beta-${run}`;
 
-
 async function signInWithCode(page: Page, email: string) {
   await clearMailbox(email);
   await page.goto("/login");
@@ -59,6 +54,7 @@ test.describe("profile editor, preview and hand-in", () => {
     Awaited<ReturnType<BrowserContext["storageState"]>>
   > = {};
   let profileA = "";
+  let profileB = "";
 
   const editUrl = () => `/organizer/profiles/${profileA}/edit`;
   const imageUrl = () => `/organizer/profiles/${profileA}/image`;
@@ -83,7 +79,12 @@ test.describe("profile editor, preview and hand-in", () => {
       slugA,
       "Alpha Events",
     );
-    provisionAs(founderId, userIdByEmail(emails.ownerB), slugB, "Beta Events");
+    profileB = provisionAs(
+      founderId,
+      userIdByEmail(emails.ownerB),
+      slugB,
+      "Beta Events",
+    );
   });
 
   async function pageFor(
@@ -103,7 +104,9 @@ test.describe("profile editor, preview and hand-in", () => {
     const { context, page } = await pageFor(browser, "ownerA");
     await page.goto("/organizer");
 
-    await expect(page.getByRole("heading", { name: "Dein Profil", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Dein Profil", exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("Dir fehlen noch Angaben:")).toBeVisible();
     await page.getByRole("link", { name: "Angaben ergänzen" }).click();
     await expect(
@@ -119,7 +122,9 @@ test.describe("profile editor, preview and hand-in", () => {
     const { context, page } = await pageFor(browser, "ownerA");
 
     await page.goto(editUrl());
-    await expect(page.getByLabel("Name deines Projekts")).toHaveValue("Alpha Events");
+    await expect(page.getByLabel("Name deines Projekts")).toHaveValue(
+      "Alpha Events",
+    );
     await expect(page.getByLabel("Profiladresse")).toHaveValue(slugA);
 
     await context.close();
@@ -131,12 +136,18 @@ test.describe("profile editor, preview and hand-in", () => {
     const { context, page } = await pageFor(browser, "ownerA");
 
     await page.goto(editUrl());
-    await page.getByLabel("Website", { exact: true }).fill("javascript:alert(1)");
+    await page
+      .getByLabel("Website", { exact: true })
+      .fill("javascript:alert(1)");
     await page.getByLabel("Instagram", { exact: true }).fill("not a handle!");
     await page.getByRole("button", { name: "Weiter zum Profilbild" }).click();
     await expect(page.getByText("Bitte prüfe zwei Angaben.")).toBeVisible();
-    await expect(page.getByText("Das ist kein gültiger Link.", { exact: false })).toBeVisible();
-    await expect(page.getByText("Das ist kein gültiger Instagram-Name.", { exact: false })).toBeVisible();
+    await expect(
+      page.getByText("Das ist kein gültiger Link.", { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Das ist kein gültiger Instagram-Name.", { exact: false }),
+    ).toBeVisible();
 
     expect(
       sql(
@@ -157,26 +168,38 @@ test.describe("profile editor, preview and hand-in", () => {
     await page.getByLabel("Profiladresse").fill(slugB);
     await page.getByLabel("Website", { exact: true }).fill("alpha.example");
     await page.getByRole("button", { name: "Weiter zum Profilbild" }).click();
-    await expect(page.getByText("Diese Adresse ist schon vergeben.")).toBeVisible();
-    expect(sql(`select slug from public.profiles where id = '${profileA}'`)).toBe(slugA);
+    await expect(
+      page.getByText("Diese Adresse ist schon vergeben."),
+    ).toBeVisible();
+    expect(
+      sql(`select slug from public.profiles where id = '${profileA}'`),
+    ).toBe(slugA);
 
     // Wrong format.
     await page.getByLabel("Profiladresse").fill("A B");
     await page.getByRole("button", { name: "Weiter zum Profilbild" }).click();
-    await expect(page.getByText("Nur Kleinbuchstaben, Zahlen und Bindestriche", { exact: false })).toBeVisible();
+    await expect(
+      page.getByText("Nur Kleinbuchstaben, Zahlen und Bindestriche", {
+        exact: false,
+      }),
+    ).toBeVisible();
 
     // A free address is applied.
     await page.getByLabel("Profiladresse").fill(`${slugA}-neu`);
     await page.getByRole("button", { name: "Weiter zum Profilbild" }).click();
     await page.waitForURL("**/image");
-    expect(sql(`select slug from public.profiles where id = '${profileA}'`)).toBe(`${slugA}-neu`);
+    expect(
+      sql(`select slug from public.profiles where id = '${profileA}'`),
+    ).toBe(`${slugA}-neu`);
 
     // Back to the original address for the later tests.
     await page.goto(editUrl());
     await page.getByLabel("Profiladresse").fill(slugA);
     await page.getByRole("button", { name: "Später weitermachen" }).click();
     await page.waitForURL("**/organizer");
-    expect(sql(`select slug from public.profiles where id = '${profileA}'`)).toBe(slugA);
+    expect(
+      sql(`select slug from public.profiles where id = '${profileA}'`),
+    ).toBe(slugA);
 
     await context.close();
   });
@@ -199,24 +222,37 @@ test.describe("profile editor, preview and hand-in", () => {
     await page.waitForURL("**/organizer");
 
     await page.goto(editUrl());
-    await expect(page.getByLabel("Kurzvorstellung")).toHaveValue("Nights in Berlin.");
-    await expect(page.getByLabel("Website", { exact: true })).toHaveValue("https://alpha.example/");
+    await expect(page.getByLabel("Kurzvorstellung")).toHaveValue(
+      "Nights in Berlin.",
+    );
+    await expect(page.getByLabel("Website", { exact: true })).toHaveValue(
+      "https://alpha.example/",
+    );
     // A pasted Instagram link is stored as the handle.
-    await expect(page.getByLabel("Instagram", { exact: true })).toHaveValue("@alpha.events");
+    await expect(page.getByLabel("Instagram", { exact: true })).toHaveValue(
+      "@alpha.events",
+    );
     expect(
-      sql(`select instagram_handle from public.profile_revisions where profile_id = '${profileA}'`),
+      sql(
+        `select instagram_handle from public.profile_revisions where profile_id = '${profileA}'`,
+      ),
     ).toBe("alpha.events");
 
     // Still only one revision: an editable draft is updated in place.
     expect(
-      sql(`select count(*) from public.profile_revisions where profile_id = '${profileA}'`),
+      sql(
+        `select count(*) from public.profile_revisions where profile_id = '${profileA}'`,
+      ),
     ).toBe("1");
 
     // Not public, neither through the view nor the API.
     const anon = createClient<Database>(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: false },
     });
-    const publicRows = await anon.from("public_profiles").select("slug").eq("slug", slugA);
+    const publicRows = await anon
+      .from("public_profiles")
+      .select("slug")
+      .eq("slug", slugA);
     expect(publicRows.data ?? []).toEqual([]);
 
     await context.close();
@@ -229,10 +265,16 @@ test.describe("profile editor, preview and hand-in", () => {
 
     const response = await page.goto(previewUrl());
     expect(response?.headers()["cache-control"]).toContain("no-store");
-    await expect(page.getByRole("heading", { name: "Alpha Events" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Alpha Events" }),
+    ).toBeVisible();
     await expect(page.getByText("Dir fehlen noch Angaben:")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Weiter zum ersten Event" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Profil ohne Event einreichen" })).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Weiter zum ersten Event" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Profil ohne Event einreichen" }),
+    ).toHaveCount(0);
 
     await context.close();
   });
@@ -268,8 +310,41 @@ test.describe("profile editor, preview and hand-in", () => {
     await expect(page.getByText("Dieses Format geht nicht.")).toBeVisible();
 
     expect(
-      sql(`select count(*) from public.media_uses where profile_id = '${profileA}'`),
+      sql(
+        `select count(*) from public.media_uses where profile_id = '${profileA}'`,
+      ),
     ).toBe("0");
+
+    await context.close();
+  });
+
+  // Regression: in the production build a Server Action upload of about 0.5 MB
+  // or more lost its file (the Node.js middleware cloned the body and raced
+  // with the action). Profile B is used so that profile A stays as the later
+  // tests expect it.
+  test("a large image (about 4 MB) arrives complete", async ({ browser }) => {
+    const { context, page } = await pageFor(browser, "ownerB");
+    const image = noisePng(1200, 1200);
+    expect(image.length).toBeGreaterThan(3 * 1024 * 1024);
+    expect(image.length).toBeLessThan(5 * 1024 * 1024);
+
+    await page.goto(`/organizer/profiles/${profileB}/image`);
+    await chooseProfileImage(page, {
+      name: "large.png",
+      mimeType: "image/png",
+      buffer: image,
+    });
+
+    await expect(
+      page.getByRole("button", { name: "Weiter zur Vorschau" }),
+    ).toBeVisible();
+
+    const ownerBId = userIdByEmail(emails.ownerB);
+    expect(
+      sql(
+        `select max((metadata->>'size')::bigint) from storage.objects where bucket_id = 'private-media' and name like '${ownerBId}/%'`,
+      ),
+    ).toBe(String(image.length));
 
     await context.close();
   });
@@ -281,10 +356,16 @@ test.describe("profile editor, preview and hand-in", () => {
     await page.goto(imageUrl());
 
     await chooseProfileImage(page);
-    await expect(page.getByRole("button", { name: "Weiter zur Vorschau" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Ausschnitt ändern" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Weiter zur Vorschau" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Ausschnitt ändern" }),
+    ).toBeVisible();
     expect(
-      sql(`select count(*) from public.media_uses where profile_id = '${profileA}' and confirmed_at is not null`),
+      sql(
+        `select count(*) from public.media_uses where profile_id = '${profileA}' and confirmed_at is not null`,
+      ),
     ).toBe("1");
 
     // The crop: the centred default is replaced by a stored crop.
@@ -294,18 +375,28 @@ test.describe("profile editor, preview and hand-in", () => {
     await page.getByRole("button", { name: "Ausschnitt übernehmen" }).click();
     await page.waitForURL("**/image");
     expect(
-      sql(`select count(*) from public.media_uses where profile_id = '${profileA}' and crop is not null`),
+      sql(
+        `select count(*) from public.media_uses where profile_id = '${profileA}' and crop is not null`,
+      ),
     ).not.toBe("0");
 
     // The optional description is saved with "Weiter zur Vorschau".
-    await page.getByLabel("Bildbeschreibung (freiwillig)").fill("Bühne bei Nacht");
+    await page
+      .getByLabel("Bildbeschreibung (freiwillig)")
+      .fill("Bühne bei Nacht");
     await page.getByRole("button", { name: "Weiter zur Vorschau" }).click();
     await page.waitForURL("**/preview");
 
-    await expect(page.getByRole("img", { name: "Bühne bei Nacht" })).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: "Bühne bei Nacht" }),
+    ).toBeVisible();
     await expect(page.getByText("Dir fehlen noch Angaben:")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Weiter zum ersten Event" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Profil ohne Event einreichen" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Weiter zum ersten Event" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Profil ohne Event einreichen" }),
+    ).toBeVisible();
 
     // The reserved public path exists, but no file is in the public bucket.
     expect(
@@ -314,7 +405,9 @@ test.describe("profile editor, preview and hand-in", () => {
       ),
     ).toBe("1");
     expect(
-      sql(`select count(*) from storage.objects where bucket_id = 'public-media' and name like 'profiles/${profileA}/%'`),
+      sql(
+        `select count(*) from storage.objects where bucket_id = 'public-media' and name like 'profiles/${profileA}/%'`,
+      ),
     ).toBe("0");
 
     await context.close();
@@ -325,7 +418,9 @@ test.describe("profile editor, preview and hand-in", () => {
   }) => {
     const { context, page } = await pageFor(browser, "ownerA");
     await page.goto(previewUrl());
-    await page.getByRole("link", { name: "Profil ohne Event einreichen" }).click();
+    await page
+      .getByRole("link", { name: "Profil ohne Event einreichen" })
+      .click();
     await page.waitForURL("**/submit");
     await page.getByRole("link", { name: "Weiter zur Bestätigung" }).click();
     await page.waitForURL(/\/submit\/confirm/);
@@ -333,7 +428,9 @@ test.describe("profile editor, preview and hand-in", () => {
     await page.getByRole("button", { name: "Zur Prüfung einreichen" }).click();
     await expect(page.getByText("Bitte bestätige beide Punkte.")).toBeVisible();
     expect(
-      sql(`select count(*) from public.publication_audit where entity_id = '${profileA}' and action = 'submit_for_review'`),
+      sql(
+        `select count(*) from public.publication_audit where entity_id = '${profileA}' and action = 'submit_for_review'`,
+      ),
     ).toBe("0");
 
     await page.getByLabel(/Angaben geprüft und bin berechtigt/).check();
@@ -356,24 +453,32 @@ test.describe("profile editor, preview and hand-in", () => {
     await expect(
       page.getByText("Diese Fassung wird gerade geprüft."),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Zur Prüfung einreichen" })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Zur Prüfung einreichen" }),
+    ).toHaveCount(0);
 
     // The start page says what is going on and that nothing is left to do.
     await page.goto("/organizer");
-    await expect(page.getByText("Wir prüfen Profil und Event gemeinsam")).toBeVisible();
+    await expect(
+      page.getByText("Wir prüfen Profil und Event gemeinsam"),
+    ).toBeVisible();
     await expect(page.getByText("Du musst nichts tun.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Eingereichtes ansehen" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Eingereichtes ansehen" }),
+    ).toBeVisible();
 
     // The status page: read-only copy of what was handed in, and the way back.
     await page.goto(`/organizer/profiles/${profileA}/status`);
-    await expect(
-      page.getByText(/In Prüfung · eingereicht am /),
-    ).toBeVisible();
-    await page.getByRole("link", { name: "Eingereichte Fassung ansehen" }).click();
+    await expect(page.getByText(/In Prüfung · eingereicht am /)).toBeVisible();
+    await page
+      .getByRole("link", { name: "Eingereichte Fassung ansehen" })
+      .click();
     await expect(
       page.getByRole("heading", { name: "Deine eingereichte Fassung" }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Profil ändern" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Profil ändern" })).toHaveCount(
+      0,
+    );
     await page.getByRole("link", { name: "Einreichung zurückziehen" }).click();
     await expect(
       page.getByRole("heading", { name: "Einreichung zurückziehen?" }),
@@ -401,30 +506,46 @@ test.describe("profile editor, preview and hand-in", () => {
     const { context, page } = await pageFor(browser, "ownerA");
 
     await page.goto(editUrl());
-    await saveDetails(page, { intro: "Nights in Berlin, every Friday." }, "later");
+    await saveDetails(
+      page,
+      { intro: "Nights in Berlin, every Friday." },
+      "later",
+    );
     await page.waitForURL("**/organizer");
 
-    const draft = sql(`select draft_revision_id from public.profiles where id = '${profileA}'`);
+    const draft = sql(
+      `select draft_revision_id from public.profiles where id = '${profileA}'`,
+    );
     expect(draft).not.toBe(submittedRevision);
     expect(
-      sql(`select count(*) from public.profile_revisions where profile_id = '${profileA}'`),
+      sql(
+        `select count(*) from public.profile_revisions where profile_id = '${profileA}'`,
+      ),
     ).toBe("2");
     // The handed-in revision is unchanged.
     expect(
-      sql(`select short_intro from public.profile_revisions where id = '${submittedRevision}'`),
+      sql(
+        `select short_intro from public.profile_revisions where id = '${submittedRevision}'`,
+      ),
     ).toBe("Nights in Berlin.");
     // The image carries over to the new revision.
     expect(
-      sql(`select profile_image_use_id is not null from public.profile_revisions where id = '${draft}'`),
+      sql(
+        `select profile_image_use_id is not null from public.profile_revisions where id = '${draft}'`,
+      ),
     ).toBe("t");
 
     await page.goto(previewUrl());
-    await expect(page.getByRole("link", { name: "Profil ohne Event einreichen" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Profil ohne Event einreichen" }),
+    ).toBeVisible();
 
     await context.close();
   });
 
-  test("the owner can withdraw a hand-in and hand in again", async ({ browser }) => {
+  test("the owner can withdraw a hand-in and hand in again", async ({
+    browser,
+  }) => {
     const { context, page } = await pageFor(browser, "ownerA");
 
     await submitProfileWithoutEvent(page, profileA);
@@ -448,7 +569,10 @@ test.describe("profile editor, preview and hand-in", () => {
     await context.close();
   });
 
-  test("other accounts cannot reach the profile", async ({ browser, request }) => {
+  test("other accounts cannot reach the profile", async ({
+    browser,
+    request,
+  }) => {
     const ownerB = await pageFor(browser, "ownerB");
     const response = await ownerB.page.goto(editUrl());
     expect(response?.status()).toBe(404);
