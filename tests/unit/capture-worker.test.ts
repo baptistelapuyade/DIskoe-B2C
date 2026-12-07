@@ -254,6 +254,20 @@ describe("processRun", () => {
       expect(released).toEqual([]);
     });
 
+    it("logs the step and status of a refused provider call", async () => {
+      const { deps, logs } = makeDeps({
+        answer: new ProviderError("provider_error", false, "generate 400"),
+      });
+      await processRun(deps, RUN);
+      expect(logs).toContainEqual(
+        expect.objectContaining({
+          outcome: "failed",
+          code: "provider_error",
+          detail: "generate 400",
+        }),
+      );
+    });
+
     it("fails blocked material as unreadable", async () => {
       const { deps, finished } = makeDeps({
         answer: new ProviderError("unreadable", false, "blocked"),

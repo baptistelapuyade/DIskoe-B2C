@@ -102,9 +102,12 @@ export async function processRun(
       ...extra,
     });
 
-  const fail = async (code: ProviderErrorCode): Promise<RunOutcome> => {
+  const fail = async (
+    code: ProviderErrorCode,
+    detail?: string,
+  ): Promise<RunOutcome> => {
     await deps.finish(runId, "failed", null, null, code);
-    done("failed", { code });
+    done("failed", detail ? { code, detail } : { code });
     return "failed";
   };
 
@@ -132,10 +135,15 @@ export async function processRun(
     if (outcome.retryable && run.attempts < MAX_ATTEMPTS) {
       // Back to the queue; the sweep takes it again.
       await deps.release(runId);
-      done("released", { code: outcome.code });
+      done(
+        "released",
+        outcome.detail
+          ? { code: outcome.code, detail: outcome.detail }
+          : { code: outcome.code },
+      );
       return "released";
     }
-    return fail(outcome.code);
+    return fail(outcome.code, outcome.detail);
   }
 
   if (outcome.kind === "empty") {

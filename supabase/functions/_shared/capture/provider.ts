@@ -69,7 +69,14 @@ export type ExtractionOutcome =
       dropped: FieldName[];
     }
   | { kind: "empty"; model: string; dropped: FieldName[] }
-  | { kind: "failed"; code: ProviderErrorCode; retryable: boolean };
+  | {
+      kind: "failed";
+      code: ProviderErrorCode;
+      retryable: boolean;
+      // Step and HTTP status of the provider call ("generate 400"). The
+      // ProviderError messages are fixed strings that never carry material.
+      detail?: string;
+    };
 
 export function berlinToday(now: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -116,7 +123,12 @@ export async function extractEvent(
     raw = await provider.generate({ ...input, text });
   } catch (error) {
     if (error instanceof ProviderError) {
-      return { kind: "failed", code: error.code, retryable: error.retryable };
+      return {
+        kind: "failed",
+        code: error.code,
+        retryable: error.retryable,
+        detail: error.message,
+      };
     }
     return { kind: "failed", code: "provider_error", retryable: true };
   }

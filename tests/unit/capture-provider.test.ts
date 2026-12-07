@@ -68,6 +68,7 @@ describe("extractEvent", () => {
       kind: "failed",
       code: "provider_unavailable",
       retryable: true,
+      detail: "generate 429",
     });
   });
 
