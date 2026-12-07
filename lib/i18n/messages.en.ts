@@ -1355,6 +1355,60 @@ export const en: Record<MessageId, string> = {
     "We couldn’t find any event details in your flyer and text.",
   "Z37.side.title.flyer": "Your flyer",
   "Z37.side.title.text": "Your text",
+  "Z37.basics.lead.flyer":
+    "Check what we read from your flyer and change anything that’s wrong.",
+  "Z37.basics.lead.text":
+    "Check what we read from your text and change anything that’s wrong.",
+  "Z37.basics.lead.both":
+    "Check what we read from your flyer and text and change anything that’s wrong.",
+  "Z37.basics.description.missing.flyer":
+    "The flyer had no description. Write a few sentences.",
+  "Z37.basics.description.missing.text":
+    "The text had no description. Write a few sentences.",
+  "Z37.basics.description.missing.both":
+    "Neither the flyer nor the text had a description. Write a few sentences.",
+  "Z37.suggest.notice.title": "These details are suggestions.",
+  "Z37.suggest.notice.line":
+    "Only what you accept with “Looks good” is confirmed.",
+  "Z37.suggest.next.time": "Looks good, on to date and time",
+  "Z37.suggestion.source.flyer": "Suggestion from your flyer",
+  "Z37.suggestion.source.text": "Suggestion from your text",
+  "Z37.suggestion.source.both": "Suggestion from flyer and text",
+  "Z37.result.eyebrow.flyer": "Flyer · Result",
+  "Z37.result.eyebrow.text": "Text · Result",
+  "Z37.result.eyebrow.both": "Flyer and text · Result",
+  "Z37.side.showAll": "Show all",
+  "Z37.side.openTab": "Open image in new tab",
+  "Z37.side.zoomHint": "Pinch with two fingers to zoom in.",
+  "Z37.result.end.notFound": "Not found. The end time is optional.",
+  "Z37.result.title": "Here’s what we found",
+  "Z37.result.lead":
+    "These are suggestions. None of it is confirmed or public. You’ll check it step by step in a moment.",
+  "Z37.result.conflict.one": "Flyer and text don’t match on one detail.",
+  "Z37.result.conflict.many": "Flyer and text don’t match on {n} details.",
+  "Z37.result.conflict.line": "We show both. You decide in the next step.",
+  "Z37.result.pill.suggestion": "Suggestion",
+  "Z37.result.pill.check": "Please check",
+  "Z37.result.pill.missing": "Missing",
+  "Z37.result.row.title": "Title",
+  "Z37.result.row.format": "Format",
+  "Z37.result.row.start": "Start",
+  "Z37.result.row.end": "End",
+  "Z37.result.row.place": "Place",
+  "Z37.result.row.price": "Price",
+  "Z37.result.row.access": "Access",
+  "Z37.result.row.description": "Description",
+  "Z37.result.row.atmosphere": "Atmosphere",
+  "Z37.result.missing.line": "Not found. We need this before publishing.",
+  "Z37.result.end.open": "Not set yet",
+  "Z37.result.source.flyer": "Flyer: {value}",
+  "Z37.result.source.text": "Text: {value}",
+  "Z37.result.quote": "“{quote}”",
+  "Z37.result.action.review": "Check the details",
+  "Z37.result.action.change": "Change flyer or text",
+  "Z37.side.showLess": "Show less",
+  "Z37.side.view.eyebrow": "Flyer · View",
+  "Z37.side.close": "Close",
   "Z37.text.tooLong": "Your text is too long. The limit is 20,000 characters.",
   "Z37.homestate.read.running.title":
     "We’re reading your event. You can leave this page.",
@@ -1446,6 +1500,4 @@ export const en: Record<MessageId, string> = {
     "Try another flyer or text, or enter the event by hand.",
   "Z39.read.empty.restart": "Choose another flyer or text",
   "Z39.material.view": "View",
-  "Z39.interim.result":
-    "You will soon be able to check the suggestions here. Until then you can create the event by hand.",
 };

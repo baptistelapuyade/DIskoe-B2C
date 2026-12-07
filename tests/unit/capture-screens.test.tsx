@@ -6,7 +6,7 @@ import {
   CaptureEmptyScreen,
   CaptureFailedScreen,
   CaptureReadingScreen,
-  CaptureReadyScreen,
+  CaptureResultScreen,
   CaptureStartScreen,
 } from "../../components/capture/screens";
 import type { OpenCaptureRun } from "../../lib/capture/load";
@@ -34,6 +34,7 @@ const run = (over: Partial<OpenCaptureRun> = {}): OpenCaptureRun => ({
       url: "https://storage.example.test/flyer.jpg",
     },
   ],
+  result: null,
   ...over,
 });
 
@@ -181,13 +182,85 @@ describe("failed, nothing found, result", () => {
     expect(html).toContain('rel="noopener noreferrer"');
   });
 
-  it("interim: a ready result says nothing is confirmed and leaves the manual way", () => {
+  const found = (over: Record<string, unknown> = {}) => ({
+    version: 1 as const,
+    inputs: { flyers: 1, text: false },
+    fields: {
+      title: {
+        state: "provided" as const,
+        value: "Zwischen den Boxen",
+        source: "flyer" as const,
+        check: false,
+        evidence: null,
+        alternatives: [],
+      },
+      format: { state: "unanswered" as const },
+      start: { state: "unanswered" as const },
+      end: { state: "unanswered" as const },
+      place: { state: "unanswered" as const },
+      price: { state: "unanswered" as const },
+      access: { state: "unanswered" as const },
+      ...over,
+    },
+  });
+
+  it("EVT-00g: the result lists nine rows with pills, the flyer beside, nothing confirmed", () => {
     const html = renderToStaticMarkup(
-      <CaptureReadyScreen {...props({ status: "done" })} />,
+      <CaptureResultScreen {...props({ status: "done", result: found() })} />,
     );
-    expect(html).toContain("Dein Ergebnis liegt bereit.");
+    expect(html).toContain("Flyer · Ergebnis");
+    expect(html).toContain("Das haben wir gefunden");
     expect(html).toContain("Nichts davon ist bestätigt oder öffentlich.");
+    expect(html).toContain("Zwischen den Boxen");
+    expect(html).toContain("Vorschlag");
+    expect(html).toContain("Nicht gefunden. Das Ende ist freiwillig.");
+    expect(html).toContain("Dein Flyer");
+    expect(html).toContain("Bild in neuem Tab öffnen");
+    expect(html).toContain("Angaben prüfen");
+    expect(html).toContain("Flyer oder Text ändern");
+    expect(html).not.toContain("Flyer und Text passen bei");
+    expect(hrefs(html)).toContain(
+      "/organizer/events/new/suggestions?profile=p1",
+    );
+  });
+
+  it("EVT-00h: a conflict between flyer and text gets the warning", () => {
+    const html = renderToStaticMarkup(
+      <CaptureResultScreen
+        {...props({
+          status: "done",
+          variant: "both",
+          sourceText: "Zwischen den Boxen, ab 23 Uhr",
+          result: found({
+            title: {
+              state: "provided",
+              value: "A",
+              source: "flyer",
+              check: false,
+              evidence: null,
+              alternatives: [{ value: "B", source: "text" }],
+            },
+          }),
+        })}
+      />,
+    );
+    expect(html).toContain("Flyer und Text · Ergebnis");
+    expect(html).toContain(
+      "Flyer und Text passen bei einer Angabe nicht zusammen.",
+    );
+    expect(html).toContain(
+      "Wir zeigen beide. Du entscheidest im nächsten Schritt.",
+    );
+    expect(html).toContain("Dein Text");
+    expect(html).toContain("Alles anzeigen");
+  });
+
+  it("a finished run without a usable result falls back to the way by hand", () => {
+    const html = renderToStaticMarkup(
+      <CaptureResultScreen {...props({ status: "done", result: null })} />,
+    );
     expect(html).toContain("Event von Hand anlegen");
+    expect(html).not.toContain("Das haben wir gefunden");
   });
 
   it("every form carries the run and the profile, never the text", () => {

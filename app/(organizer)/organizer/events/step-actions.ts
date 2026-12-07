@@ -34,7 +34,11 @@ import {
   valuesToRow,
   type EventFormValues,
 } from "@/lib/event/values";
+import { parseStoredResult } from "@/lib/capture/result";
+import { basicsSuggestion, withoutUntouched } from "@/lib/capture/suggest";
 import { createClient } from "@/lib/supabase/server";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Saves one of the event steps (Figma EVT-01 to EVT-06). The
 // answer carries codes, never texts: the screen looks them up in the catalog
@@ -51,6 +55,10 @@ export type StepRequest = {
   eventId: string | null;
   profileId: string;
   input: StepInput;
+  // The reading the first step starts from (the suggestions way, Figma
+  // EVT-01d). Only for the first save of a new event: it ties the reading to
+  // the draft.
+  captureRunId?: string;
 };
 
 const FAILED: StepResult = { status: "failed" };
@@ -160,7 +168,12 @@ function destination(
 }
 
 export async function saveEventStep(request: StepRequest): Promise<StepResult> {
-  const { step, intent, eventId, profileId, input } = request;
+  const { step, intent, eventId, profileId } = request;
+  let input = request.input;
+  const captureRunId =
+    typeof request.captureRunId === "string" && UUID.test(request.captureRunId)
+      ? request.captureRunId
+      : null;
 
   if (
     !(EVENT_STEPS as readonly string[]).includes(step) ||
@@ -185,6 +198,29 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
         return FAILED;
       }
 
+      // On the suggestions way "later" keeps only what the organizer wrote or
+      // changed. A suggestion that was not checked is not saved: it stays in
+      // the reading.
+      if (captureRunId && intent === "later" && step === "basics") {
+        const { data: run } = await supabase
+          .from("capture_runs")
+          .select("result")
+          .eq("id", captureRunId)
+          .eq("profile_id", profileId)
+          .maybeSingle();
+        const result = parseStoredResult(run?.result);
+
+        if (result) {
+          input = {
+            ...input,
+            ...withoutUntouched(
+              { title: text(input.title), format: text(input.format) },
+              basicsSuggestion(result),
+            ),
+          };
+        }
+      }
+
       // "Later" without anything typed: there is nothing to keep, and no empty
       // draft is created.
       if (intent === "later" && isEmptyStep(step, input)) {
@@ -207,6 +243,16 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
         parsed.value,
         merged.title.trim(),
       );
+
+      // The reading belongs to the draft from now on. If the tie fails, the
+      // draft is kept and the way goes on: the reading stays open and is
+      // shown again, which is better than losing what was just saved.
+      if (captureRunId) {
+        await supabase.rpc("link_capture_run_event", {
+          p_run_id: captureRunId,
+          p_event_id: newId,
+        });
+      }
 
       revalidatePath("/organizer");
       return { status: "saved", next: destination(newId, step, intent) };

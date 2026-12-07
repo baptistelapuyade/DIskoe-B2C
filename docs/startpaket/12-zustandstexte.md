@@ -1300,6 +1300,36 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 | Z37.side.openTab | Bild in neuem Tab öffnen | Open image in new tab | EVT-00g/00h/00k, Link |
 | Z37.side.zoomHint | Zum Vergrößern mit zwei Fingern auseinanderziehen. | Pinch with two fingers to zoom in. | EVT-00k, Hinweis (Mobil) |
 | Z37.result.end.notFound | Nicht gefunden. Das Ende ist freiwillig. | Not found. The end time is optional. | EVT-00g/00g2, Zeile Ende (Pille „Fehlt“) |
+| Z37.result.title | Das haben wir gefunden | Here’s what we found | EVT-00g/00g2/00h, Überschrift |
+| Z37.result.lead | Das sind Vorschläge. Nichts davon ist bestätigt oder öffentlich. Du prüfst es gleich Schritt für Schritt. | These are suggestions. None of it is confirmed or public. You’ll check it step by step in a moment. | EVT-00g/00g2/00h, Lead |
+| Z37.result.conflict.one | Flyer und Text passen bei einer Angabe nicht zusammen. | Flyer and text don’t match on one detail. | EVT-00h, Hinweis (Warnung), Zeile 1 |
+| Z37.result.conflict.many | Flyer und Text passen bei {n} Angaben nicht zusammen. | Flyer and text don’t match on {n} details. | EVT-00h, Hinweis (Warnung), Zeile 1, ab zwei Widersprüchen (**kein Frame**, Mustertext) |
+| Z37.result.conflict.line | Wir zeigen beide. Du entscheidest im nächsten Schritt. | We show both. You decide in the next step. | EVT-00h, Hinweis (Warnung), Zeile 2 |
+| Z37.result.pill.suggestion | Vorschlag | Suggestion | EVT-00g/00g2/00h, Pille an der Zeile |
+| Z37.result.pill.check | Bitte prüfen | Please check | EVT-00g/00h, Pille an der Zeile (unsicher gelesen oder Widerspruch) |
+| Z37.result.pill.missing | Fehlt | Missing | EVT-00g/00g2/00h, Pille an der Zeile (nichts gefunden) |
+| Z37.result.row.title | Titel | Title | EVT-00g/00g2/00h, Zeilenname |
+| Z37.result.row.format | Format | Format | EVT-00g/00g2/00h, Zeilenname |
+| Z37.result.row.start | Beginn | Start | EVT-00g/00g2/00h, Zeilenname |
+| Z37.result.row.end | Ende | End | EVT-00g/00g2/00h, Zeilenname |
+| Z37.result.row.place | Ort | Place | EVT-00g/00g2/00h, Zeilenname |
+| Z37.result.row.price | Preis | Price | EVT-00g/00g2/00h, Zeilenname |
+| Z37.result.row.access | Zugang | Access | EVT-00g/00g2/00h, Zeilenname |
+| Z37.result.row.description | Beschreibung | Description | EVT-00g/00g2/00h, Zeilenname (wird nie ausgelesen, immer „Fehlt“) |
+| Z37.result.row.atmosphere | Atmosphäre | Atmosphere | EVT-00g/00g2/00h, Zeilenname (wird nie ausgelesen, immer „Fehlt“) |
+| Z37.result.missing.line | Nicht gefunden. Brauchen wir vor der Veröffentlichung. | Not found. We need this before publishing. | EVT-00g/00g2/00h, Zeile ohne Fund (nicht für das Ende) |
+| Z37.result.end.open | Noch nicht festgelegt | Not set yet | EVT-00g/00h, Ende, wenn die Quelle sagt, dass es kein festes Ende gibt |
+| Z37.result.source.flyer | Flyer: {value} | Flyer: {value} | EVT-00g/00h, Wert oder Beleg mit Quelle |
+| Z37.result.source.text | Text: {value} | Text: {value} | EVT-00g/00g2/00h, Wert oder Beleg mit Quelle |
+| Z37.result.quote | „{quote}“ | “{quote}” | EVT-00g/00g2/00h, wörtlicher Beleg aus der Quelle |
+| Z37.result.action.review | Angaben prüfen | Check the details | EVT-00g/00g2/00h, Hauptbutton → EVT-01d |
+| Z37.result.action.change | Flyer oder Text ändern | Change flyer or text | EVT-00g/00g2/00h, zweiter Button → EVT-00b (wie `Z39.read.empty.restart`) |
+| Z37.suggest.notice.title | Diese Angaben sind Vorschläge. | These details are suggestions. | EVT-01d/02d/04e (und 01d2/04e2), Hinweis (Info), Zeile 1 |
+| Z37.suggest.notice.line | Bestätigt ist erst, was du mit „Passt so“ übernimmst. | Only what you accept with “Looks good” is confirmed. | EVT-01d/02d/04e, Hinweis (Info), Zeile 2 |
+| Z37.suggest.next.time | Passt so, weiter zu Datum und Uhrzeit | Looks good, on to date and time | EVT-01d/01d2, Hauptbutton (ersetzt `Z24.basics.next` im Vorschlagsweg) |
+| Z37.side.showLess | Weniger anzeigen | Show less | Karte „Dein Text“, Button, wenn der Text ganz zu sehen ist (**kein Frame**, Mustertext) |
+| Z37.side.view.eyebrow | Flyer · Ansicht | Flyer · View | EVT-00k, Eyebrow |
+| Z37.side.close | Schließen | Close | EVT-00k, Hauptbutton |
 | Z37.price.currency.label | Währung | Currency | EVT-04e/04e2, Feld |
 | Z37.price.currency.placeholder | Währung wählen | Choose a currency | EVT-04e2, Auswahl leer |
 | Z37.price.currency.unclear.flyer | Auf dem Flyer steht „12“, aber keine Währung. Wähle sie aus. | The flyer says “12” but no currency. Choose one. | EVT-04e2, Hinweis; Betrag aus der Auslese als Beispiel |
@@ -1409,7 +1439,6 @@ Texte der Frames `EVT-00a` bis `00j` und `00d` bis `00f` (Deutsch aus Figma, Sta
 | Z39.read.empty.notice.line | Probiere einen anderen Flyer oder Text, oder trage das Event von Hand ein. | Try another flyer or text, or enter the event by hand. | EVT-00f, Hinweis (Warnung), Zeile 2 |
 | Z39.read.empty.restart | Anderen Flyer oder Text wählen | Choose another flyer or text | EVT-00f, Hauptbutton → EVT-00b (verwirft das Material) |
 | Z39.material.view | Ansehen | View | EVT-00e/00f, Button an der Flyer-Karte (öffnet das Bild in einem neuen Tab) |
-| Z39.interim.result | Die Vorschläge kannst du hier bald prüfen. Bis dahin kannst du das Event von Hand anlegen. | You will soon be able to check the suggestions here. Until then you can create the event by hand. | **Übergang bis PR 2** (Ansicht der Vorschläge `EVT-00g`), entfällt dann |
 
 **Ladezustände der neuen Buttons (UX-27, Stand 07.12.2026):**
 

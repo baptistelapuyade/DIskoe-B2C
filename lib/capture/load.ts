@@ -4,6 +4,9 @@ import type { CaptureStatus, CaptureVariant } from "@/lib/domain/capture";
 import { captureVariant } from "@/lib/domain/capture";
 import type { Database } from "@/lib/db/types";
 
+import type { CaptureResult } from "../../supabase/functions/_shared/capture/schema";
+import { parseStoredResult } from "./result";
+
 type Client = SupabaseClient<Database>;
 
 export type CaptureFlyer = {
@@ -21,6 +24,8 @@ export type OpenCaptureRun = {
   sourceText: string | null;
   variant: CaptureVariant;
   flyers: CaptureFlyer[];
+  // The suggestions of a finished reading (status "done"). Never confirmed.
+  result: CaptureResult | null;
 };
 
 // The one open run of a profile (a run not tied to an event draft yet), with
@@ -32,7 +37,7 @@ export async function loadOpenCaptureRun(
 ): Promise<OpenCaptureRun | null> {
   const { data: run } = await supabase
     .from("capture_runs")
-    .select("id, status, created_at, error_code, source_text")
+    .select("id, status, created_at, error_code, source_text, result")
     .eq("profile_id", profileId)
     .is("event_linked_at", null)
     .maybeSingle();
@@ -79,6 +84,7 @@ export async function loadOpenCaptureRun(
     sourceText: run.source_text,
     variant: captureVariant(flyers.length, Boolean(run.source_text)),
     flyers,
+    result: run.status === "done" ? parseStoredResult(run.result) : null,
   };
 }
 
