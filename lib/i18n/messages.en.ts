@@ -1374,27 +1374,27 @@ export const en: Record<MessageId, string> = {
   "Z37.suggest.next.place": "Looks good, on to the place",
   "Z37.suggest.next.image": "Looks good, on to the event image",
   "Z37.time.end.open.flyer":
-    "The flyer says the end is open. We did not enter an end.",
+    "The flyer says the end is open. We left the end empty.",
   "Z37.time.end.open.text":
-    "The text says the end is open. We did not enter an end.",
+    "The text says the end is open. We left the end empty.",
   "Z37.time.end.open.both":
-    "The flyer and text say the end is open. We did not enter an end.",
+    "The flyer and text say the end is open. We left the end empty.",
   "Z37.price.quote.flyer": "The flyer says “{quote}”.",
   "Z37.price.quote.text": "The text says “{quote}”.",
   "Z37.price.quote.both": "The flyer and text say “{quote}”.",
-  "Z37.price.taken": "We took {amount}. Please check.",
+  "Z37.price.taken": "We used {amount}. Please check.",
   "Z37.price.amount.fixed": "Amount",
-  "Z37.price.amount.fromPrice": "From amount",
-  "Z37.price.amount.minDonation": "Minimum amount",
+  "Z37.price.amount.fromPrice": "From price",
+  "Z37.price.amount.minDonation": "Minimum donation",
   "Z37.price.amount.rangeFrom": "Amount from",
   "Z37.price.amount.rangeTo": "Amount to",
   "Z37.price.currency.missing": "Choose a currency.",
   "Z37.price.ticketUrl.missing.flyer":
-    "The flyer had no address. Without a link we can’t publish the event.",
+    "The flyer had no web address. Without a link we can’t publish the event.",
   "Z37.price.ticketUrl.missing.text":
-    "The text had no address. Without a link we can’t publish the event.",
+    "The text had no web address. Without a link we can’t publish the event.",
   "Z37.price.ticketUrl.missing.both":
-    "Neither the flyer nor the text had an address. Without a link we can’t publish the event.",
+    "Neither the flyer nor the text had a web address. Without a link we can’t publish the event.",
   "Z37.price.currency.label": "Currency",
   "Z37.price.currency.placeholder": "Choose a currency",
   "Z37.price.currency.unclear.flyer":
