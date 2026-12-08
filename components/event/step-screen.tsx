@@ -1674,7 +1674,7 @@ export function EventStepScreen({
                             variant="ghostLg"
                             onClick={() => adoptFlyer(flyer.assetId)}
                             disabled={flyerPending || uploading || saving}
-                            aria-busy={flyerBusyId === flyer.assetId}
+                            loading={flyerBusyId === flyer.assetId}
                           >
                             {flyerBusyId === flyer.assetId
                               ? msg("Z25.image.flyer.using")
@@ -1711,7 +1711,7 @@ export function EventStepScreen({
                     <Button
                       variant="ghostLg"
                       onClick={upload.open}
-                      disabled={uploading || saving}
+                      disabled={uploading || saving || flyerPending}
                     >
                       {msg("Z23.upload.choose")}
                     </Button>
@@ -1848,7 +1848,7 @@ export function EventStepScreen({
             <Button
               type="submit"
               variant="primaryLg"
-              disabled={saving || uploading}
+              disabled={saving || uploading || flyerPending}
               aria-busy={saving}
             >
               {mainLabel}
@@ -1863,7 +1863,7 @@ export function EventStepScreen({
             ) : (
               <Button
                 variant="ghostLg"
-                disabled={saving}
+                disabled={saving || flyerPending}
                 onClick={() => void run("later")}
               >
                 {msg("Z24.later")}
