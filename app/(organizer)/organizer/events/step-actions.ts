@@ -9,6 +9,7 @@ import {
   safeFileName,
 } from "@/lib/domain/profile-publication";
 import {
+  hasAmount,
   parseEventInput,
   type EventFormInput,
 } from "@/lib/domain/event-publication";
@@ -36,6 +37,10 @@ import {
 } from "@/lib/event/values";
 import { parseStoredResult } from "@/lib/capture/result";
 import { basicsSuggestion, withoutUntouched } from "@/lib/capture/suggest";
+import {
+  stepSuggestions,
+  withoutUntouchedGroups,
+} from "@/lib/capture/step-suggest";
 import { createClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -117,6 +122,12 @@ function overlay(
       onlineTicketUrl: text(input.onlineTicketUrl),
       onlineRegistrationUrl: text(input.onlineRegistrationUrl),
       onlineTicketAvailability: text(input.onlineTicketAvailability),
+      // Not sent = the step does not ask for it (manual way): the stored one
+      // stays.
+      priceCurrency:
+        input.priceCurrency === undefined
+          ? current.priceCurrency
+          : text(input.priceCurrency),
     };
   }
 
@@ -282,6 +293,47 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
       ? await loadEventRevision(supabase, event.draftRevisionId)
       : null;
     const current = revision ? rowToFormValues(revision) : EMPTY_FORM_VALUES;
+    // On "later" only what the organizer wrote or changed is kept; a suggestion
+    // that was not checked stays in the reading (steps 2 and 4).
+    if (
+      intent === "later" &&
+      captureRunId &&
+      (step === "time" || step === "price")
+    ) {
+      const { data: run } = await supabase
+        .from("capture_runs")
+        .select("result")
+        .eq("id", captureRunId)
+        .eq("event_id", eventId)
+        .maybeSingle();
+      const result = parseStoredResult(run?.result);
+
+      if (result) {
+        input = withoutUntouchedGroups(
+          input,
+          current,
+          stepSuggestions("en", step, result),
+        );
+      }
+    }
+
+    // An amount without a currency is not saved: the stored currency is the
+    // database default, and the price would show as euros (UX-01).
+    if (
+      intent === "later" &&
+      step === "price" &&
+      input.priceCurrency === "" &&
+      hasAmount(text(input.priceModel))
+    ) {
+      input = {
+        ...input,
+        priceModel: "",
+        priceAmount: "",
+        priceAmountMax: "",
+        priceFees: "",
+      };
+    }
+
     const merged = overlay(step, current, input);
     const parsed = parseEventInput(inputFromValues(merged));
 

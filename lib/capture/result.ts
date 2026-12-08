@@ -120,7 +120,7 @@ function quoteLine(
   );
 }
 
-function localText(
+export function localText(
   lang: Lang,
   value: { date: string; time: string | null },
 ): string {
@@ -130,7 +130,7 @@ function localText(
     : formatLocalDate(value.date);
 }
 
-function priceText(lang: Lang, value: PriceValue): string {
+export function priceText(lang: Lang, value: PriceValue): string {
   const { model, amountMinor, maxAmountMinor, currency } = value;
 
   if (model === "free" || model === "donation") {

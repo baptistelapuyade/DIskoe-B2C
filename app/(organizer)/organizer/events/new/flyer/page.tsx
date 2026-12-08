@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { CaptureFlyerViewScreen } from "@/components/capture/screens";
 import { requireOwner } from "@/lib/auth/server";
+import { safeBack } from "@/lib/capture/back";
 import { loadOpenCaptureRun } from "@/lib/capture/load";
 import { getLang } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -14,10 +15,10 @@ export const dynamic = "force-dynamic";
 export default async function FlyerViewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ profile?: string; n?: string }>;
+  searchParams: Promise<{ profile?: string; n?: string; back?: string }>;
 }) {
   const access = await requireOwner("/organizer/events/new");
-  const { profile: requested, n } = await searchParams;
+  const { profile: requested, n, back } = await searchParams;
   const chosen = access.profiles.find((profile) => profile.id === requested);
 
   if (!chosen) notFound();
@@ -33,7 +34,7 @@ export default async function FlyerViewPage({
   return (
     <CaptureFlyerViewScreen
       lang={await getLang()}
-      profileId={chosen.id}
+      closeHref={safeBack(back, `/organizer/events/new?profile=${chosen.id}`)}
       flyer={flyer}
     />
   );

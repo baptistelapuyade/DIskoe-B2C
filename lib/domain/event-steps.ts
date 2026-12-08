@@ -22,7 +22,7 @@ import {
   PRIMARY_FORMATS,
   TICKET_AVAILABILITY,
 } from "./event-publication";
-import { parseAmount } from "./money";
+import { parseAmount, SUPPORTED_CURRENCIES } from "./money";
 import { isEndAfterStart, localToInstant } from "./time";
 
 export const EVENT_STEPS = [
@@ -63,6 +63,8 @@ export type StepCode =
   | "amountZero"
   | "rangeOrder"
   | "feesInvalid"
+  | "currencyMissing"
+  | "currencyInvalid"
   | "availabilityInvalid"
   | "accessInvalid"
   | "urlNoScheme"
@@ -80,6 +82,7 @@ const MISSING: ReadonlySet<StepCode> = new Set<StepCode>([
   "placeNameMissing",
   "streetMissing",
   "cityMissing",
+  "currencyMissing",
 ]);
 
 export function isMissingCode(code: StepCode): boolean {
@@ -102,6 +105,7 @@ export type StepField =
   | "priceAmount"
   | "priceAmountMax"
   | "priceFees"
+  | "priceCurrency"
   | "accessKinds"
   | "onlineTicketAvailability"
   | "onlineTicketUrl"
@@ -131,6 +135,9 @@ export type StepInput = {
   priceAmount?: string;
   priceAmountMax?: string;
   priceFees?: string;
+  // undefined = the step does not ask for a currency (manual way, the stored
+  // one stays); "" = it asks and none is chosen yet.
+  priceCurrency?: string;
   accessKinds?: string[];
   onlineTicketUrl?: string;
   onlineRegistrationUrl?: string;
@@ -309,7 +316,7 @@ const AMOUNT_CODE = {
   zero: "amountZero",
 } as const;
 
-function price(input: StepInput): StepErrors {
+function price(input: StepInput, intent: StepIntent): StepErrors {
   const errors: StepErrors = {};
   const model = trimmed(input.priceModel);
   const kinds = input.accessKinds ?? [];
@@ -337,6 +344,22 @@ function price(input: StepInput): StepErrors {
 
   if (fees !== "" && fees !== "included" && fees !== "unknown") {
     errors.priceFees = "feesInvalid";
+  }
+
+  // A price with an amount needs its currency when the step asks for one: a
+  // currency that was not read is never filled in with a default (UX-01).
+  // "Later" may leave it open; the price is then not saved (see the action).
+  if (input.priceCurrency !== undefined) {
+    const currency = trimmed(input.priceCurrency);
+
+    if (
+      currency !== "" &&
+      !(SUPPORTED_CURRENCIES as readonly string[]).includes(currency)
+    ) {
+      errors.priceCurrency = "currencyInvalid";
+    } else if (currency === "" && hasAmount(model) && intent === "next") {
+      errors.priceCurrency = "currencyMissing";
+    }
   }
 
   const availability = trimmed(input.onlineTicketAvailability);
@@ -401,7 +424,7 @@ export function validateStep(
   if (step === "basics") return basics(input, intent);
   if (step === "time") return time(input);
   if (step === "place") return place(input, intent);
-  if (step === "price") return price(input);
+  if (step === "price") return price(input, intent);
   if (step === "image") return image(input);
 
   return atmosphere(input);

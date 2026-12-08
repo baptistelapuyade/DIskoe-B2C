@@ -77,7 +77,9 @@ export default async function SuggestionsPage({
             lang={lang}
             flyers={run.flyers}
             text={run.sourceText}
-            viewBase={`/organizer/events/new/flyer?profile=${chosen.id}`}
+            viewBase={`/organizer/events/new/flyer?profile=${chosen.id}&back=${encodeURIComponent(
+              `/organizer/events/new/suggestions?profile=${chosen.id}`,
+            )}`}
           />
         ),
       }}

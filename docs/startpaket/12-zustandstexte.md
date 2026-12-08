@@ -1327,6 +1327,24 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 | Z37.suggest.notice.title | Diese Angaben sind Vorschläge. | These details are suggestions. | EVT-01d/02d/04e (und 01d2/04e2), Hinweis (Info), Zeile 1 |
 | Z37.suggest.notice.line | Bestätigt ist erst, was du mit „Passt so“ übernimmst. | Only what you accept with “Looks good” is confirmed. | EVT-01d/02d/04e, Hinweis (Info), Zeile 2 |
 | Z37.suggest.next.time | Passt so, weiter zu Datum und Uhrzeit | Looks good, on to date and time | EVT-01d/01d2, Hauptbutton (ersetzt `Z24.basics.next` im Vorschlagsweg) |
+| Z37.suggest.next.place | Passt so, weiter zum Ort | Looks good, on to the place | EVT-02d, Hauptbutton (ersetzt `Z24.time.next` im Vorschlagsweg) |
+| Z37.suggest.next.image | Passt so, weiter zum Eventbild | Looks good, on to the event image | EVT-04e/04e2, Hauptbutton (ersetzt `Z25.price.next` im Vorschlagsweg) |
+| Z37.time.end.open.flyer | Auf dem Flyer steht, dass das Ende offen ist. Wir haben kein Ende eingetragen. | The flyer says the end is open. We did not enter an end. | EVT-02d, Hinweis unter dem Ende, wenn die Auslese „offenes Ende“ liefert. **Abweichung von Figma:** dort steht das Zitat „bis open end“; das Ergebnisformat führt für `unknown` kein Zitat. |
+| Z37.time.end.open.text | Im Text steht, dass das Ende offen ist. Wir haben kein Ende eingetragen. | The text says the end is open. We did not enter an end. | wie oben, Quelle Text |
+| Z37.time.end.open.both | Im Flyer und Text steht, dass das Ende offen ist. Wir haben kein Ende eingetragen. | The flyer and text say the end is open. We did not enter an end. | wie oben, Quelle beides |
+| Z37.price.quote.flyer | Auf dem Flyer steht „{quote}“. | The flyer says “{quote}”. | EVT-04e, Hinweis unter Betrag und Währung (Zitat aus der Auslese) |
+| Z37.price.quote.text | Im Text steht „{quote}“. | The text says “{quote}”. | wie oben, Quelle Text |
+| Z37.price.quote.both | Im Flyer und Text steht „{quote}“. | The flyer and text say “{quote}”. | wie oben, Quelle beides |
+| Z37.price.taken | Wir haben {amount} genommen. Bitte prüfen. | We took {amount}. Please check. | EVT-04e, zweiter Satz des Hinweises, wenn die Auslese „Bitte prüfen“ meldet |
+| Z37.price.amount.fixed | Betrag | Amount | EVT-04e/04e2, Feldbeschriftung (ersetzt `Z25.price.amount.fixed`, wenn die Währung gewählt wird: der Betrag steht nicht mehr „in Euro“) |
+| Z37.price.amount.fromPrice | Ab-Betrag | From amount | wie oben, Preisform „Ab-Preis“ (**kein Frame**) |
+| Z37.price.amount.minDonation | Mindestbetrag | Minimum amount | wie oben, Preisform „Mindestspende“ (**kein Frame**) |
+| Z37.price.amount.rangeFrom | Betrag von | Amount from | wie oben, Preisspanne, unterer Wert (**kein Frame**) |
+| Z37.price.amount.rangeTo | Betrag bis | Amount to | wie oben, Preisspanne, oberer Wert (**kein Frame**) |
+| Z37.price.currency.missing | Wähle eine Währung aus. | Choose a currency. | EVT-04e2, Fehler am Feld Währung, wenn „Passt so“ ohne Währung gedrückt wird (**kein Frame**) |
+| Z37.price.ticketUrl.missing.flyer | Auf dem Flyer stand keine Adresse. Ohne Link können wir das Event nicht veröffentlichen. | The flyer had no address. Without a link we can’t publish the event. | EVT-04e, Hinweis am Feld Link zum Ticketverkauf (gilt gleich für den Link zur Anmeldung) |
+| Z37.price.ticketUrl.missing.text | Im Text stand keine Adresse. Ohne Link können wir das Event nicht veröffentlichen. | The text had no address. Without a link we can’t publish the event. | wie oben, Quelle Text |
+| Z37.price.ticketUrl.missing.both | Im Flyer und Text stand keine Adresse. Ohne Link können wir das Event nicht veröffentlichen. | Neither the flyer nor the text had an address. Without a link we can’t publish the event. | wie oben, Quelle beides |
 | Z37.side.showLess | Weniger anzeigen | Show less | Karte „Dein Text“, Button, wenn der Text ganz zu sehen ist (**kein Frame**, Mustertext) |
 | Z37.side.view.eyebrow | Flyer · Ansicht | Flyer · View | EVT-00k, Eyebrow |
 | Z37.side.close | Schließen | Close | EVT-00k, Hauptbutton |

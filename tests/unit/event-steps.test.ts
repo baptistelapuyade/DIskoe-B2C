@@ -328,3 +328,44 @@ describe("step 6: atmosphere (EVT-06)", () => {
     ).toEqual({ atmosphereDescription: "atmosphereTextTooLong" });
   });
 });
+
+describe("step 4: currency of events made from a reading (EVT-04e, 04e2)", () => {
+  const fixed = { priceModel: "fixed", priceAmount: "12" };
+
+  it("does not ask for a currency when the step does not send one (manual way)", () => {
+    expect(validateStep("price", fixed, "next")).toEqual({});
+  });
+
+  it("needs a chosen currency for a price with an amount, never a default", () => {
+    expect(
+      validateStep("price", { ...fixed, priceCurrency: "" }, "next"),
+    ).toEqual({ priceCurrency: "currencyMissing" });
+    expect(
+      validateStep("price", { ...fixed, priceCurrency: "CHF" }, "next"),
+    ).toEqual({});
+  });
+
+  it("lets 'later' leave the currency open", () => {
+    expect(
+      validateStep("price", { ...fixed, priceCurrency: "" }, "later"),
+    ).toEqual({});
+  });
+
+  it("does not need a currency for prices without an amount", () => {
+    for (const priceModel of ["free", "donation", "unknown", ""]) {
+      expect(
+        validateStep("price", { priceModel, priceCurrency: "" }, "next"),
+      ).toEqual({});
+    }
+  });
+
+  it("refuses a currency that is not on the list", () => {
+    expect(
+      validateStep("price", { ...fixed, priceCurrency: "JPY" }, "next"),
+    ).toEqual({ priceCurrency: "currencyInvalid" });
+  });
+
+  it("counts a missing currency as 'still missing' in the notice", () => {
+    expect(isMissingCode("currencyMissing")).toBe(true);
+  });
+});

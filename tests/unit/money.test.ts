@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  currencyLabel,
   formatMoney,
   parseAmount,
   parsePriceInput,
@@ -225,5 +226,13 @@ describe("English price texts (Z27.price.*)", () => {
         fees: "included",
       }),
     ).toBe("€8.00–15.00 incl. fees");
+  });
+});
+
+describe("currencyLabel", () => {
+  it("names the currency in the language, with its symbol or code", () => {
+    expect(currencyLabel("de", "EUR")).toBe("Euro (€)");
+    expect(currencyLabel("en", "GBP")).toBe("British Pound (£)");
+    expect(currencyLabel("de", "CHF")).toBe("Schweizer Franken (CHF)");
   });
 });

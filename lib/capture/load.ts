@@ -28,22 +28,22 @@ export type OpenCaptureRun = {
   result: CaptureResult | null;
 };
 
-// The one open run of a profile (a run not tied to an event draft yet), with
-// its flyers. Row Level Security shows only the owner's runs. Nothing the
-// organizer wrote or uploaded is logged.
-export async function loadOpenCaptureRun(
+type RunRow = {
+  id: string;
+  status: CaptureStatus;
+  created_at: string;
+  error_code: string | null;
+  source_text: string | null;
+  result: unknown;
+};
+
+const RUN_COLUMNS = "id, status, created_at, error_code, source_text, result";
+
+// A run with its flyers and the short-lived addresses of the originals.
+async function withFlyers(
   supabase: Client,
-  profileId: string,
-): Promise<OpenCaptureRun | null> {
-  const { data: run } = await supabase
-    .from("capture_runs")
-    .select("id, status, created_at, error_code, source_text, result")
-    .eq("profile_id", profileId)
-    .is("event_linked_at", null)
-    .maybeSingle();
-
-  if (!run) return null;
-
+  run: RunRow,
+): Promise<OpenCaptureRun> {
   const { data: links } = await supabase
     .from("capture_run_flyers")
     .select("position, asset_id")
@@ -86,6 +86,42 @@ export async function loadOpenCaptureRun(
     flyers,
     result: run.status === "done" ? parseStoredResult(run.result) : null,
   };
+}
+
+// The one open run of a profile (a run not tied to an event draft yet), with
+// its flyers. Row Level Security shows only the owner's runs. Nothing the
+// organizer wrote or uploaded is logged.
+export async function loadOpenCaptureRun(
+  supabase: Client,
+  profileId: string,
+): Promise<OpenCaptureRun | null> {
+  const { data: run } = await supabase
+    .from("capture_runs")
+    .select(RUN_COLUMNS)
+    .eq("profile_id", profileId)
+    .is("event_linked_at", null)
+    .maybeSingle();
+
+  return run ? withFlyers(supabase, run) : null;
+}
+
+// The run an event draft was made from (tied at "Passt so"), for the steps that
+// go on checking its suggestions (Figma EVT-02d, 04e). Row Level Security shows
+// only the owner's runs; an event without a run, or whose originals are gone,
+// gives null or a run without flyers.
+export async function loadCaptureRunForEvent(
+  supabase: Client,
+  eventId: string,
+): Promise<OpenCaptureRun | null> {
+  const { data: run } = await supabase
+    .from("capture_runs")
+    .select(RUN_COLUMNS)
+    .eq("event_id", eventId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return run ? withFlyers(supabase, run) : null;
 }
 
 export type CaptureSummary = {

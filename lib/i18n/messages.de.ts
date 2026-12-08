@@ -1417,6 +1417,38 @@ export const de = {
   "Z37.suggest.notice.line":
     "Bestätigt ist erst, was du mit „Passt so“ übernimmst.",
   "Z37.suggest.next.time": "Passt so, weiter zu Datum und Uhrzeit",
+  "Z37.suggest.next.place": "Passt so, weiter zum Ort",
+  "Z37.suggest.next.image": "Passt so, weiter zum Eventbild",
+  "Z37.time.end.open.flyer":
+    "Auf dem Flyer steht, dass das Ende offen ist. Wir haben kein Ende eingetragen.",
+  "Z37.time.end.open.text":
+    "Im Text steht, dass das Ende offen ist. Wir haben kein Ende eingetragen.",
+  "Z37.time.end.open.both":
+    "Im Flyer und Text steht, dass das Ende offen ist. Wir haben kein Ende eingetragen.",
+  "Z37.price.quote.flyer": "Auf dem Flyer steht „{quote}“.",
+  "Z37.price.quote.text": "Im Text steht „{quote}“.",
+  "Z37.price.quote.both": "Im Flyer und Text steht „{quote}“.",
+  "Z37.price.taken": "Wir haben {amount} genommen. Bitte prüfen.",
+  "Z37.price.amount.fixed": "Betrag",
+  "Z37.price.amount.fromPrice": "Ab-Betrag",
+  "Z37.price.amount.minDonation": "Mindestbetrag",
+  "Z37.price.amount.rangeFrom": "Betrag von",
+  "Z37.price.amount.rangeTo": "Betrag bis",
+  "Z37.price.currency.missing": "Wähle eine Währung aus.",
+  "Z37.price.ticketUrl.missing.flyer":
+    "Auf dem Flyer stand keine Adresse. Ohne Link können wir das Event nicht veröffentlichen.",
+  "Z37.price.ticketUrl.missing.text":
+    "Im Text stand keine Adresse. Ohne Link können wir das Event nicht veröffentlichen.",
+  "Z37.price.ticketUrl.missing.both":
+    "Im Flyer und Text stand keine Adresse. Ohne Link können wir das Event nicht veröffentlichen.",
+  "Z37.price.currency.label": "Währung",
+  "Z37.price.currency.placeholder": "Währung wählen",
+  "Z37.price.currency.unclear.flyer":
+    "Auf dem Flyer steht „{value}“, aber keine Währung. Wähle sie aus.",
+  "Z37.price.currency.unclear.text":
+    "Im Text steht „{value}“, aber keine Währung. Wähle sie aus.",
+  "Z37.price.currency.unclear.both":
+    "Im Flyer und Text steht „{value}“, aber keine Währung. Wähle sie aus.",
   "Z37.suggestion.source.flyer": "Vorschlag aus deinem Flyer",
   "Z37.suggestion.source.text": "Vorschlag aus deinem Text",
   "Z37.suggestion.source.both": "Vorschlag aus Flyer und Text",

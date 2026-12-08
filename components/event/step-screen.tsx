@@ -43,6 +43,13 @@ import {
   type StepInput,
   type StepIntent,
 } from "@/lib/domain/event-steps";
+import {
+  GROUP_FIELDS,
+  sameFieldValue,
+  type GroupKey,
+} from "@/lib/capture/groups";
+import type { GroupView as CaptureGroup } from "@/lib/capture/step-suggest";
+import { currencyLabel, SUPPORTED_CURRENCIES } from "@/lib/domain/money";
 import { nextDayIso } from "@/lib/event/date-input";
 import {
   ACCESS_ID,
@@ -138,6 +145,8 @@ const ERROR_ID: Record<StepCode, MessageId> = {
   amountTooHigh: "Z25.price.amount.tooHigh",
   amountZero: "Z25.price.amount.zero",
   rangeOrder: "Z25.price.amount.rangeOrder",
+  currencyMissing: "Z37.price.currency.missing",
+  currencyInvalid: "Z37.price.currency.missing",
   feesInvalid: "Z25.fees.invalid",
   availabilityInvalid: "Z25.availability.invalid",
   accessInvalid: "Z25.access.invalid",
@@ -173,6 +182,7 @@ const FIELDS: Record<EventStep, readonly StepField[]> = {
     "priceAmount",
     "priceAmountMax",
     "priceFees",
+    "priceCurrency",
     "onlineTicketAvailability",
     "onlineTicketUrl",
     "onlineRegistrationUrl",
@@ -207,6 +217,7 @@ function toValues(initial: StepInput): Values {
     priceAmount: initial.priceAmount ?? "",
     priceAmountMax: initial.priceAmountMax ?? "",
     priceFees: initial.priceFees ?? "",
+    priceCurrency: initial.priceCurrency ?? "",
     accessKinds: initial.accessKinds ?? [],
     onlineTicketUrl: initial.onlineTicketUrl ?? "",
     onlineRegistrationUrl: initial.onlineRegistrationUrl ?? "",
@@ -228,19 +239,35 @@ type CaptureField = {
 function SourcePill({
   lang,
   source,
+  check = false,
+  gap = "-mb-4",
 }: {
   lang: Lang;
   source: "flyer" | "text" | "both";
+  // The reading is not certain: "Bitte prüfen" stands beside the source.
+  check?: boolean;
+  // Pulls the pill to its field: the pill sits close to it (8 px), closer than
+  // the fields are to each other, so it reads as belonging to the field below.
+  // The sections of the steps 2 and 4 have a gap of 16 px, step 1 of 24 px.
+  gap?: "-mb-4" | "-mb-2";
 }) {
   return (
-    // The pill sits close to its field (8 px), closer than the fields are to
-    // each other (24 px), so it reads as belonging to the field below.
-    <div className="-mb-4">
+    <div className={`${gap} flex flex-wrap gap-2`}>
       <Pill tone="info" dot={false}>
         {t(lang, `Z37.suggestion.source.${source}` as MessageId)}
       </Pill>
+      {check ? (
+        <Pill tone="warning" dot={false}>
+          {t(lang, "Z37.result.pill.check")}
+        </Pill>
+      ) : null}
     </div>
   );
+}
+
+// A line under a suggested group: smaller and quieter than the field label.
+function GroupNote({ children }: { children: ReactNode }) {
+  return <p className="text-muted-foreground text-sm leading-5">{children}</p>;
 }
 
 // When flyer and text do not match, the value of the other source stands
@@ -295,9 +322,14 @@ export function EventStepScreen({
   capture?: {
     runId: string;
     variant: "flyer" | "text" | "both";
-    title: CaptureField | null;
-    format: CaptureField | null;
     side: ReactNode;
+    // Step 1: the suggested title and format.
+    title?: CaptureField | null;
+    format?: CaptureField | null;
+    // Steps 2 and 4: the groups that are still to be checked.
+    groups?: Partial<Record<GroupKey, CaptureGroup>>;
+    // Step 4: the currency is chosen here (events made from a reading).
+    currency?: boolean;
   };
 }) {
   const router = useRouter();
@@ -305,6 +337,8 @@ export function EventStepScreen({
   const formRef = useRef<HTMLFormElement>(null);
   const scope = `${eventId ?? `new-${profileId}`}:${step}`;
   const [values, setValues] = useState<Values>(() => toValues(initial));
+  // The values the step opened with: what a suggestion filled in.
+  const [startValues] = useState<Values>(() => toValues(initial));
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<StepErrors>({});
   const [focusTick, setFocusTick] = useState(0);
@@ -436,6 +470,9 @@ export function EventStepScreen({
 
     return {
       ...values,
+      // Only the events made from a reading ask for the currency here; the
+      // manual way keeps the stored one.
+      priceCurrency: capture?.currency ? values.priceCurrency : undefined,
       priceAmount: money ? values.priceAmount : "",
       priceAmountMax:
         values.priceModel === "range" ? values.priceAmountMax : "",
@@ -600,10 +637,37 @@ export function EventStepScreen({
 
   const codes = Object.values(errors);
   const kind = noticeKind(errors);
-  const suggesting = capture !== undefined && step === "basics";
+  const suggestingBasics = capture !== undefined && step === "basics";
+
+  // Steps 2 and 4: the groups whose suggestion the organizer has not touched.
+  // A group the organizer changed is theirs: its pill and lines go.
+  const shownGroups = (Object.keys(capture?.groups ?? {}) as GroupKey[]).filter(
+    (key) =>
+      GROUP_FIELDS[key].every((field) => {
+        // Choosing the currency that the reading did not find is the task, not
+        // a change of the suggestion.
+        if (field === "priceCurrency" && capture?.groups?.[key]?.currencyOpen) {
+          return true;
+        }
+
+        return sameFieldValue(
+          values[field as keyof Values],
+          startValues[field as keyof Values],
+        );
+      }),
+  );
+  const group = (key: GroupKey): CaptureGroup | null =>
+    shownGroups.includes(key) ? (capture?.groups?.[key] ?? null) : null;
+  const suggesting = suggestingBasics || shownGroups.length > 0;
   const nextLabel =
     correction?.nextLabel ??
-    (suggesting ? msg("Z37.suggest.next.time") : msg(STEP_TEXT[step].next));
+    (suggestingBasics
+      ? msg("Z37.suggest.next.time")
+      : suggesting && step === "time"
+        ? msg("Z37.suggest.next.place")
+        : suggesting && step === "price"
+          ? msg("Z37.suggest.next.image")
+          : msg(STEP_TEXT[step].next));
   const saving = status === "saving";
   const uploading = upload.busy;
   const ticket = values.accessKinds.includes("online_ticket");
@@ -629,6 +693,94 @@ export function EventStepScreen({
   const startNextDay =
     values.startDate !== "" && values.endDate === nextDayIso(values.startDate);
 
+  const currencyShown = step === "price" && capture?.currency === true;
+  const amountField = (
+    <Field
+      id="priceAmount"
+      // With the currency chosen next to it the label no longer says "euros".
+      label={msg(
+        values.priceModel === "from_price"
+          ? currencyShown
+            ? "Z37.price.amount.fromPrice"
+            : "Z25.price.amount.fromPrice"
+          : values.priceModel === "min_donation"
+            ? currencyShown
+              ? "Z37.price.amount.minDonation"
+              : "Z25.price.amount.minDonation"
+            : currencyShown
+              ? "Z37.price.amount.fixed"
+              : "Z25.price.amount.fixed",
+      )}
+      hint={
+        errors.priceAmount || (currencyShown && group("price")?.note)
+          ? undefined
+          : values.priceModel === "min_donation"
+            ? msg("Z25.price.amount.minDonationHint")
+            : values.priceModel === "from_price"
+              ? msg("Z25.price.amount.lowest", { ways })
+              : msg("Z25.price.amount.appliesTo", { ways })
+      }
+      error={errorText("priceAmount")}
+      large
+    >
+      {(props) => (
+        <Input
+          {...props}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={values.priceAmount}
+          disabled={saving}
+          onChange={(event) => setValue("priceAmount", event.target.value)}
+        />
+      )}
+    </Field>
+  );
+  const priceCheck = group("price")?.check ? (
+    <div className="-mb-2">
+      <Pill tone="warning" dot={false}>
+        {msg("Z37.result.pill.check")}
+      </Pill>
+    </div>
+  ) : null;
+  const priceNotes = (
+    <>
+      {group("price")?.note ? (
+        <GroupNote>{group("price")!.note}</GroupNote>
+      ) : null}
+      {group("price")?.other ? (
+        <GroupNote>{group("price")!.other}</GroupNote>
+      ) : null}
+    </>
+  );
+  const currencyField = (
+    <Field
+      id="priceCurrency"
+      label={msg("Z37.price.currency.label")}
+      error={errorText("priceCurrency")}
+      large
+    >
+      {(props) => (
+        <Select
+          value={values.priceCurrency}
+          disabled={saving}
+          onValueChange={(value) => setValue("priceCurrency", value)}
+        >
+          <SelectTrigger {...props}>
+            <SelectValue placeholder={msg("Z37.price.currency.placeholder")} />
+          </SelectTrigger>
+          <SelectContent>
+            {SUPPORTED_CURRENCIES.map((code) => (
+              <SelectItem key={code} value={code}>
+                {currencyLabel(lang, code)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    </Field>
+  );
+
   return (
     <StepShell
       lang={lang}
@@ -637,12 +789,12 @@ export function EventStepScreen({
       title={correction?.title ?? msg(STEP_TEXT[step].title)}
       lead={
         correction?.lead ??
-        (suggesting && capture
+        (suggestingBasics && capture
           ? msg(`Z37.basics.lead.${capture.variant}` as MessageId)
           : msg(STEP_TEXT[step].lead))
       }
       current={correction ? 3 : 1}
-      side={suggesting ? capture?.side : undefined}
+      side={capture?.side}
     >
       <form
         ref={formRef}
@@ -724,12 +876,12 @@ export function EventStepScreen({
               <>
                 <div
                   className={
-                    suggesting
+                    suggestingBasics
                       ? "flex flex-col gap-6"
                       : "grid items-start gap-6 sm:grid-cols-2 sm:gap-4"
                   }
                 >
-                  {suggesting &&
+                  {suggestingBasics &&
                   capture?.title &&
                   values.title === (initial.title ?? "") ? (
                     <SourcePill lang={lang} source={capture.title.source} />
@@ -740,7 +892,7 @@ export function EventStepScreen({
                     hint={
                       errors.title
                         ? undefined
-                        : suggesting
+                        : suggestingBasics
                           ? otherSource(lang, capture?.title?.other ?? null)
                           : msg("Z24.basics.title.hint")
                     }
@@ -762,7 +914,7 @@ export function EventStepScreen({
                     )}
                   </Field>
 
-                  {suggesting &&
+                  {suggestingBasics &&
                   capture?.format &&
                   values.format === (initial.format ?? "") ? (
                     <SourcePill lang={lang} source={capture.format.source} />
@@ -773,7 +925,7 @@ export function EventStepScreen({
                     hint={
                       errors.format
                         ? undefined
-                        : suggesting
+                        : suggestingBasics
                           ? otherSource(lang, capture?.format?.other ?? null)
                           : msg("Z24.basics.format.hint")
                     }
@@ -809,7 +961,7 @@ export function EventStepScreen({
                   hint={
                     errors.description
                       ? undefined
-                      : suggesting && capture && values.description === ""
+                      : suggestingBasics && capture && values.description === ""
                         ? msg(
                             `Z37.basics.description.missing.${capture.variant}` as MessageId,
                           )
@@ -848,6 +1000,14 @@ export function EventStepScreen({
                   >
                     {msg("Z24.time.start.title")}
                   </h2>
+                  {group("start") ? (
+                    <SourcePill
+                      lang={lang}
+                      source={group("start")!.source}
+                      check={group("start")!.check}
+                      gap="-mb-2"
+                    />
+                  ) : null}
                   <div className="grid gap-4 sm:grid-cols-2">
                     <DateField
                       id="startDate"
@@ -880,6 +1040,9 @@ export function EventStepScreen({
                       )}
                     </Field>
                   </div>
+                  {group("start")?.other ? (
+                    <GroupNote>{group("start")!.other}</GroupNote>
+                  ) : null}
                 </section>
 
                 <section
@@ -893,10 +1056,20 @@ export function EventStepScreen({
                     >
                       {msg("Z24.time.end.title")}
                     </h2>
-                    <p className="text-muted-foreground text-sm leading-5">
-                      {msg("Z24.time.end.hint")}
-                    </p>
+                    {group("end") ? null : (
+                      <p className="text-muted-foreground text-sm leading-5">
+                        {msg("Z24.time.end.hint")}
+                      </p>
+                    )}
                   </div>
+                  {group("end") ? (
+                    <SourcePill
+                      lang={lang}
+                      source={group("end")!.source}
+                      check={group("end")!.check}
+                      gap="-mb-2"
+                    />
+                  ) : null}
                   <div className="grid gap-4 sm:grid-cols-2">
                     <DateField
                       id="endDate"
@@ -934,6 +1107,12 @@ export function EventStepScreen({
                       )}
                     </Field>
                   </div>
+                  {group("end")?.other ? (
+                    <GroupNote>{group("end")!.other}</GroupNote>
+                  ) : null}
+                  {group("end")?.note ? (
+                    <GroupNote>{group("end")!.note}</GroupNote>
+                  ) : null}
                   <label
                     htmlFor="endUnknown"
                     className="flex min-h-11 items-center gap-3 text-base leading-6"
@@ -1066,6 +1245,14 @@ export function EventStepScreen({
                   <p className="text-muted-foreground text-sm leading-5">
                     {msg("Z25.access.hint")}
                   </p>
+                  {group("access") ? (
+                    <SourcePill
+                      lang={lang}
+                      source={group("access")!.source}
+                      check={group("access")!.check}
+                      gap="-mb-2"
+                    />
+                  ) : null}
                   <div className="mt-2 flex flex-col">
                     {ACCESS_KINDS.map((kind) => (
                       <label
@@ -1085,6 +1272,9 @@ export function EventStepScreen({
                       </label>
                     ))}
                   </div>
+                  {group("access")?.other ? (
+                    <GroupNote>{group("access")!.other}</GroupNote>
+                  ) : null}
                   {errors.accessKinds ? (
                     <p role="alert" className="text-error text-sm">
                       {errorText("accessKinds")}
@@ -1103,9 +1293,17 @@ export function EventStepScreen({
                     {msg("Z25.price.section")}
                   </h2>
 
+                  {group("price") ? (
+                    <SourcePill
+                      lang={lang}
+                      source={group("price")!.source}
+                      gap="-mb-2"
+                    />
+                  ) : null}
+
                   <div
                     className={
-                      money && values.priceModel !== "range"
+                      money && values.priceModel !== "range" && !currencyShown
                         ? "grid items-start gap-4 sm:grid-cols-2"
                         : "flex flex-col gap-4"
                     }
@@ -1138,44 +1336,21 @@ export function EventStepScreen({
                       )}
                     </Field>
 
-                    {money && values.priceModel !== "range" ? (
-                      <Field
-                        id="priceAmount"
-                        label={msg(
-                          values.priceModel === "from_price"
-                            ? "Z25.price.amount.fromPrice"
-                            : values.priceModel === "min_donation"
-                              ? "Z25.price.amount.minDonation"
-                              : "Z25.price.amount.fixed",
-                        )}
-                        hint={
-                          errors.priceAmount
-                            ? undefined
-                            : values.priceModel === "min_donation"
-                              ? msg("Z25.price.amount.minDonationHint")
-                              : values.priceModel === "from_price"
-                                ? msg("Z25.price.amount.lowest", { ways })
-                                : msg("Z25.price.amount.appliesTo", { ways })
-                        }
-                        error={errorText("priceAmount")}
-                        large
-                      >
-                        {(props) => (
-                          <Input
-                            {...props}
-                            type="text"
-                            inputMode="decimal"
-                            autoComplete="off"
-                            value={values.priceAmount}
-                            disabled={saving}
-                            onChange={(event) =>
-                              setValue("priceAmount", event.target.value)
-                            }
-                          />
-                        )}
-                      </Field>
-                    ) : null}
+                    {money && values.priceModel !== "range" && !currencyShown
+                      ? amountField
+                      : null}
                   </div>
+
+                  {currencyShown && money && values.priceModel !== "range" ? (
+                    <>
+                      {priceCheck}
+                      <div className="grid items-start gap-4 sm:grid-cols-2">
+                        {amountField}
+                        {currencyField}
+                      </div>
+                      {priceNotes}
+                    </>
+                  ) : null}
 
                   {values.priceModel === "free" ? (
                     <p className="text-muted-foreground text-sm leading-5">
@@ -1199,7 +1374,11 @@ export function EventStepScreen({
                     <div className="grid items-start gap-4 sm:grid-cols-2">
                       <Field
                         id="priceAmount"
-                        label={msg("Z25.price.amount.rangeFrom")}
+                        label={msg(
+                          currencyShown
+                            ? "Z37.price.amount.rangeFrom"
+                            : "Z25.price.amount.rangeFrom",
+                        )}
                         error={errorText("priceAmount")}
                         large
                       >
@@ -1219,7 +1398,11 @@ export function EventStepScreen({
                       </Field>
                       <Field
                         id="priceAmountMax"
-                        label={msg("Z25.price.amount.rangeTo")}
+                        label={msg(
+                          currencyShown
+                            ? "Z37.price.amount.rangeTo"
+                            : "Z25.price.amount.rangeTo",
+                        )}
                         error={errorText("priceAmountMax")}
                         large
                       >
@@ -1238,6 +1421,16 @@ export function EventStepScreen({
                         )}
                       </Field>
                     </div>
+                  ) : null}
+
+                  {currencyShown && values.priceModel === "range" ? (
+                    <>
+                      {priceCheck}
+                      <div className="grid items-start gap-4 sm:grid-cols-2">
+                        {currencyField}
+                      </div>
+                      {priceNotes}
+                    </>
                   ) : null}
 
                   {money && ticket ? (
@@ -1331,7 +1524,10 @@ export function EventStepScreen({
                       hint={
                         errors.onlineTicketUrl
                           ? undefined
-                          : msg("Z25.link.ticket.hint")
+                          : group("access")?.linkNote &&
+                              values.onlineTicketUrl === ""
+                            ? group("access")!.linkNote!
+                            : msg("Z25.link.ticket.hint")
                       }
                       error={errorText("onlineTicketUrl")}
                       large
@@ -1360,7 +1556,10 @@ export function EventStepScreen({
                     hint={
                       errors.onlineRegistrationUrl
                         ? undefined
-                        : msg("Z25.link.registration.hint")
+                        : group("access")?.linkNote &&
+                            values.onlineRegistrationUrl === ""
+                          ? group("access")!.linkNote!
+                          : msg("Z25.link.registration.hint")
                     }
                     error={errorText("onlineRegistrationUrl")}
                     large
