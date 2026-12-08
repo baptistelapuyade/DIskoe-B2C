@@ -28,7 +28,7 @@ export function PageShell({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-[1128px] px-4 py-8 sm:px-8">
+    <main className="mx-auto w-full max-w-[1128px] px-6 py-8 md:px-12">
       {topAction ? <div className="mb-6 flex">{topAction}</div> : null}
       <header className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-4">
