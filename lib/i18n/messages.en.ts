@@ -419,6 +419,12 @@ export const en: Record<MessageId, string> = {
   "Z25.image.label": "Add event image",
   "Z25.image.missingHint":
     "You can carry on without an image. To submit, your event needs one.",
+  "Z25.image.flyer.title": "From your flyer",
+  "Z25.image.flyer.hint":
+    "You already uploaded this flyer. You don't need to upload it again.",
+  "Z25.image.flyer.use": "Use as event image",
+  "Z25.image.flyer.using": "Adding …",
+  "Z25.image.upload.other": "Or add a different image",
   "Z25.atmosphere.group": "Atmosphere terms",
   "Z25.atmosphere.count": "{n} of {max} selected.",
   "Z25.atmosphere.needed":

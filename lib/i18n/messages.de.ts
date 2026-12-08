@@ -434,6 +434,12 @@ export const de = {
   "Z25.image.label": "Eventbild hinzufügen",
   "Z25.image.missingHint":
     "Ohne Bild kannst du weiterarbeiten. Zum Einreichen braucht dein Event ein Bild.",
+  "Z25.image.flyer.title": "Aus deinem Flyer",
+  "Z25.image.flyer.hint":
+    "Diesen Flyer hast du schon hochgeladen. Du musst ihn nicht noch einmal hochladen.",
+  "Z25.image.flyer.use": "Als Eventbild verwenden",
+  "Z25.image.flyer.using": "Übernimmt …",
+  "Z25.image.upload.other": "Oder ein anderes Bild hinzufügen",
   "Z25.atmosphere.group": "Atmosphärebegriffe",
   "Z25.atmosphere.count": "{n} von {max} gewählt.",
   "Z25.atmosphere.needed":

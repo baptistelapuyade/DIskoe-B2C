@@ -1,13 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { StepShell } from "@/components/profile/step-shell";
 import { Pill } from "@/components/ui/pill";
 import { UploadNotice } from "@/components/profile/upload-notice";
-import { ACCEPT, useImageUpload } from "@/components/profile/use-image-upload";
+import {
+  ACCEPT,
+  useImageUpload,
+  type UploadError,
+} from "@/components/profile/use-image-upload";
 import { Button, buttonClass } from "@/components/ui/button";
 import { AtmosphereChip } from "@/components/ui/chip";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -63,6 +73,7 @@ import { t, type Lang, type MessageId } from "@/lib/i18n";
 import {
   saveEventStep,
   uploadEventImageFile,
+  adoptFlyerAsEventImage,
 } from "@/app/(organizer)/organizer/events/step-actions";
 
 import { DateField } from "./date-field";
@@ -193,6 +204,13 @@ const FIELDS: Record<EventStep, readonly StepField[]> = {
 
 type Values = Required<Omit<StepInput, "endUnknown">> & { endUnknown: boolean };
 
+// A flyer of the reading that can become the event image (Figma EVT-05g).
+export type StepFlyer = {
+  assetId: string;
+  fileName: string | null;
+  url: string | null;
+};
+
 // What the image step shows of the stored picture.
 export type StepImage = {
   url: string | null;
@@ -288,6 +306,7 @@ export function EventStepScreen({
   profileId,
   initial,
   image,
+  flyers = [],
   backHref,
   correction,
   notice,
@@ -300,6 +319,8 @@ export function EventStepScreen({
   initial: StepInput;
   // Only the image step uses it.
   image?: StepImage;
+  // Only the image step, and only while the draft has no picture.
+  flyers?: StepFlyer[];
   backHref: string;
   // The answer to a founder's question (Figma RFG-02a/b): the step with its
   // own head, the question card above the fields, "Continue" leads to the
@@ -358,6 +379,35 @@ export function EventStepScreen({
           }),
     () => router.refresh(),
   );
+
+  // "Use as event image" on a flyer: one flyer at a time, the error shows in
+  // the same place as the errors of an upload.
+  const [flyerPending, startFlyer] = useTransition();
+  const [flyerBusyId, setFlyerBusyId] = useState<string | null>(null);
+  const [flyerError, setFlyerError] = useState<UploadError | null>(null);
+
+  function adoptFlyer(assetId: string) {
+    if (!eventId) return;
+
+    setFlyerError(null);
+    setFlyerBusyId(assetId);
+    startFlyer(async () => {
+      const result = await adoptFlyerAsEventImage(eventId, assetId);
+
+      if (result.status === "ok") {
+        router.refresh();
+      } else {
+        setFlyerError({
+          code: result.code,
+          bytes: result.bytes,
+          width: result.width,
+          height: result.height,
+        });
+      }
+
+      setFlyerBusyId(null);
+    });
+  }
 
   const msg = (id: MessageId, params?: Record<string, string | number>) =>
     t(lang, id, params);
@@ -865,8 +915,8 @@ export function EventStepScreen({
             </Notice>
           ) : null}
 
-          {step === "image" && upload.error ? (
-            <UploadNotice lang={lang} error={upload.error} />
+          {step === "image" && (upload.error ?? flyerError) ? (
+            <UploadNotice lang={lang} error={(upload.error ?? flyerError)!} />
           ) : null}
 
           {correction ? <div className="-mb-3.5">{correction.card}</div> : null}
@@ -1584,6 +1634,58 @@ export function EventStepScreen({
 
             {step === "image" ? (
               <>
+                {!image && flyers.length > 0 ? (
+                  <section
+                    aria-labelledby="flyer-title"
+                    className="flex flex-col gap-2"
+                  >
+                    <h2
+                      id="flyer-title"
+                      className="text-sm leading-5 font-medium"
+                    >
+                      {msg("Z25.image.flyer.title")}
+                    </h2>
+                    {flyers.map((flyer) => (
+                      <div
+                        key={flyer.assetId}
+                        className="border-border flex flex-col gap-3 rounded-md border p-4"
+                      >
+                        {flyer.url ? (
+                          <div className="w-[200px] max-w-full overflow-hidden rounded">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={flyer.url}
+                              alt=""
+                              draggable={false}
+                              className="block h-auto w-full"
+                            />
+                          </div>
+                        ) : null}
+                        {flyer.fileName ? (
+                          <p className="text-sm leading-5 font-medium break-all">
+                            {flyer.fileName}
+                          </p>
+                        ) : null}
+                        <p className="text-muted-foreground text-xs leading-4">
+                          {msg("Z25.image.flyer.hint")}
+                        </p>
+                        <div>
+                          <Button
+                            variant="ghostLg"
+                            onClick={() => adoptFlyer(flyer.assetId)}
+                            disabled={flyerPending || uploading || saving}
+                            aria-busy={flyerBusyId === flyer.assetId}
+                          >
+                            {flyerBusyId === flyer.assetId
+                              ? msg("Z25.image.flyer.using")
+                              : msg("Z25.image.flyer.use")}
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </section>
+                ) : null}
+
                 <div className="border-border flex flex-col gap-3 rounded-md border p-4">
                   {image?.url ? (
                     <div className="w-[200px] max-w-full overflow-hidden rounded">
@@ -1597,7 +1699,10 @@ export function EventStepScreen({
                     </div>
                   ) : null}
                   <p className="text-sm leading-5 font-medium break-all">
-                    {image?.fileName ?? msg("Z25.image.label")}
+                    {image?.fileName ??
+                      (flyers.length > 0
+                        ? msg("Z25.image.upload.other")
+                        : msg("Z25.image.label"))}
                   </p>
                   <p className="text-muted-foreground text-xs leading-4">
                     {image ? msg("Z23.upload.another") : msg("Z23.upload.hint")}

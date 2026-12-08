@@ -3,6 +3,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { clearMailbox, waitForCode } from "./support/inbucket";
 import { makeFounder, provisionAs, sql, userIdByEmail } from "./support/seed";
 import { germanContext } from "./support/language";
+import { solidPng } from "./support/profile-flow";
 
 // Needs the local Supabase stack (see the e2e-auth CI job). Covers wave 2,
 // PR 2a/2b: a finished reading (text only, no flyer) is taken over step by
@@ -28,6 +29,16 @@ async function signInWithCode(page: Page, email: string) {
   await page.waitForURL("**/organizer");
 }
 
+// Screenshots, attached to the CI run (artifact "event-screens") so that they
+// can be held against the Figma frames.
+async function shot(page: Page, name: string) {
+  await page.waitForTimeout(300);
+  await page.screenshot({
+    path: `test-results/screens/${name}.png`,
+    fullPage: true,
+  });
+}
+
 const eventOf = (profile: string) =>
   sql(`select id from public.events where organizer_id = '${profile}'`);
 
@@ -46,7 +57,11 @@ const provided = (
 
 // An organizer with a profile (provisioned the way the founder does it) and a
 // finished reading for it. `tag` keeps the accounts of the tests apart.
-async function organizerWithReading(browser: Browser, tag: string) {
+async function organizerWithReading(
+  browser: Browser,
+  tag: string,
+  flyers: Buffer[] = [],
+) {
   const founderEmail = `cs-founder-${tag}-${run}@example.test`;
   const ownerEmail = `cs-owner-${tag}-${run}@example.test`;
 
@@ -77,7 +92,7 @@ async function organizerWithReading(browser: Browser, tag: string) {
   // ("Bitte prüfen"), an open end, access at the door.
   const result = {
     version: 1,
-    inputs: { flyers: 0, text: true },
+    inputs: { flyers: flyers.length, text: true },
     fields: {
       title: provided("Zwischen den Boxen"),
       format: provided("club_night"),
@@ -101,6 +116,23 @@ async function organizerWithReading(browser: Browser, tag: string) {
       }),
     },
   };
+  // Flyers are uploaded the way the organizer does it (the original lands in the
+  // private storage); the reading is then seeded with them.
+  if (flyers.length > 0) {
+    await page.goto(`/organizer/events/new/material?profile=${profile}`);
+
+    for (const [index, buffer] of flyers.entries()) {
+      await page.locator('input[type="file"]').setInputFiles({
+        name: `flyer-${index + 1}.png`,
+        mimeType: "image/png",
+        buffer,
+      });
+      await expect(
+        page.getByText(`flyer-${index + 1}.png`).first(),
+      ).toBeVisible(SLOW);
+    }
+  }
+
   const runId = sql(
     `insert into public.capture_runs (owner_id, profile_id, status, source_text, result, finished_at)
      values ('${ownerId}', '${profile}', 'done', 'Zwischen den Boxen, Fr 20.11. um 22 Uhr, Eintritt 12', '${JSON.stringify(result)}'::jsonb, now())
@@ -109,7 +141,15 @@ async function organizerWithReading(browser: Browser, tag: string) {
     .split("\n")[0]
     .trim();
 
-  return { page, profile, runId };
+  for (const index of flyers.keys()) {
+    sql(
+      `insert into public.capture_run_flyers (run_id, position, asset_id)
+       select '${runId}', ${index + 1}, id from public.media_assets
+        where uploader_id = '${ownerId}' and original_filename = 'flyer-${index + 1}.png'`,
+    );
+  }
+
+  return { page, profile, runId, ownerId };
 }
 
 test("a reading is taken over step by step with Passt so", async ({
@@ -260,4 +300,92 @@ test("Später weitermachen saves only what the organizer changed", async ({
       "to_char(r.start_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI') || '|' || r.end_state",
     ),
   ).toBe("2026-11-20T22:00|unanswered");
+});
+
+test("a flyer becomes the event image as an own copy", async ({ browser }) => {
+  test.setTimeout(300_000);
+
+  // Flyer 1 is too small for an event image (400 × 400 at least), flyer 2 is fine.
+  const { page, profile, runId } = await organizerWithReading(browser, "c", [
+    solidPng(200, 200),
+    solidPng(600, 600),
+  ]);
+
+  await page.goto(`/organizer/events/new?profile=${profile}`);
+  await page.getByRole("link", { name: "Angaben prüfen" }).click();
+  await page
+    .getByRole("button", { name: "Passt so, weiter zu Datum und Uhrzeit" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Wann findet es statt?", level: 1 }),
+  ).toBeVisible(SLOW);
+  const eventId = eventOf(profile);
+
+  await page.goto(`/organizer/events/${eventId}/edit/image`);
+  await expect(
+    page.getByRole("heading", { name: "Zeig dein Event", level: 1 }),
+  ).toBeVisible(SLOW);
+  await expect(page.getByText("Aus deinem Flyer")).toBeVisible();
+  await expect(
+    page.getByText("Oder ein anderes Bild hinzufügen"),
+  ).toBeVisible();
+  const use = page.getByRole("button", { name: "Als Eventbild verwenden" });
+  await expect(use).toHaveCount(2);
+  // Screenshots to hold against the Figma frames (EVT-05g, desktop and mobile).
+  await shot(page, "05g-eventbild-flyer");
+  await page.setViewportSize({ width: 390, height: 900 });
+  await shot(page, "05g-eventbild-flyer-mobil");
+  await page.setViewportSize({ width: 1128, height: 900 });
+
+  // Too small: the same notice as for an upload, nothing is set.
+  await use.first().click();
+  await expect(page.getByText("Das Bild ist zu klein.")).toBeVisible(SLOW);
+  expect(
+    sql(
+      `select r.event_image_use_id is null from public.events e join public.event_revisions r on r.id = e.draft_revision_id where e.id = '${eventId}'`,
+    ),
+  ).toBe("t");
+
+  // The second flyer becomes the picture; the cards go away.
+  await use.last().click();
+  await expect(page.getByText("Aus deinem Flyer")).toHaveCount(0, SLOW);
+  await expect(page.getByText("flyer-2.png")).toBeVisible();
+  const picture = page.locator("main img").first();
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+
+  // An own copy: another file and another row than the flyer original.
+  const copy = sql(
+    `select a.id || '|' || a.private_object_path from public.events e
+       join public.event_revisions r on r.id = e.draft_revision_id
+       join public.media_uses u on u.id = r.event_image_use_id
+       join public.media_assets a on a.id = u.asset_id
+      where e.id = '${eventId}'`,
+  );
+  const [copyId, copyPath] = copy.split("|");
+  expect(
+    sql(
+      `select count(*) from public.capture_run_flyers where run_id = '${runId}' and asset_id = '${copyId}'`,
+    ),
+  ).toBe("0");
+
+  // The reading is purged (here: 31 days after the last change); the flyer
+  // originals go, the event image stays.
+  sql(
+    `set session_replication_role = replica; update public.capture_runs set updated_at = now() - interval '31 days' where id = '${runId}'`,
+  );
+  const purged = sql(
+    `select array_to_string(public.purge_capture_runs(), ',')`,
+  );
+  expect(purged.split(",")).toHaveLength(2);
+  expect(purged).not.toContain(copyPath);
+  expect(
+    sql(`select count(*) from public.media_assets where id = '${copyId}'`),
+  ).toBe("1");
+  expect(
+    sql(
+      `select count(*) from public.media_assets a join public.media_uses u on u.asset_id = a.id where u.event_id = '${eventId}' and u.role = 'event_image'`,
+    ),
+  ).toBe("1");
 });

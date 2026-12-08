@@ -512,7 +512,7 @@ Deutsch aus den Figma-Frames ORG-03a bis ORG-06 (Section „Block 2a“, Ready f
 | Z25.image.flyer.title | Aus deinem Flyer | From your flyer | EVT-05g, Titel des Blocks (nur wenn ein Flyer aus der Erfassung zum Event gehört) |
 | Z25.image.flyer.hint | Diesen Flyer hast du schon hochgeladen. Du musst ihn nicht noch einmal hochladen. | You already uploaded this flyer. You don't need to upload it again. | EVT-05g, Hinweis an der Flyer-Karte |
 | Z25.image.flyer.use | Als Eventbild verwenden | Use as event image | EVT-05g, Button an der Flyer-Karte (setzt das Eventbild sofort, kein Zuschnitt) |
-| Z25.image.flyer.using | Übernimmt … | Using … | EVT-05g, Button im Ladezustand (UX-27) |
+| Z25.image.flyer.using | Übernimmt … | Adding … | EVT-05g, Button im Ladezustand (UX-27) |
 | Z25.image.upload.other | Oder ein anderes Bild hinzufügen | Or add a different image | EVT-05g, Titel des Upload-Blocks, wenn ein Flyer da ist (sonst `Z25.image.label`) |
 | Z25.atmosphere.group | Atmosphärebegriffe | Atmosphere terms | Beschriftung der Begriffe für Screenreader (kein Frame) |
 | Z25.atmosphere.count | {n} von {max} gewählt. | {n} of {max} selected. | Zähler EVT-06a/b |
