@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { clearMailbox, waitForCode } from "./support/inbucket";
 import { makeFounder, provisionAs, sql, userIdByEmail } from "./support/seed";
@@ -15,10 +15,6 @@ const BASE_URL = "http://127.0.0.1:3000";
 const SLOW = { timeout: 20_000 };
 
 const run = `c${Date.now().toString(36)}`;
-const emails = {
-  founder: `cs-founder-${run}@example.test`,
-  owner: `cs-owner-${run}@example.test`,
-};
 
 async function signInWithCode(page: Page, email: string) {
   await clearMailbox(email);
@@ -31,6 +27,9 @@ async function signInWithCode(page: Page, email: string) {
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await page.waitForURL("**/organizer");
 }
+
+const eventOf = (profile: string) =>
+  sql(`select id from public.events where organizer_id = '${profile}'`);
 
 const provided = (
   value: unknown,
@@ -45,10 +44,11 @@ const provided = (
   alternatives: [],
 });
 
-test("a reading is taken over step by step with Passt so", async ({
-  browser,
-}) => {
-  test.setTimeout(240_000);
+// An organizer with a profile (provisioned the way the founder does it) and a
+// finished reading for it. `tag` keeps the accounts of the tests apart.
+async function organizerWithReading(browser: Browser, tag: string) {
+  const founderEmail = `cs-founder-${tag}-${run}@example.test`;
+  const ownerEmail = `cs-owner-${tag}-${run}@example.test`;
 
   const context = await germanContext(browser, {
     baseURL: BASE_URL,
@@ -56,18 +56,22 @@ test("a reading is taken over step by step with Passt so", async ({
   });
   const page = await context.newPage();
 
-  // Accounts and profile: provisioned the way the founder does it.
-  await signInWithCode(page, emails.owner);
+  await signInWithCode(page, ownerEmail);
   await page.getByRole("button", { name: "Abmelden" }).click();
   await page.waitForURL("**/signed-out", SLOW);
-  await signInWithCode(page, emails.founder);
-  const founderId = userIdByEmail(emails.founder);
+  await signInWithCode(page, founderEmail);
+  const founderId = userIdByEmail(founderEmail);
   makeFounder(founderId);
-  const ownerId = userIdByEmail(emails.owner);
-  const profile = provisionAs(founderId, ownerId, `cs-${run}`, "Club Test");
+  const ownerId = userIdByEmail(ownerEmail);
+  const profile = provisionAs(
+    founderId,
+    ownerId,
+    `cs-${tag}-${run}`,
+    "Club Test",
+  );
   await page.getByRole("button", { name: "Abmelden" }).click();
   await page.waitForURL("**/signed-out", SLOW);
-  await signInWithCode(page, emails.owner);
+  await signInWithCode(page, ownerEmail);
 
   // The finished reading as the worker stores it: price 12 without a currency
   // ("Bitte prüfen"), an open end, access at the door.
@@ -104,6 +108,16 @@ test("a reading is taken over step by step with Passt so", async ({
   )
     .split("\n")[0]
     .trim();
+
+  return { page, profile, runId };
+}
+
+test("a reading is taken over step by step with Passt so", async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+
+  const { page, profile, runId } = await organizerWithReading(browser, "a");
 
   // 1. The result list. Nothing exists yet: no draft before "Passt so".
   await page.goto(`/organizer/events/new?profile=${profile}`);
@@ -198,4 +212,52 @@ test("a reading is taken over step by step with Passt so", async ({
       `select published_revision_id is null and first_approved_revision_id is null from public.events where id = '${eventId}'`,
     ),
   ).toBe("t");
+});
+
+test("Später weitermachen saves only what the organizer changed", async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+
+  const { page, profile } = await organizerWithReading(browser, "b");
+  const draft = (columns: string) =>
+    sql(
+      `select ${columns} from public.events e join public.event_revisions r on r.id = e.draft_revision_id where e.organizer_id = '${profile}'`,
+    );
+
+  await page.goto(`/organizer/events/new?profile=${profile}`);
+  await page.getByRole("link", { name: "Angaben prüfen" }).click();
+  await page
+    .getByRole("button", { name: "Passt so, weiter zu Datum und Uhrzeit" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Wann findet es statt?", level: 1 }),
+  ).toBeVisible(SLOW);
+
+  // Leaving with "Später" and no change: the unconfirmed suggestion (start,
+  // open end) is not saved.
+  await expect(page.getByText("Vorschlag aus deinem Text")).toHaveCount(1);
+  await page.getByRole("button", { name: "Später weitermachen" }).click();
+  await page.waitForURL("**/saved", SLOW);
+  expect(
+    draft(
+      "r.start_state || '|' || coalesce(r.start_at::text, 'none') || '|' || r.end_state",
+    ),
+  ).toBe("unanswered|none|unanswered");
+
+  // The suggestion is still there when the organizer comes back. Changing the
+  // start time saves the start; the untouched end stays unanswered.
+  await page.goto(`/organizer/events/${eventOf(profile)}/edit/time`);
+  await expect(page.getByText("Vorschlag aus deinem Text")).toHaveCount(
+    1,
+    SLOW,
+  );
+  await page.getByLabel("Uhrzeit").first().fill("23:00");
+  await page.getByRole("button", { name: "Später weitermachen" }).click();
+  await page.waitForURL("**/saved", SLOW);
+  expect(
+    draft(
+      "to_char(r.start_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI') || '|' || r.end_state",
+    ),
+  ).toBe("2026-11-20T22:00|unanswered");
 });
