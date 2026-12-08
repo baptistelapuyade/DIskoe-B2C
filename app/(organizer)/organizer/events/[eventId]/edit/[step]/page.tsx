@@ -56,17 +56,16 @@ export default async function EditEventStepPage({
   // is offered for a group of fields only while the draft holds nothing of it
   // yet; once the group is saved it is the organizer's.
   const run =
-    current === "time" || current === "price"
+    current === "time" || current === "price" || current === "image"
       ? await loadCaptureRunForEvent(await createClient(), eventId)
       : null;
   const suggested: StepInput = {};
   let capture: React.ComponentProps<typeof EventStepScreen>["capture"];
 
-  if (run) {
-    const entries =
-      (current === "time" || current === "price") && run.result
-        ? pendingSuggestions(stepSuggestions(lang, current, run.result), form)
-        : [];
+  if (run && (current === "time" || current === "price")) {
+    const entries = run.result
+      ? pendingSuggestions(stepSuggestions(lang, current, run.result), form)
+      : [];
 
     for (const entry of entries) {
       Object.assign(suggested, entry.input);
@@ -112,6 +111,9 @@ export default async function EditEventStepPage({
           ? { url: view.image.signedUrl, fileName: view.image.fileName }
           : null
       }
+      // The flyers of the reading are offered as the event image while the
+      // draft has none (Figma EVT-05g).
+      flyers={current === "image" && !view.image ? (run?.flyers ?? []) : []}
       initial={{
         title: form.title,
         format: form.format,

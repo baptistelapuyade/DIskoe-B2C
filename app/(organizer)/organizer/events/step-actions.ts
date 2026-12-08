@@ -7,6 +7,7 @@ import {
   extensionFor,
   inspectProfileImage,
   safeFileName,
+  type ImageInspection,
 } from "@/lib/domain/profile-publication";
 import {
   hasAmount,
@@ -471,6 +472,96 @@ export type EventImageResult =
       height?: number;
     };
 
+type OwnedEvent = Awaited<ReturnType<typeof requireOwnedEvent>>["event"];
+
+// The error a failed inspection of an image file stands for.
+function imageError(
+  inspected: Exclude<ImageInspection, { ok: true }>,
+): EventImageResult {
+  switch (inspected.code) {
+    case "tooBig":
+      return { status: "error", code: "tooBig", bytes: inspected.bytes };
+    case "tooSmall":
+      return {
+        status: "error",
+        code: "tooSmall",
+        width: inspected.width,
+        height: inspected.height,
+      };
+    default:
+      return { status: "error", code: "format" };
+  }
+}
+
+// A redirect or "not found" thrown by a helper is not a failure of the save.
+function rethrowNavigation(error: unknown): void {
+  if (
+    error instanceof Error &&
+    "digest" in error &&
+    typeof (error as { digest?: unknown }).digest === "string" &&
+    /^NEXT_(REDIRECT|HTTP_ERROR_FALLBACK|NOT_FOUND)/.test(
+      (error as { digest: string }).digest,
+    )
+  ) {
+    throw error;
+  }
+}
+
+// Stores a checked image privately as a new file and makes it the picture of
+// the draft. Always a new file with its own row: the picture never shares a
+// file with a flyer original, which the purge deletes (see the migration
+// capture_one_open_run_and_orphans).
+async function storeEventImage(
+  userId: string,
+  event: OwnedEvent,
+  bytes: Uint8Array,
+  inspected: Extract<ImageInspection, { ok: true }>,
+  fileName: string | null,
+): Promise<EventImageResult> {
+  try {
+    const supabase = await createClient();
+    const path = `${userId}/${crypto.randomUUID()}.${extensionFor(inspected.type)}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("private-media")
+      .upload(path, bytes, { contentType: inspected.type, upsert: false });
+
+    if (uploadError) return { status: "error", code: "failed" };
+
+    // From here on a failure leaves an unused private file behind. The daily
+    // purge removes originals nobody uses after 24 hours.
+    const { data: asset, error: assetError } = await supabase
+      .from("media_assets")
+      .insert({
+        uploader_id: userId,
+        private_object_path: path,
+        mime_type: inspected.type,
+        original_filename: fileName,
+      })
+      .select("id")
+      .single();
+
+    if (assetError || !asset) return { status: "error", code: "failed" };
+
+    const useId = await createConfirmedEventUse(supabase, {
+      assetId: asset.id,
+      eventId: event.id,
+      altText: null,
+    });
+
+    if (!useId || !(await linkEventImage(supabase, userId, event, useId))) {
+      return { status: "error", code: "failed" };
+    }
+  } catch (error) {
+    rethrowNavigation(error);
+
+    return { status: "error", code: "failed" };
+  }
+
+  revalidatePath(`/organizer/events/${event.id}`, "layout");
+  return { status: "ok" };
+}
+
 // A chosen file is checked (type by content, size, pixels), stored privately
 // and becomes the picture of the draft. Nothing is cropped (Figma: the image
 // is shown as it is).
@@ -493,70 +584,94 @@ export async function uploadEventImageFile(
   const inspected = inspectProfileImage(bytes);
 
   if (!inspected.ok) {
-    switch (inspected.code) {
-      case "tooBig":
-        return { status: "error", code: "tooBig", bytes: inspected.bytes };
-      case "tooSmall":
-        return {
-          status: "error",
-          code: "tooSmall",
-          width: inspected.width,
-          height: inspected.height,
-        };
-      default:
-        return { status: "error", code: "format" };
-    }
+    return imageError(inspected);
+  }
+
+  return storeEventImage(
+    userId,
+    event,
+    bytes,
+    inspected,
+    safeFileName(file.name),
+  );
+}
+
+// "Use as event image" on a flyer of the reading (Figma EVT-05g): the flyer
+// becomes the picture at once, without a crop. The picture is an own copy of
+// the file: the flyer original belongs to the reading and is deleted once the
+// event is published or discarded (at the latest 30 days after the last
+// change). The same checks as for an upload apply.
+export async function adoptFlyerAsEventImage(
+  eventId: string,
+  assetId: string,
+): Promise<EventImageResult> {
+  const { userId, event } = await requireOwnedEvent(
+    eventId,
+    `/organizer/events/${eventId}/edit/image`,
+  );
+
+  if (!UUID.test(assetId)) {
+    return { status: "error", code: "failed" };
   }
 
   try {
     const supabase = await createClient();
-    const path = `${userId}/${crypto.randomUUID()}.${extensionFor(inspected.type)}`;
 
-    const { error: uploadError } = await supabase.storage
-      .from("private-media")
-      .upload(path, bytes, { contentType: inspected.type, upsert: false });
-
-    if (uploadError) return { status: "error", code: "failed" };
-
-    // From here on a failure leaves an unused private file behind. Clients
-    // cannot delete objects (no delete policy); cleanup is a later step.
-    const { data: asset, error: assetError } = await supabase
-      .from("media_assets")
-      .insert({
-        uploader_id: userId,
-        private_object_path: path,
-        mime_type: inspected.type,
-        original_filename: safeFileName(file.name),
-      })
+    // Only a flyer of a reading that belongs to this event; the id from the
+    // browser is never taken on its own.
+    const { data: runs } = await supabase
+      .from("capture_runs")
       .select("id")
-      .single();
+      .eq("event_id", event.id);
+    const runIds = (runs ?? []).map((run) => run.id);
+    const { data: links } = runIds.length
+      ? await supabase
+          .from("capture_run_flyers")
+          .select("asset_id")
+          .in("run_id", runIds)
+          .eq("asset_id", assetId)
+          .limit(1)
+      : { data: [] };
 
-    if (assetError || !asset) return { status: "error", code: "failed" };
-
-    const useId = await createConfirmedEventUse(supabase, {
-      assetId: asset.id,
-      eventId,
-      altText: null,
-    });
-
-    if (!useId || !(await linkEventImage(supabase, userId, event, useId))) {
+    if (!links || links.length === 0) {
       return { status: "error", code: "failed" };
     }
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      "digest" in error &&
-      typeof (error as { digest?: unknown }).digest === "string" &&
-      /^NEXT_(REDIRECT|HTTP_ERROR_FALLBACK|NOT_FOUND)/.test(
-        (error as { digest: string }).digest,
-      )
-    ) {
-      throw error;
+
+    const { data: asset } = await supabase
+      .from("media_assets")
+      .select("private_object_path, original_filename")
+      .eq("id", assetId)
+      .maybeSingle();
+
+    if (!asset) {
+      return { status: "error", code: "failed" };
     }
+
+    const { data: blob, error: downloadError } = await supabase.storage
+      .from("private-media")
+      .download(asset.private_object_path);
+
+    if (downloadError || !blob) {
+      return { status: "error", code: "failed" };
+    }
+
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const inspected = inspectProfileImage(bytes);
+
+    if (!inspected.ok) {
+      return imageError(inspected);
+    }
+
+    return storeEventImage(
+      userId,
+      event,
+      bytes,
+      inspected,
+      asset.original_filename,
+    );
+  } catch (error) {
+    rethrowNavigation(error);
 
     return { status: "error", code: "failed" };
   }
-
-  revalidatePath(`/organizer/events/${eventId}`, "layout");
-  return { status: "ok" };
 }
