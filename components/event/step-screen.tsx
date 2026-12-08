@@ -384,7 +384,9 @@ export function EventStepScreen({
   // the same place as the errors of an upload.
   const [flyerPending, startFlyer] = useTransition();
   const [flyerBusyId, setFlyerBusyId] = useState<string | null>(null);
-  const [flyerError, setFlyerError] = useState<UploadError | null>(null);
+  const [flyerError, setFlyerError] = useState<
+    (UploadError & { assetId: string }) | null
+  >(null);
 
   function adoptFlyer(assetId: string) {
     if (!eventId) return;
@@ -398,6 +400,7 @@ export function EventStepScreen({
         router.refresh();
       } else {
         setFlyerError({
+          assetId,
           code: result.code,
           bytes: result.bytes,
           width: result.width,
@@ -915,8 +918,8 @@ export function EventStepScreen({
             </Notice>
           ) : null}
 
-          {step === "image" && (upload.error ?? flyerError) ? (
-            <UploadNotice lang={lang} error={(upload.error ?? flyerError)!} />
+          {step === "image" && upload.error ? (
+            <UploadNotice lang={lang} error={upload.error} />
           ) : null}
 
           {correction ? <div className="-mb-3.5">{correction.card}</div> : null}
@@ -1681,6 +1684,9 @@ export function EventStepScreen({
                               : msg("Z25.image.flyer.use")}
                           </Button>
                         </div>
+                        {flyerError?.assetId === flyer.assetId ? (
+                          <UploadNotice lang={lang} error={flyerError} />
+                        ) : null}
                       </div>
                     ))}
                   </section>
