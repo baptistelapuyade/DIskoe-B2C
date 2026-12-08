@@ -232,3 +232,37 @@ describe("saving one section keeps the others", () => {
     expect(row).not.toHaveProperty("event_image_use_id");
   });
 });
+
+describe("currency (events made from a reading)", () => {
+  const fixed = { priceModel: "fixed", priceAmount: "12" };
+
+  it("writes the chosen currency with a price that has an amount", () => {
+    expect(
+      valuesToRow(parsed({ ...fixed, priceCurrency: "CHF" })).currency,
+    ).toBe("CHF");
+  });
+
+  it("leaves the stored currency alone when none is given (manual way)", () => {
+    expect("currency" in valuesToRow(parsed(fixed))).toBe(false);
+    expect("currency" in valuesToRow(parsed({ priceCurrency: "" }))).toBe(
+      false,
+    );
+  });
+
+  it("ignores a currency for a price without an amount or off the list", () => {
+    expect(
+      "currency" in
+        valuesToRow(parsed({ priceModel: "free", priceCurrency: "USD" })),
+    ).toBe(false);
+    expect(
+      "currency" in valuesToRow(parsed({ ...fixed, priceCurrency: "JPY" })),
+    ).toBe(false);
+  });
+
+  it("carries the stored currency through a copy", () => {
+    const row = { ...base, currency: "GBP", price_state: "provided" as const };
+
+    expect(rowToFormValues(row).priceCurrency).toBe("GBP");
+    expect(rowToValues(row).currency).toBe("GBP");
+  });
+});

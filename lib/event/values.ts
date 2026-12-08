@@ -78,6 +78,8 @@ export type EventFormValues = {
   priceAmount: string;
   priceAmountMax: string;
   priceFees: string;
+  // The stored currency; "" when none is stored.
+  priceCurrency: string;
   accessKinds: string[];
   onlineTicketUrl: string;
   onlineRegistrationUrl: string;
@@ -103,6 +105,7 @@ export const EMPTY_FORM_VALUES: EventFormValues = {
   priceAmount: "",
   priceAmountMax: "",
   priceFees: "",
+  priceCurrency: "",
   accessKinds: [],
   onlineTicketUrl: "",
   onlineRegistrationUrl: "",
@@ -227,6 +230,7 @@ export function rowToValues(row: EventRevisionRow): EventDraftValues {
       (row.price_fee_model === "included" || row.price_fee_model === "unknown")
         ? row.price_fee_model
         : null,
+    currency: row.currency,
     access: answerOf(
       row.access_state,
       routesFromJson(row.access_routes).length > 0
@@ -280,6 +284,7 @@ export function rowToFormValues(row: EventRevisionRow): EventFormValues {
     priceAmountMax:
       price?.model === "range" ? formatAmountInput(price.maxAmountMinor) : "",
     priceFees: values.priceFees ?? "",
+    priceCurrency: row.currency ?? "",
     accessKinds: routes.map((route) => route.kind),
     onlineTicketUrl:
       routes.find((route) => route.kind === "online_ticket")?.url ?? "",
@@ -341,6 +346,9 @@ export function valuesToRow(
         ? price.value.maxAmountMinor
         : null,
     price_fee_model: values.priceFees,
+    // Only written when one is given: the manual way has no currency field, and
+    // the stored one (the database default) stays as it is.
+    ...(values.currency ? { currency: values.currency } : {}),
     access_state: values.access.state,
     access_routes: routes.map((route) => ({
       kind: route.kind,

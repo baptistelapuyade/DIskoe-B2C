@@ -1371,6 +1371,38 @@ export const en: Record<MessageId, string> = {
   "Z37.suggest.notice.line":
     "Only what you accept with “Looks good” is confirmed.",
   "Z37.suggest.next.time": "Looks good, on to date and time",
+  "Z37.suggest.next.place": "Looks good, on to the place",
+  "Z37.suggest.next.image": "Looks good, on to the event image",
+  "Z37.time.end.open.flyer":
+    "The flyer says the end is open. We left the end empty.",
+  "Z37.time.end.open.text":
+    "The text says the end is open. We left the end empty.",
+  "Z37.time.end.open.both":
+    "The flyer and text say the end is open. We left the end empty.",
+  "Z37.price.quote.flyer": "The flyer says “{quote}”.",
+  "Z37.price.quote.text": "The text says “{quote}”.",
+  "Z37.price.quote.both": "The flyer and text say “{quote}”.",
+  "Z37.price.taken": "We used {amount}. Please check.",
+  "Z37.price.amount.fixed": "Amount",
+  "Z37.price.amount.fromPrice": "From price",
+  "Z37.price.amount.minDonation": "Minimum donation",
+  "Z37.price.amount.rangeFrom": "Amount from",
+  "Z37.price.amount.rangeTo": "Amount to",
+  "Z37.price.currency.missing": "Choose a currency.",
+  "Z37.price.ticketUrl.missing.flyer":
+    "The flyer had no web address. Without a link we can’t publish the event.",
+  "Z37.price.ticketUrl.missing.text":
+    "The text had no web address. Without a link we can’t publish the event.",
+  "Z37.price.ticketUrl.missing.both":
+    "Neither the flyer nor the text had a web address. Without a link we can’t publish the event.",
+  "Z37.price.currency.label": "Currency",
+  "Z37.price.currency.placeholder": "Choose a currency",
+  "Z37.price.currency.unclear.flyer":
+    "The flyer says “{value}” but no currency. Choose one.",
+  "Z37.price.currency.unclear.text":
+    "The text says “{value}” but no currency. Choose one.",
+  "Z37.price.currency.unclear.both":
+    "The flyer and text say “{value}” but no currency. Choose one.",
   "Z37.suggestion.source.flyer": "Suggestion from your flyer",
   "Z37.suggestion.source.text": "Suggestion from your text",
   "Z37.suggestion.source.both": "Suggestion from flyer and text",

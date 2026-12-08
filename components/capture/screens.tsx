@@ -476,17 +476,18 @@ const PILL_TONE = {
 // is the original, so the organizer can check the reading against it.
 export function CaptureFlyerViewScreen({
   lang,
-  profileId,
+  closeHref,
   flyer,
 }: {
   lang: Lang;
-  profileId: string;
+  // The screen the flyer was opened from.
+  closeHref: string;
   flyer: OpenCaptureRun["flyers"][number];
 }) {
   return (
     <StepShell
       lang={lang}
-      backHref={`${NEW}?profile=${profileId}`}
+      backHref={closeHref}
       back={false}
       eyebrow={t(lang, "Z37.side.view.eyebrow")}
       title={t(lang, "Z37.side.title.flyer")}
@@ -507,7 +508,7 @@ export function CaptureFlyerViewScreen({
       </p>
       <div className="flex flex-col gap-3 md:flex-row">
         <LinkButton
-          href={`${NEW}?profile=${profileId}`}
+          href={closeHref}
           variant="primaryLg"
           className="w-full md:w-auto"
         >

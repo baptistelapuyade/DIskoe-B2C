@@ -12,7 +12,7 @@
 
 import { normalizeUrl } from "./profile-publication";
 import { noValue, provided, unanswered, type Answer } from "./answers";
-import { parsePriceInput, type PriceFees } from "./money";
+import { parsePriceInput, SUPPORTED_CURRENCIES, type PriceFees } from "./money";
 import {
   requiredAnswered,
   requiredBlock,
@@ -176,6 +176,8 @@ export type EventFormInput = {
   priceAmountMax?: unknown;
   // "", "included" or "unknown" (Pflichtgebühren).
   priceFees?: unknown;
+  // ISO 4217 code from `SUPPORTED_CURRENCIES`; "" or missing = not given.
+  priceCurrency?: unknown;
   accessKinds?: unknown;
   onlineTicketUrl?: unknown;
   onlineRegistrationUrl?: unknown;
@@ -197,6 +199,9 @@ export type EventDraftValues = {
   price: Answer<PriceValue>;
   // Only for a price with an amount; null = not answered.
   priceFees: PriceFees | null;
+  // The currency of an amount. null / undefined = not given: a save then leaves
+  // the stored one alone (the form of the manual way has no currency field).
+  currency?: string | null;
   access: Answer<AccessRoute[]>;
   atmosphere: Answer<AtmosphereValue>;
 };
@@ -397,6 +402,22 @@ function parsePriceFees(
   return fees === "included" || fees === "unknown" ? fees : null;
 }
 
+// Only for a price with an amount, and only a currency of the list.
+function parseCurrency(
+  input: EventFormInput,
+  price: Answer<PriceValue>,
+): string | null {
+  const currency = text(input.priceCurrency);
+
+  if (price.state !== "provided" || !hasAmount(price.value.model)) {
+    return null;
+  }
+
+  return (SUPPORTED_CURRENCIES as readonly string[]).includes(currency)
+    ? currency
+    : null;
+}
+
 function parseAccess(
   input: EventFormInput,
   errors: EventFieldErrors,
@@ -561,6 +582,7 @@ export function parseEventInput(input: EventFormInput): ParsedEventInput {
     placePartial: place.partial,
     price,
     priceFees: parsePriceFees(input, price),
+    currency: parseCurrency(input, price),
     access: parseAccess(input, errors),
     atmosphere: parseAtmosphere(input, errors),
   };

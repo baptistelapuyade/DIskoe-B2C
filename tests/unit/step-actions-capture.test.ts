@@ -12,6 +12,10 @@ const EVENT = "55555555-5555-4555-8555-555555555555";
 const rpc = vi.fn();
 const maybeSingle = vi.fn();
 const createEventDraft = vi.fn();
+const ensureEditableEventDraft = vi.fn();
+const loadEventRevision = vi.fn();
+const requireOwnedEvent = vi.fn();
+const revisionUpdates: Array<Record<string, unknown>> = [];
 const eqCalls: Array<[string, unknown]> = [];
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -20,10 +24,13 @@ vi.mock("@/lib/auth/server", () => ({
 }));
 vi.mock("@/lib/event/draft", () => ({
   createEventDraft: (...args: unknown[]) => createEventDraft(...args),
-  ensureEditableEventDraft: vi.fn(),
-  loadEventRevision: vi.fn(),
+  ensureEditableEventDraft: (...args: unknown[]) =>
+    ensureEditableEventDraft(...args),
+  loadEventRevision: (...args: unknown[]) => loadEventRevision(...args),
 }));
-vi.mock("@/lib/event/load", () => ({ requireOwnedEvent: vi.fn() }));
+vi.mock("@/lib/event/load", () => ({
+  requireOwnedEvent: (...args: unknown[]) => requireOwnedEvent(...args),
+}));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => {
     const query = {
@@ -38,7 +45,22 @@ vi.mock("@/lib/supabase/server", () => ({
     return {
       rpc,
       auth: { getUser: async () => ({ data: { user: { id: "user-1" } } }) },
-      from: () => query,
+      from: (table: string) =>
+        table === "event_revisions"
+          ? {
+              update: (row: Record<string, unknown>) => {
+                revisionUpdates.push(row);
+                return {
+                  eq: () => ({
+                    select: async () => ({
+                      data: [{ id: "rev-1" }],
+                      error: null,
+                    }),
+                  }),
+                };
+              },
+            }
+          : query,
     };
   },
 }));
@@ -92,6 +114,7 @@ function request(
 beforeEach(() => {
   vi.clearAllMocks();
   eqCalls.length = 0;
+  revisionUpdates.length = 0;
   createEventDraft.mockResolvedValue(EVENT);
   rpc.mockResolvedValue({ error: null });
   maybeSingle.mockResolvedValue({ data: { result: storedResult } });
@@ -124,11 +147,7 @@ describe("saveEventStep on the suggestions way", () => {
 
   it("does not tie anything without a reading id, or with a malformed one", async () => {
     await saveEventStep(
-      request(
-        "next",
-        { title: "Eigener Titel", format: "club_night" },
-        null,
-      ),
+      request("next", { title: "Eigener Titel", format: "club_night" }, null),
     );
     await saveEventStep(
       request("next", { title: "Eigener Titel", format: "club_night" }, "nope"),
@@ -174,5 +193,197 @@ describe("saveEventStep on the suggestions way", () => {
 
     expect(eqCalls).toContainEqual(["id", RUN]);
     expect(eqCalls).toContainEqual(["profile_id", PROFILE]);
+  });
+});
+
+// The steps "date and time" and "price and access" of an event made from a
+// reading (Welle 2, PR 2b): the same rules as step 1.
+describe("saveEventStep on the steps 2 and 4 of an event made from a reading", () => {
+  const emptyRevision = {
+    id: "rev-1",
+    title_state: "provided",
+    title: "Zwischen den Boxen",
+    description_state: "unanswered",
+    description: null,
+    format_state: "provided",
+    primary_format: "club_night",
+    start_state: "unanswered",
+    start_at: null,
+    end_state: "unanswered",
+    end_at: null,
+    place_state: "unanswered",
+    place_name: null,
+    address_line: null,
+    postal_code: null,
+    city: null,
+    price_state: "unanswered",
+    price_model: null,
+    price_amount_minor: null,
+    price_max_amount_minor: null,
+    price_fee_model: null,
+    currency: "EUR",
+    access_state: "unanswered",
+    access_routes: [],
+    atmosphere_state: "unanswered",
+    atmosphere_tags: [],
+    atmosphere_description: null,
+    modules: null,
+    event_image_use_id: null,
+    confirmed_at: null,
+  };
+  const timeResult = {
+    ...storedResult,
+    fields: {
+      ...storedResult.fields,
+      start: {
+        state: "provided",
+        value: { date: "2026-11-20", time: "22:00" },
+        source: "flyer",
+        check: false,
+        evidence: null,
+        alternatives: [],
+      },
+      end: { state: "unknown", source: "flyer", check: false },
+      price: {
+        state: "provided",
+        value: {
+          model: "fixed",
+          amountMinor: 1200,
+          maxAmountMinor: null,
+          currency: null,
+        },
+        source: "flyer",
+        check: true,
+        evidence: "12",
+        alternatives: [],
+      },
+    },
+  };
+
+  function event(
+    step: "time" | "price",
+    intent: "next" | "later",
+    input: Record<string, unknown>,
+  ) {
+    return saveEventStep({
+      step,
+      intent,
+      eventId: EVENT,
+      profileId: PROFILE,
+      input,
+      captureRunId: RUN,
+    } as never);
+  }
+
+  beforeEach(() => {
+    requireOwnedEvent.mockResolvedValue({
+      userId: "user-1",
+      event: { id: EVENT, draftRevisionId: "rev-1", publishedRevisionId: null },
+    });
+    loadEventRevision.mockResolvedValue(emptyRevision);
+    ensureEditableEventDraft.mockResolvedValue({ revisionId: "rev-1" });
+    maybeSingle.mockResolvedValue({ data: { result: timeResult } });
+  });
+
+  it("'Passt so' saves the suggestions as shown, with the open end", async () => {
+    const result = await event("time", "next", {
+      startDate: "2026-11-20",
+      startTime: "22:00",
+      endUnknown: true,
+    });
+
+    expect(result).toEqual({
+      status: "saved",
+      next: `/organizer/events/${EVENT}/edit/place`,
+    });
+    expect(revisionUpdates[0]).toMatchObject({
+      start_state: "provided",
+      end_state: "unknown",
+    });
+  });
+
+  it("'later' with untouched suggestions saves none of them", async () => {
+    await event("time", "later", {
+      startDate: "2026-11-20",
+      startTime: "22:00",
+      endUnknown: true,
+    });
+
+    expect(revisionUpdates[0]).toMatchObject({
+      start_state: "unanswered",
+      start_at: null,
+      end_state: "unanswered",
+    });
+  });
+
+  it("'later' keeps the group the organizer changed", async () => {
+    await event("time", "later", {
+      startDate: "2026-11-21",
+      startTime: "22:00",
+      endUnknown: true,
+    });
+
+    expect(revisionUpdates[0]).toMatchObject({
+      start_state: "provided",
+      end_state: "unanswered",
+    });
+  });
+
+  it("looks the reading up only for this event", async () => {
+    await event("time", "later", {
+      startDate: "2026-11-20",
+      startTime: "22:00",
+    });
+
+    expect(eqCalls).toContainEqual(["id", RUN]);
+    expect(eqCalls).toContainEqual(["event_id", EVENT]);
+  });
+
+  it("refuses 'Passt so' for a price with an amount and no chosen currency", async () => {
+    const result = await event("price", "next", {
+      priceModel: "fixed",
+      priceAmount: "12,00",
+      priceCurrency: "",
+    });
+
+    expect(result).toEqual({
+      status: "invalid",
+      errors: { priceCurrency: "currencyMissing" },
+    });
+    expect(revisionUpdates).toHaveLength(0);
+  });
+
+  it("writes the chosen currency with the price", async () => {
+    await event("price", "next", {
+      priceModel: "fixed",
+      priceAmount: "12,00",
+      priceCurrency: "CHF",
+    });
+
+    expect(revisionUpdates[0]).toMatchObject({
+      price_state: "provided",
+      price_amount_minor: 1200,
+      currency: "CHF",
+    });
+  });
+
+  it("does not save an amount on 'later' while the currency is open (UX-01)", async () => {
+    const result = await event("price", "later", {
+      priceModel: "fixed",
+      priceAmount: "15,00",
+      priceCurrency: "",
+    });
+
+    expect(result.status).toBe("saved");
+    expect(revisionUpdates[0]).toMatchObject({ price_state: "unanswered" });
+    expect(revisionUpdates[0]).not.toHaveProperty("currency");
+  });
+
+  it("keeps the stored currency when the step does not send one (manual way)", async () => {
+    loadEventRevision.mockResolvedValue({ ...emptyRevision, currency: "GBP" });
+
+    await event("price", "next", { priceModel: "fixed", priceAmount: "12,00" });
+
+    expect(revisionUpdates[0]).toMatchObject({ currency: "GBP" });
   });
 });

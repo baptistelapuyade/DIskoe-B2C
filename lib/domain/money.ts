@@ -121,6 +121,23 @@ function groupedNumber(lang: Lang, amountMinor: number): string {
   return `${whole}${de ? "," : "."}${fraction}`;
 }
 
+// "Euro (€)", "Schweizer Franken (CHF)": the name of a currency in the language
+// of the person and its symbol or code, for the currency choice. The name comes
+// from the platform's language data (Intl), so it needs no text of its own.
+export function currencyLabel(lang: Lang, currency: string): string {
+  let name = currency;
+
+  try {
+    name =
+      new Intl.DisplayNames([lang], { type: "currency" }).of(currency) ??
+      currency;
+  } catch {
+    // The code alone is a fine label.
+  }
+
+  return `${name} (${SYMBOL[currency] ?? currency})`;
+}
+
 // "12,50 €" in German, "€12.50" in English.
 export function formatMoney(
   lang: Lang,
