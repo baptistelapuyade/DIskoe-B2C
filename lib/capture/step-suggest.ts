@@ -278,6 +278,9 @@ export type GroupView = {
   linkNote: string | null;
   // The reading found an amount but no currency: choosing one is the task.
   currencyOpen: boolean;
+  // The end is open: nothing is suggested, so the field gets no pill (catalog
+  // rule, UX-04); the note names the source.
+  endOpen: boolean;
 };
 
 export function groupViews(
@@ -329,6 +332,7 @@ export function groupViews(
         ? t(lang, `Z37.price.ticketUrl.missing.${entry.source}` as MessageId)
         : null,
       currencyOpen: entry.currencyUnclear,
+      endOpen: entry.endOpen,
     };
   }
 

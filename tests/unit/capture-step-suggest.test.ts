@@ -284,6 +284,13 @@ describe("groupViews", () => {
       "Auf dem Flyer steht, dass das Ende offen ist. Wir haben kein Ende eingetragen.",
     );
   });
+
+  it("marks only the open end, so the screen shows no pill for it", () => {
+    const views = groupViews("de", stepSuggestions("de", "time", flyer));
+
+    expect(views.end?.endOpen).toBe(true);
+    expect(views.start?.endOpen).toBe(false);
+  });
 });
 
 describe("sameFieldValue", () => {

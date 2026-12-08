@@ -1062,7 +1062,7 @@ export function EventStepScreen({
                       </p>
                     )}
                   </div>
-                  {group("end") ? (
+                  {group("end") && !group("end")!.endOpen ? (
                     <SourcePill
                       lang={lang}
                       source={group("end")!.source}
