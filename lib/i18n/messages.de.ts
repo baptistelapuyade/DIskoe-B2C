@@ -1401,6 +1401,64 @@ export const de = {
     "In deinem Flyer und Text konnten wir keine Eventangaben erkennen.",
   "Z37.side.title.flyer": "Dein Flyer",
   "Z37.side.title.text": "Dein Text",
+  "Z37.basics.lead.flyer":
+    "Prüfe, was wir aus deinem Flyer gelesen haben, und ändere, was nicht stimmt.",
+  "Z37.basics.lead.text":
+    "Prüfe, was wir aus deinem Text gelesen haben, und ändere, was nicht stimmt.",
+  "Z37.basics.lead.both":
+    "Prüfe, was wir aus deinem Flyer und Text gelesen haben, und ändere, was nicht stimmt.",
+  "Z37.basics.description.missing.flyer":
+    "Auf dem Flyer stand keine Beschreibung. Schreib ein paar Sätze.",
+  "Z37.basics.description.missing.text":
+    "Im Text stand keine Beschreibung. Schreib ein paar Sätze.",
+  "Z37.basics.description.missing.both":
+    "Im Flyer und Text stand keine Beschreibung. Schreib ein paar Sätze.",
+  "Z37.suggest.notice.title": "Diese Angaben sind Vorschläge.",
+  "Z37.suggest.notice.line":
+    "Bestätigt ist erst, was du mit „Passt so“ übernimmst.",
+  "Z37.suggest.next.time": "Passt so, weiter zu Datum und Uhrzeit",
+  "Z37.suggestion.source.flyer": "Vorschlag aus deinem Flyer",
+  "Z37.suggestion.source.text": "Vorschlag aus deinem Text",
+  "Z37.suggestion.source.both": "Vorschlag aus Flyer und Text",
+  "Z37.result.eyebrow.flyer": "Flyer · Ergebnis",
+  "Z37.result.eyebrow.text": "Text · Ergebnis",
+  "Z37.result.eyebrow.both": "Flyer und Text · Ergebnis",
+  "Z37.side.showAll": "Alles anzeigen",
+  "Z37.side.openTab": "Bild in neuem Tab öffnen",
+  "Z37.side.zoomHint": "Zum Vergrößern mit zwei Fingern auseinanderziehen.",
+  "Z37.result.end.notFound": "Nicht gefunden. Das Ende ist freiwillig.",
+  "Z37.result.title": "Das haben wir gefunden",
+  "Z37.result.lead":
+    "Das sind Vorschläge. Nichts davon ist bestätigt oder öffentlich. Du prüfst es gleich Schritt für Schritt.",
+  "Z37.result.conflict.one":
+    "Flyer und Text passen bei einer Angabe nicht zusammen.",
+  "Z37.result.conflict.many":
+    "Flyer und Text passen bei {n} Angaben nicht zusammen.",
+  "Z37.result.conflict.line":
+    "Wir zeigen beide. Du entscheidest im nächsten Schritt.",
+  "Z37.result.pill.suggestion": "Vorschlag",
+  "Z37.result.pill.check": "Bitte prüfen",
+  "Z37.result.pill.missing": "Fehlt",
+  "Z37.result.row.title": "Titel",
+  "Z37.result.row.format": "Format",
+  "Z37.result.row.start": "Beginn",
+  "Z37.result.row.end": "Ende",
+  "Z37.result.row.place": "Ort",
+  "Z37.result.row.price": "Preis",
+  "Z37.result.row.access": "Zugang",
+  "Z37.result.row.description": "Beschreibung",
+  "Z37.result.row.atmosphere": "Atmosphäre",
+  "Z37.result.missing.line":
+    "Nicht gefunden. Brauchen wir vor der Veröffentlichung.",
+  "Z37.result.end.open": "Noch nicht festgelegt",
+  "Z37.result.source.flyer": "Flyer: {value}",
+  "Z37.result.source.text": "Text: {value}",
+  "Z37.result.quote": "„{quote}“",
+  "Z37.result.action.review": "Angaben prüfen",
+  "Z37.result.action.change": "Flyer oder Text ändern",
+  "Z37.side.showLess": "Weniger anzeigen",
+  "Z37.side.view.eyebrow": "Flyer · Ansicht",
+  "Z37.side.close": "Schließen",
   "Z37.text.tooLong":
     "Dein Text ist zu lang. Es passen höchstens 20.000 Zeichen.",
   "Z37.homestate.read.running.title":
@@ -1498,8 +1556,6 @@ export const de = {
     "Probiere einen anderen Flyer oder Text, oder trage das Event von Hand ein.",
   "Z39.read.empty.restart": "Anderen Flyer oder Text wählen",
   "Z39.material.view": "Ansehen",
-  "Z39.interim.result":
-    "Die Vorschläge kannst du hier bald prüfen. Bis dahin kannst du das Event von Hand anlegen.",
 } as const;
 
 export type MessageId = keyof typeof de;

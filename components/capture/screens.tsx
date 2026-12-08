@@ -1,9 +1,12 @@
 import { SubmitButton } from "@/components/capture/submit-button";
 import { ReadingRefresh } from "@/components/capture/reading-refresh";
 import { StepShell } from "@/components/profile/step-shell";
-import { LinkButton, Spinner } from "@/components/ui/button";
+import { LinkButton, Spinner, buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { Pill } from "@/components/ui/pill";
+import { SourceColumn } from "@/components/capture/source-cards";
 import type { OpenCaptureRun } from "@/lib/capture/load";
+import { buildResultRows } from "@/lib/capture/result";
 import { t, type Lang, type MessageId } from "@/lib/i18n";
 
 import {
@@ -353,9 +356,10 @@ export function CaptureEmptyScreen({
   );
 }
 
-// Interim until the view of the suggestions (EVT-00g, next step) exists: the
-// result is ready, but cannot be shown yet. The way by hand stays open.
-export function CaptureReadyScreen({
+// EVT-00g, 00g2, 00h: what the reading found. Everything is a suggestion; the
+// organizer checks it step by step, and only "Passt so" in a step saves a value
+// (Z37.result.*). The flyer or text stands beside the list.
+export function CaptureResultScreen({
   lang,
   profileId,
   first,
@@ -366,19 +370,159 @@ export function CaptureReadyScreen({
   first: boolean;
   run: OpenCaptureRun;
 }) {
+  // A finished run without a usable result cannot be shown as suggestions. It
+  // is treated like "nothing found": the way to new material or by hand stays.
+  if (!run.result) {
+    return (
+      <CaptureEmptyScreen
+        lang={lang}
+        profileId={profileId}
+        first={first}
+        run={run}
+      />
+    );
+  }
+
+  const { rows, conflicts } = buildResultRows(lang, run.result);
+
   return (
     <StepShell
       lang={lang}
       backHref="/organizer"
-      eyebrow={t(lang, variantId("Z37.read.eyebrow", run))}
-      title={t(lang, "Z37.homestate.read.ready.title")}
-      lead={t(lang, "Z37.homestate.read.ready.hint")}
+      eyebrow={t(lang, variantId("Z37.result.eyebrow", run))}
+      title={t(lang, "Z37.result.title")}
+      lead={t(lang, "Z37.result.lead")}
       current={1}
       progress={first}
+      side={
+        <SourceColumn
+          lang={lang}
+          flyers={run.flyers}
+          text={run.sourceText}
+          openTab
+          viewBase={`${NEW}/flyer?profile=${profileId}`}
+        />
+      }
+      notice={
+        conflicts > 0 ? (
+          <Notice
+            tone="warning"
+            title={
+              conflicts === 1
+                ? t(lang, "Z37.result.conflict.one")
+                : t(lang, "Z37.result.conflict.many", { n: conflicts })
+            }
+          >
+            {t(lang, "Z37.result.conflict.line")}
+          </Notice>
+        ) : null
+      }
     >
-      <Notice tone="info" title={t(lang, "Z39.interim.result")} />
-      <div className="flex">
-        <ManualForm lang={lang} run={run} profileId={profileId} />
+      <section className="bg-card border-border rounded-xl border px-6">
+        <ul>
+          {rows.map((row) => (
+            <li
+              key={row.key}
+              className="border-border flex flex-col gap-1.5 border-t py-4 first:border-t-0"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-muted-foreground text-base leading-6 font-medium">
+                  {row.label}
+                </h2>
+                <Pill tone={PILL_TONE[row.pill]} dot={false}>
+                  {row.pillLabel}
+                </Pill>
+              </div>
+              {row.lines.map((line, index) => (
+                <p
+                  key={index}
+                  className={`text-base leading-6 break-words ${row.pill === "missing" ? "text-muted-foreground" : "text-foreground"}`}
+                >
+                  {line}
+                </p>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div className="flex flex-col gap-3 md:flex-row">
+        <LinkButton
+          href={`${NEW}/suggestions?profile=${profileId}`}
+          variant="primaryLg"
+          className="w-full md:w-auto"
+        >
+          {t(lang, "Z37.result.action.review")}
+        </LinkButton>
+        <RunForm
+          action={restartInput}
+          run={run}
+          profileId={profileId}
+          label={t(lang, "Z37.result.action.change")}
+          pendingLabel={t(lang, "Z38.capture.restart.pending")}
+          variant="ghostLg"
+        />
+      </div>
+    </StepShell>
+  );
+}
+
+const PILL_TONE = {
+  suggestion: "info",
+  check: "warning",
+  missing: "neutral",
+} as const;
+
+// EVT-00k: one flyer, large (the way from the banner on a small screen). It
+// is the original, so the organizer can check the reading against it.
+export function CaptureFlyerViewScreen({
+  lang,
+  profileId,
+  flyer,
+}: {
+  lang: Lang;
+  profileId: string;
+  flyer: OpenCaptureRun["flyers"][number];
+}) {
+  return (
+    <StepShell
+      lang={lang}
+      backHref={`${NEW}?profile=${profileId}`}
+      back={false}
+      eyebrow={t(lang, "Z37.side.view.eyebrow")}
+      title={t(lang, "Z37.side.title.flyer")}
+      lead={flyer.fileName ?? undefined}
+      progress={false}
+    >
+      {flyer.url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={flyer.url}
+          alt=""
+          draggable={false}
+          className="w-full rounded-lg object-contain"
+        />
+      ) : null}
+      <p className="text-muted-foreground text-base leading-6 md:hidden">
+        {t(lang, "Z37.side.zoomHint")}
+      </p>
+      <div className="flex flex-col gap-3 md:flex-row">
+        <LinkButton
+          href={`${NEW}?profile=${profileId}`}
+          variant="primaryLg"
+          className="w-full md:w-auto"
+        >
+          {t(lang, "Z37.side.close")}
+        </LinkButton>
+        {flyer.url ? (
+          <a
+            href={flyer.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass("ghostLg", "w-full md:w-auto")}
+          >
+            {t(lang, "Z37.side.openTab")}
+          </a>
+        ) : null}
       </div>
     </StepShell>
   );

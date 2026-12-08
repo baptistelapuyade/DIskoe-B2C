@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { StepShell } from "@/components/profile/step-shell";
+import { Pill } from "@/components/ui/pill";
 import { UploadNotice } from "@/components/profile/upload-notice";
 import { ACCEPT, useImageUpload } from "@/components/profile/use-image-upload";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -216,6 +217,43 @@ function toValues(initial: StepInput): Values {
   };
 }
 
+type CaptureField = {
+  source: "flyer" | "text" | "both";
+  // The value of the other source when flyer and text do not match.
+  other: { source: "flyer" | "text" | "both"; value: string } | null;
+};
+
+// "Vorschlag aus deinem Flyer" above a suggested field (Figma EVT-01d). It
+// goes when the organizer changes the field: then the value is theirs.
+function SourcePill({
+  lang,
+  source,
+}: {
+  lang: Lang;
+  source: "flyer" | "text" | "both";
+}) {
+  return (
+    // The pill sits close to its field (8 px), closer than the fields are to
+    // each other (24 px), so it reads as belonging to the field below.
+    <div className="-mb-4">
+      <Pill tone="info" dot={false}>
+        {t(lang, `Z37.suggestion.source.${source}` as MessageId)}
+      </Pill>
+    </div>
+  );
+}
+
+// When flyer and text do not match, the value of the other source stands
+// under the field, so the organizer sees what they chose between (no Figma
+// frame yet; the text is the catalog line "Flyer: …" or "Text: …").
+function otherSource(lang: Lang, other: CaptureField["other"]) {
+  if (!other || other.source === "both") return undefined;
+
+  return t(lang, `Z37.result.source.${other.source}` as MessageId, {
+    value: other.value,
+  });
+}
+
 export function EventStepScreen({
   lang,
   step,
@@ -226,6 +264,7 @@ export function EventStepScreen({
   backHref,
   correction,
   notice,
+  capture,
 }: {
   lang: Lang;
   step: EventStep;
@@ -249,6 +288,17 @@ export function EventStepScreen({
   };
   // A hint at the top of the form (the open question on a normal step).
   notice?: ReactNode;
+  // The suggestions way (Figma EVT-01d, 01d2): the fields start from a
+  // reading, each suggested field carries a pill with its source, the main
+  // action reads "Passt so", and the flyer or text stands beside the form.
+  // Nothing is saved before "Passt so" or "Später weitermachen".
+  capture?: {
+    runId: string;
+    variant: "flyer" | "text" | "both";
+    title: CaptureField | null;
+    format: CaptureField | null;
+    side: ReactNode;
+  };
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -479,6 +529,7 @@ export function EventStepScreen({
         eventId,
         profileId,
         input: input(),
+        captureRunId: capture?.runId,
       });
 
       if (result.status === "saved") {
@@ -549,7 +600,10 @@ export function EventStepScreen({
 
   const codes = Object.values(errors);
   const kind = noticeKind(errors);
-  const nextLabel = correction?.nextLabel ?? msg(STEP_TEXT[step].next);
+  const suggesting = capture !== undefined && step === "basics";
+  const nextLabel =
+    correction?.nextLabel ??
+    (suggesting ? msg("Z37.suggest.next.time") : msg(STEP_TEXT[step].next));
   const saving = status === "saving";
   const uploading = upload.busy;
   const ticket = values.accessKinds.includes("online_ticket");
@@ -581,8 +635,14 @@ export function EventStepScreen({
       backHref={backHref}
       eyebrow={correction?.eyebrow ?? msg(STEP_TEXT[step].eyebrow)}
       title={correction?.title ?? msg(STEP_TEXT[step].title)}
-      lead={correction?.lead ?? msg(STEP_TEXT[step].lead)}
+      lead={
+        correction?.lead ??
+        (suggesting && capture
+          ? msg(`Z37.basics.lead.${capture.variant}` as MessageId)
+          : msg(STEP_TEXT[step].lead))
+      }
       current={correction ? 3 : 1}
+      side={suggesting ? capture?.side : undefined}
     >
       <form
         ref={formRef}
@@ -595,6 +655,12 @@ export function EventStepScreen({
       >
         <fieldset disabled={!hydrated} className="contents">
           {notice}
+
+          {suggesting ? (
+            <Notice tone="info" title={msg("Z37.suggest.notice.title")}>
+              {msg("Z37.suggest.notice.line")}
+            </Notice>
+          ) : null}
 
           {status === "invalid" && codes.length > 0 ? (
             kind === "endBeforeStart" ? (
@@ -656,12 +722,27 @@ export function EventStepScreen({
           <div className="flex flex-col gap-6">
             {step === "basics" ? (
               <>
-                <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-4">
+                <div
+                  className={
+                    suggesting
+                      ? "flex flex-col gap-6"
+                      : "grid items-start gap-6 sm:grid-cols-2 sm:gap-4"
+                  }
+                >
+                  {suggesting &&
+                  capture?.title &&
+                  values.title === (initial.title ?? "") ? (
+                    <SourcePill lang={lang} source={capture.title.source} />
+                  ) : null}
                   <Field
                     id="title"
                     label={msg("Z24.basics.title.label")}
                     hint={
-                      errors.title ? undefined : msg("Z24.basics.title.hint")
+                      errors.title
+                        ? undefined
+                        : suggesting
+                          ? otherSource(lang, capture?.title?.other ?? null)
+                          : msg("Z24.basics.title.hint")
                     }
                     error={errorText("title")}
                     large
@@ -681,11 +762,20 @@ export function EventStepScreen({
                     )}
                   </Field>
 
+                  {suggesting &&
+                  capture?.format &&
+                  values.format === (initial.format ?? "") ? (
+                    <SourcePill lang={lang} source={capture.format.source} />
+                  ) : null}
                   <Field
                     id="format"
                     label={msg("Z24.basics.format.label")}
                     hint={
-                      errors.format ? undefined : msg("Z24.basics.format.hint")
+                      errors.format
+                        ? undefined
+                        : suggesting
+                          ? otherSource(lang, capture?.format?.other ?? null)
+                          : msg("Z24.basics.format.hint")
                     }
                     error={errorText("format")}
                     large
@@ -719,9 +809,13 @@ export function EventStepScreen({
                   hint={
                     errors.description
                       ? undefined
-                      : msg("Z24.basics.description.hint", {
-                          max: EVENT_LIMITS.description,
-                        })
+                      : suggesting && capture && values.description === ""
+                        ? msg(
+                            `Z37.basics.description.missing.${capture.variant}` as MessageId,
+                          )
+                        : msg("Z24.basics.description.hint", {
+                            max: EVENT_LIMITS.description,
+                          })
                   }
                   error={errorText("description")}
                   large

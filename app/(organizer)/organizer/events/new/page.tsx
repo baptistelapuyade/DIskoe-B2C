@@ -4,7 +4,7 @@ import {
   CaptureEmptyScreen,
   CaptureFailedScreen,
   CaptureReadingScreen,
-  CaptureReadyScreen,
+  CaptureResultScreen,
   CaptureStartScreen,
 } from "@/components/capture/screens";
 import { PageShell } from "@/components/ui/page-shell";
@@ -65,7 +65,7 @@ export default async function NewEventPage({
       case "empty":
         return <CaptureEmptyScreen {...props} />;
       default:
-        return <CaptureReadyScreen {...props} />;
+        return <CaptureResultScreen {...props} />;
     }
   }
 
