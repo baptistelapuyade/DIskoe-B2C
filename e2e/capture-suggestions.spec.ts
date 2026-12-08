@@ -339,7 +339,9 @@ test("a flyer becomes the event image as an own copy", async ({ browser }) => {
 
   // Too small: the same notice as for an upload, nothing is set.
   await use.first().click();
-  await expect(page.getByText("Das Bild ist zu klein.")).toBeVisible(SLOW);
+  // ... and the notice stands at the card of that flyer (UX-28), not on top.
+  const firstCard = page.locator("section > div", { hasText: "flyer-1.png" });
+  await expect(firstCard.getByText("Das Bild ist zu klein.")).toBeVisible(SLOW);
   expect(
     sql(
       `select r.event_image_use_id is null from public.events e join public.event_revisions r on r.id = e.draft_revision_id where e.id = '${eventId}'`,
@@ -347,7 +349,25 @@ test("a flyer becomes the event image as an own copy", async ({ browser }) => {
   ).toBe("t");
 
   // The second flyer becomes the picture; the cards go away.
+  // While the flyer is taken over the button shows the loading state and the
+  // other actions are locked (UX-27); the server action is held back here.
+  await page.route("**/edit/image", async (route) => {
+    if (route.request().method() === "POST") {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+
+    await route.continue();
+  });
   await use.last().click();
+  await expect(
+    page.getByRole("button", { name: "Übernimmt …" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Weiter zur Atmosphäre" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Später weitermachen" }),
+  ).toBeDisabled();
   await expect(page.getByText("Aus deinem Flyer")).toHaveCount(0, SLOW);
   await expect(page.getByText("flyer-2.png")).toBeVisible();
   const picture = page.locator("main img").first();

@@ -384,7 +384,9 @@ export function EventStepScreen({
   // the same place as the errors of an upload.
   const [flyerPending, startFlyer] = useTransition();
   const [flyerBusyId, setFlyerBusyId] = useState<string | null>(null);
-  const [flyerError, setFlyerError] = useState<UploadError | null>(null);
+  const [flyerError, setFlyerError] = useState<
+    (UploadError & { assetId: string }) | null
+  >(null);
 
   function adoptFlyer(assetId: string) {
     if (!eventId) return;
@@ -398,6 +400,7 @@ export function EventStepScreen({
         router.refresh();
       } else {
         setFlyerError({
+          assetId,
           code: result.code,
           bytes: result.bytes,
           width: result.width,
@@ -915,8 +918,8 @@ export function EventStepScreen({
             </Notice>
           ) : null}
 
-          {step === "image" && (upload.error ?? flyerError) ? (
-            <UploadNotice lang={lang} error={(upload.error ?? flyerError)!} />
+          {step === "image" && upload.error ? (
+            <UploadNotice lang={lang} error={upload.error} />
           ) : null}
 
           {correction ? <div className="-mb-3.5">{correction.card}</div> : null}
@@ -1674,13 +1677,16 @@ export function EventStepScreen({
                             variant="ghostLg"
                             onClick={() => adoptFlyer(flyer.assetId)}
                             disabled={flyerPending || uploading || saving}
-                            aria-busy={flyerBusyId === flyer.assetId}
+                            loading={flyerBusyId === flyer.assetId}
                           >
                             {flyerBusyId === flyer.assetId
                               ? msg("Z25.image.flyer.using")
                               : msg("Z25.image.flyer.use")}
                           </Button>
                         </div>
+                        {flyerError?.assetId === flyer.assetId ? (
+                          <UploadNotice lang={lang} error={flyerError} />
+                        ) : null}
                       </div>
                     ))}
                   </section>
@@ -1711,7 +1717,7 @@ export function EventStepScreen({
                     <Button
                       variant="ghostLg"
                       onClick={upload.open}
-                      disabled={uploading || saving}
+                      disabled={uploading || saving || flyerPending}
                     >
                       {msg("Z23.upload.choose")}
                     </Button>
@@ -1848,7 +1854,7 @@ export function EventStepScreen({
             <Button
               type="submit"
               variant="primaryLg"
-              disabled={saving || uploading}
+              disabled={saving || uploading || flyerPending}
               aria-busy={saving}
             >
               {mainLabel}
@@ -1863,7 +1869,7 @@ export function EventStepScreen({
             ) : (
               <Button
                 variant="ghostLg"
-                disabled={saving}
+                disabled={saving || flyerPending}
                 onClick={() => void run("later")}
               >
                 {msg("Z24.later")}
