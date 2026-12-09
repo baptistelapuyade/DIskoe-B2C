@@ -1697,7 +1697,8 @@ insert into tests.expected_col_grants values
   ('anon',          'media_uses', 'SELECT', array['id','public_object_path','confirmed_at','crop']),
   ('authenticated', 'publication_audit', 'SELECT', array['id','entity_type','entity_id','revision_id','action','created_at']),
   ('authenticated', 'capture_runs', 'SELECT', array['id','owner_id','profile_id','event_id','event_linked_at','status','source_text','result','model','error_code','attempts','claimed_at','finished_at','created_at','updated_at']),
-  ('authenticated', 'capture_run_flyers', 'SELECT', array['run_id','position','asset_id']);
+  ('authenticated', 'capture_run_flyers', 'SELECT', array['run_id','position','asset_id']),
+  ('authenticated', 'profile_assignments', 'SELECT', array['id','profile_id','email','status','assigned_at','claimed_at','accepted_at']);
 
 select tests.expect_count($q$
   select g.grantee, g.rel, c.col, g.priv
@@ -1793,7 +1794,9 @@ insert into tests.expected_exec values
   ('public', 'discard_event_draft'), ('public', 'discard_event_changes'),
   ('app_private', 'private_media_unreferenced'),
   ('public', 'create_capture_run'), ('public', 'discard_capture_run'),
-  ('public', 'link_capture_run_event'), ('public', 'retry_capture_run');
+  ('public', 'link_capture_run_event'), ('public', 'retry_capture_run'),
+  ('public', 'assign_profile_to_email'), ('public', 'claim_prepared_profile'),
+  ('public', 'accept_prepared_profile'), ('public', 'invitation_preview');
 select tests.expect_count($q$
   select n.nspname, p.proname
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1814,9 +1817,11 @@ select tests.expect_count($q$
    where n.nspname in ('public', 'app_private')
      and (has_function_privilege('anon', p.oid, 'EXECUTE')
           or has_function_privilege('tests_nobody', p.oid, 'EXECUTE'))
-     -- The sign-in code counter runs before there is a session (ORG-02b).
-     and p.proname not in ('auth_code_status', 'auth_code_fail', 'auth_code_clear')
-$q$, 0, 'anon and PUBLIC execute no function except the sign-in counter');
+     -- The sign-in code counter runs before there is a session (ORG-02b), and
+     -- so does the invitation page (ORG-101).
+     and p.proname not in ('auth_code_status', 'auth_code_fail', 'auth_code_clear',
+                           'invitation_preview')
+$q$, 0, 'anon and PUBLIC execute no function except the sign-in counter and the invitation preview');
 select tests.expect_count($q$
   select p.proname
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1874,7 +1879,8 @@ insert into tests.expected_policies values
   ('review_requests', 'review_requests_select'),
   ('profile_mails', 'profile_mails_select_founder'),
   ('capture_runs', 'capture_runs_select_own'),
-  ('capture_run_flyers', 'capture_run_flyers_select_own');
+  ('capture_run_flyers', 'capture_run_flyers_select_own'),
+  ('profile_assignments', 'profile_assignments_select');
 select tests.expect_count($q$
   select tablename, policyname from pg_policies where schemaname = 'public'
   except select tablename, policyname from tests.expected_policies
@@ -1955,7 +1961,12 @@ insert into tests.expected_objects values
   ('function', 'public', 'purge_capture_runs'),
   ('function', 'app_private', 'touch_capture_run_for_event'),
   ('function', 'public', 'release_capture_run'),
-  ('function', 'app_private', 'call_capture_worker');
+  ('function', 'app_private', 'call_capture_worker'),
+  ('table', 'public', 'profile_assignments'),
+  ('function', 'public', 'assign_profile_to_email'),
+  ('function', 'public', 'claim_prepared_profile'),
+  ('function', 'public', 'accept_prepared_profile'),
+  ('function', 'public', 'invitation_preview');
 
 select tests.expect_count($q$
   select case c.relkind when 'r' then 'table' when 'v' then 'view'
@@ -2874,6 +2885,236 @@ select app_private.call_capture_worker('purge');
 select tests.expect_true('select true', 'the real pg_net accepts the call of the sweep and the purge');
 delete from vault.secrets where name in ('capture_worker_url', 'capture_worker_secret');
 \endif
+
+-- ===========================================================================
+-- 11. Prepared profiles: assignment to an e-mail address (FDB-07b/c, ORG-101/102)
+-- ===========================================================================
+\set uid_g 'a1000000-0000-0000-0000-0000000000a1'
+\set uid_h 'a2000000-0000-0000-0000-0000000000a2'
+\set uid_m 'a3000000-0000-0000-0000-0000000000a3'
+select tests.as_superuser();
+-- G is the person a profile is prepared for. The address is not confirmed yet.
+insert into auth.users (id, email, email_confirmed_at) values
+  (:'uid_g', 'prep.g@example.test', null),
+  (:'uid_h', 'other-h@example.test', now()),
+  (:'uid_m', 'multi@example.test', now());
+
+-- The founder prepares profiles in his own account.
+select tests.as_user(:'uid_f');
+select public.provision_profile_owner(:'uid_f', 'prep-one', 'Prep One') as pp1 \gset
+select public.provision_profile_owner(:'uid_f', 'prep-two', 'Prep Two') as pp2 \gset
+select public.provision_profile_owner(:'uid_f', 'prep-three', 'Prep Three') as pp3 \gset
+select public.provision_profile_owner(:'uid_f', 'prep-four', 'Prep Four') as pp4 \gset
+select public.provision_profile_owner(:'uid_f', 'prep-five', 'Prep Five') as pp5 \gset
+select public.provision_profile_owner(:'uid_f', 'prep-six', 'Prep Six') as pp6 \gset
+select public.provision_profile_owner(:'uid_f', 'prep-self', 'Prep Self') as pp7 \gset
+-- A fresh draft that belongs to someone else (not submitted, no image, no event).
+select public.provision_profile_owner(:'uid_h', 'other-owned', 'Other Owned') as pq \gset
+
+-- 11a. Who may assign
+select tests.as_user(:'uid_a');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp1', 'prep.g@example.test'),
+  '42501', 'an organizer cannot assign a profile');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pa', 'prep.g@example.test'),
+  '42501', 'an organizer cannot assign the own profile either');
+select tests.as_anon();
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp1', 'prep.g@example.test'),
+  '42501', 'anon cannot assign a profile');
+select tests.as_user(:'uid_f');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pq', 'prep.g@example.test'),
+  '42501', 'the founder cannot assign a profile he does not own');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', gen_random_uuid(), 'prep.g@example.test'),
+  'P0002', 'an unknown profile is not found');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp1', 'not-an-address'),
+  '22023', 'an invalid address is refused');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp1', '  '),
+  '22023', 'an empty address is refused');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp1', 'a b@example.test'),
+  '22023', 'an address with a space is refused');
+
+-- 11b. Which profiles can be assigned
+select tests.expect_affected(format($q$insert into public.events (organizer_id, slug) values (%L, 'prep-three-night')$q$, :'pp3'),
+  1, 'the founder creates an event on a prepared profile');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp3', 'prep.g@example.test'),
+  'DK003', 'a profile with an event is not assigned');
+select draft_revision_id as rp4 from public.profiles where id = :'pp4' \gset
+select tests.new_profile_image_use(:'pp4', true) as use_p4 \gset
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp4', 'prep.g@example.test'),
+  'DK003', 'a profile with an image is not assigned');
+select tests.as_superuser();
+insert into public.publication_audit (actor_id, entity_type, entity_id, action)
+values (:'uid_f', 'profile', :'pp5', 'submit_for_review');
+select tests.as_user(:'uid_f');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp5', 'prep.g@example.test'),
+  'DK003', 'a submitted profile is not assigned');
+select tests.expect_count('select id from public.profile_assignments', 0,
+  'the refused assignments left no row');
+
+-- 11c. Assigning: lower case address, token only as a hash
+select public.assign_profile_to_email(:'pp1', '  Prep.G@Example.TEST ') as tok1 \gset
+select tests.expect_true(format($q$select length(%L) = 64$q$, :'tok1'), 'the token is returned once');
+select tests.as_superuser();
+select tests.expect_true(format($q$
+  select a.email = 'prep.g@example.test' and a.status = 'pending'
+     and a.token_hash = encode(sha256(convert_to(%L, 'UTF8')), 'hex')
+     and a.token_hash <> %L
+     and a.token_expires_at between now() + interval '29 days' and now() + interval '31 days'
+     and a.claimed_at is null and a.accepted_at is null
+    from public.profile_assignments a where a.profile_id = %L$q$, :'tok1', :'tok1', :'pp1'),
+  'the address is normalized, only the hash of the token is stored, the link lasts 30 days');
+select tests.expect_true(format($q$select not exists (select 1 from public.profile_assignments where token_hash = %L)$q$, :'tok1'),
+  'the token itself is not stored');
+select tests.expect_true(format($q$select count(*) = 1 from public.publication_audit where entity_id = %L and action = 'assign_profile'$q$, :'pp1'),
+  'assigning is logged');
+select tests.as_user(:'uid_f');
+
+-- A wrong address is corrected by assigning again; the old link stops working.
+select public.assign_profile_to_email(:'pp1', 'wrong@example.test') as tok_old \gset
+select public.assign_profile_to_email(:'pp1', 'prep.g@example.test') as tok2 \gset
+select tests.expect_true(format($q$select %L <> %L and %L <> %L$q$, :'tok_old', :'tok2', :'tok1', :'tok2'), 'every assignment gets a new token');
+select tests.expect_count(format('select 1 from public.profile_assignments where profile_id = %L', :'pp1'), 1,
+  'one assignment per profile');
+select tests.expect_true(format($q$select email = 'prep.g@example.test' from public.profile_assignments where profile_id = %L$q$, :'pp1'),
+  'the new address replaces the old one');
+select tests.expect_true(format($q$select count(*) = 3 from public.publication_audit where entity_id = %L and action = 'assign_profile'$q$, :'pp1'),
+  'each assignment is logged');
+
+-- 11d. The invitation preview (before sign-in)
+select tests.as_anon();
+select tests.expect_true(format($q$select public.invitation_preview(%L) = 'Prep One'$q$, :'tok2'),
+  'anon sees the profile name for a valid token');
+select tests.expect_true(format($q$select public.invitation_preview(%L) is null$q$, :'tok1'), 'a replaced token shows nothing');
+select tests.expect_true(format($q$select public.invitation_preview(%L) is null$q$, :'tok_old'), 'the first token shows nothing');
+select tests.expect_true($q$select public.invitation_preview('nonsense') is null$q$, 'an unknown token shows nothing');
+select tests.expect_true($q$select public.invitation_preview(null) is null$q$, 'a missing token shows nothing');
+select tests.expect_true($q$select public.invitation_preview('') is null$q$, 'an empty token shows nothing');
+select tests.as_superuser();
+update public.profile_assignments set token_expires_at = now() - interval '1 second' where profile_id = :'pp1';
+select tests.as_anon();
+select tests.expect_true(format($q$select public.invitation_preview(%L) is null$q$, :'tok2'), 'an expired token shows nothing');
+select tests.as_superuser();
+update public.profile_assignments set token_expires_at = now() + interval '30 days' where profile_id = :'pp1';
+
+-- 11e. Reading the assignments
+select tests.as_user(:'uid_f');
+select tests.expect_count('select id from public.profile_assignments', 1, 'the founder reads the assignments');
+select tests.as_user(:'uid_a');
+select tests.expect_count('select id from public.profile_assignments', 0, 'another organizer sees no assignment');
+select tests.as_user(:'uid_g');
+select tests.expect_count('select id from public.profile_assignments', 0, 'the assigned person sees nothing before the takeover');
+select tests.expect_error('select token_hash from public.profile_assignments', '42501', 'nobody reads the token hash');
+select tests.expect_error('select assigned_by from public.profile_assignments', '42501', 'nobody reads the account ids');
+select tests.expect_error(format($q$insert into public.profile_assignments (profile_id, email, assigned_by) values (%L, 'x@example.test', %L)$q$, :'pp2', :'uid_g'),
+  '42501', 'a client cannot insert an assignment');
+select tests.expect_error(format($q$update public.profile_assignments set status = 'accepted' where profile_id = %L$q$, :'pp1'),
+  '42501', 'a client cannot update an assignment');
+select tests.expect_error('delete from public.profile_assignments', '42501', 'a client cannot delete an assignment');
+select tests.as_user(:'uid_f');
+select tests.expect_error(format($q$update public.profile_assignments set email = 'x@example.test' where profile_id = %L$q$, :'pp1'),
+  '42501', 'not even the founder updates an assignment directly');
+select tests.as_anon();
+select tests.expect_error('select id from public.profile_assignments', '42501', 'anon cannot read assignments');
+
+-- 11f. Taking over
+select tests.as_anon();
+select tests.expect_error('select public.claim_prepared_profile()', '42501', 'anon cannot claim');
+select tests.as_user(:'uid_h');
+select tests.expect_true('select public.claim_prepared_profile() = 0', 'a different address takes over nothing');
+select tests.as_user(:'uid_g');
+select tests.expect_true('select public.claim_prepared_profile() = 0', 'an unconfirmed address takes over nothing');
+select tests.as_superuser();
+select tests.expect_true(format($q$select owner_id = %L from public.profiles where id = %L$q$, :'uid_f', :'pp1'),
+  'the profile still belongs to the founder');
+select tests.expect_true(format($q$select status = 'pending' from public.profile_assignments where profile_id = %L$q$, :'pp1'),
+  'the assignment is still pending');
+update auth.users set email_confirmed_at = now() where id = :'uid_g';
+select tests.as_user(:'uid_g');
+select tests.expect_true('select public.claim_prepared_profile() = 1', 'the confirmed address takes the profile over');
+select tests.expect_true('select public.claim_prepared_profile() = 0', 'a second claim takes over nothing');
+select tests.as_superuser();
+select tests.expect_true(format($q$
+  select p.owner_id = %L and a.status = 'claimed' and a.claimed_by = %L
+     and a.claimed_at is not null and a.token_hash is null and a.token_expires_at is null
+    from public.profiles p join public.profile_assignments a on a.profile_id = p.id
+   where p.id = %L$q$, :'uid_g', :'uid_g', :'pp1'),
+  'ownership moved, the assignment is claimed and the token is gone');
+select tests.expect_true(format($q$select count(*) = 1 from public.publication_audit where entity_id = %L and action = 'claim_profile' and actor_id = %L$q$, :'pp1', :'uid_g'),
+  'the takeover is logged with the new owner as actor');
+select tests.expect_true(format($q$select count(*) = 0 from public.profiles where id <> %L and owner_id = %L$q$, :'pp1', :'uid_g'),
+  'nothing else moved to the new owner');
+select tests.as_anon();
+select tests.expect_true(format($q$select public.invitation_preview(%L) is null$q$, :'tok2'), 'the invitation shows nothing after the takeover');
+
+-- The new owner works on the draft; the founder no longer does.
+select tests.as_user(:'uid_g');
+select tests.expect_count($q$select id from public.my_profiles where slug = 'prep-one'$q$, 1, 'the new owner sees the profile');
+select tests.expect_count('select id from public.profile_assignments', 1, 'the new owner reads the own assignment');
+select draft_revision_id as rp1 from public.profiles where id = :'pp1' \gset
+select tests.expect_affected(format($q$update public.profile_revisions set short_intro = 'Edited by G' where id = %L$q$, :'rp1'),
+  1, 'the new owner edits the draft');
+select tests.as_user(:'uid_f');
+select tests.expect_count($q$select id from public.my_profiles where slug = 'prep-one'$q$, 0, 'the founder no longer owns the profile');
+select tests.expect_affected(format($q$update public.profile_revisions set short_intro = 'Edited by F' where id = %L$q$, :'rp1'),
+  0, 'the founder can no longer edit the draft');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp1', 'other-h@example.test'),
+  '42501', 'the founder cannot assign a profile that was taken over');
+select tests.expect_count('select id from public.profile_assignments', 1, 'the founder still sees the assignment');
+select tests.as_user(:'uid_a');
+select tests.expect_count('select id from public.profile_assignments', 0, 'another organizer still sees no assignment');
+
+-- 11g. Accepting
+select tests.as_user(:'uid_f');
+select tests.expect_error(format('select public.accept_prepared_profile(%L)', :'pp2'), 'DK003',
+  'a profile that is not assigned cannot be accepted');
+select tests.as_user(:'uid_a');
+select tests.expect_error(format('select public.accept_prepared_profile(%L)', :'pp1'), '42501',
+  'another organizer cannot accept');
+select tests.as_anon();
+select tests.expect_error(format('select public.accept_prepared_profile(%L)', :'pp1'), '42501',
+  'anon cannot accept');
+select tests.as_user(:'uid_g');
+select tests.expect_error(format('select public.accept_prepared_profile(%L)', :'pa'), '42501',
+  'accepting a profile of someone else looks like not allowed');
+select tests.expect_ok(format('select public.accept_prepared_profile(%L)', :'pp1'), 'the new owner accepts the profile');
+select tests.expect_error(format('select public.accept_prepared_profile(%L)', :'pp1'), 'DK003',
+  'accepting twice is refused');
+select tests.expect_true(format($q$select status = 'accepted' and accepted_at is not null from public.profile_assignments where profile_id = %L$q$, :'pp1'),
+  'the assignment is accepted');
+select tests.as_superuser();
+select tests.expect_true(format($q$select count(*) = 1 from public.publication_audit where entity_id = %L and action = 'accept_profile' and actor_id = %L$q$, :'pp1', :'uid_g'),
+  'accepting is logged');
+
+-- 11h. One address, several profiles; the founder's own address
+select tests.as_user(:'uid_f');
+select public.assign_profile_to_email(:'pp2', 'multi@example.test') is not null as ok2 \gset
+select public.assign_profile_to_email(:'pp6', 'multi@example.test') is not null as ok6 \gset
+select public.assign_profile_to_email(:'pp7', 'founder@example.test') is not null as ok7 \gset
+select tests.expect_count($q$select id from public.profile_assignments where status = 'pending'$q$, 3,
+  'three assignments are pending');
+select tests.expect_true('select public.claim_prepared_profile() = 0', 'the founder does not take over a profile that is already his');
+select tests.as_user(:'uid_m');
+select tests.expect_true('select public.claim_prepared_profile() = 2', 'one address takes over every profile assigned to it');
+select tests.as_superuser();
+select tests.expect_count(format($q$select 1 from public.profiles where owner_id = %L$q$, :'uid_m'), 2,
+  'the profiles of that address moved');
+select tests.expect_true(format($q$select status = 'pending' from public.profile_assignments where profile_id = %L$q$, :'pp7'),
+  'the founder''s own assignment stays pending');
+
+-- 11i. Table rules
+select tests.expect_error(format($q$insert into public.profile_assignments (profile_id, email, token_hash, assigned_by)
+  values (%L, 'Upper@Example.test', repeat('a', 64), %L)$q$, :'pp4', :'uid_f'),
+  '23514', 'the address must be lower case');
+select tests.expect_error(format($q$insert into public.profile_assignments (profile_id, email, token_hash, assigned_by)
+  values (%L, 'no-at-sign', repeat('a', 64), %L)$q$, :'pp4', :'uid_f'),
+  '23514', 'the address must look like an address');
+select tests.expect_error(format($q$insert into public.profile_assignments (profile_id, email, assigned_by)
+  values (%L, 'a@example.test', %L)$q$, :'pp4', :'uid_f'),
+  '23514', 'a pending assignment needs a token');
+select tests.expect_error(format($q$insert into public.profile_assignments (profile_id, email, token_hash, assigned_by)
+  values (%L, 'a@example.test', repeat('b', 64), %L)$q$, :'pp1', :'uid_f'),
+  '23505', 'a profile has one assignment');
+select tests.expect_error($q$update public.publication_audit set action = 'assign_profile' where action = 'claim_profile'$q$,
+  '55000', 'the audit rows stay append-only');
 
 -- ===========================================================================
 -- Summary

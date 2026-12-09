@@ -20,7 +20,9 @@ create schema auth;
 
 create table auth.users (
   id uuid primary key default gen_random_uuid(),
-  email text unique
+  email text unique,
+  -- Supabase confirms the address when the sign-in code is verified.
+  email_confirmed_at timestamptz default now()
 );
 
 create function auth.uid()
