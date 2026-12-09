@@ -18,12 +18,17 @@ const ROOT = join(__dirname, "..", "..");
 const SCAN_DIRS = ["app", "components", "lib"];
 
 const LEGACY: Record<string, string> = {
-  // Founder area (internal), German until the Founder-Bereich is built.
+  // Founder area (internal): German only, an internal tool (AGENTS.md,
+  // exception of 25.11.2026).
   "components/profile/approve-form.tsx": "founder area",
   "app/(internal)/internal/approvals/page.tsx": "founder area",
   "app/(internal)/internal/approvals/actions.ts": "founder area",
   "app/(internal)/internal/approvals/[profileId]/page.tsx": "founder area",
   "lib/profile/founder.ts": "founder area",
+  "lib/profile/assignments.ts": "founder area",
+  "app/(internal)/internal/assignments/page.tsx": "founder area",
+  "app/(internal)/internal/assignments/actions.ts": "founder area",
+  "app/(internal)/internal/assignments/new/assign-panel.tsx": "founder area",
   // Legal texts: German is the authoritative version, English follows.
   "lib/legal/texts.ts": "legal texts",
   // Domain helpers with German messages, moved with the screens that use them.

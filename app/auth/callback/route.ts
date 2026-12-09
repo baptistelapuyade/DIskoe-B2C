@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { claimPreparedProfiles } from "@/lib/auth/claim";
 import { safeNextPath } from "@/lib/auth/guards";
 import { getRequestOrigin } from "@/lib/auth/origin";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +17,8 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
+      await claimPreparedProfiles(supabase);
+
       return NextResponse.redirect(new URL(next, origin), { status: 303 });
     }
   }
