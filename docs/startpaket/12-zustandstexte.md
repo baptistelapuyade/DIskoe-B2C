@@ -1276,9 +1276,9 @@ Deutsch aus den Figma-Frames EVV-01 bis 05 und EVA-01 und 02; Englisch ist Vorsc
 | Z37.read.empty.flyer | In deinem Flyer konnten wir keine Eventangaben erkennen. | We couldn’t find any event details in your flyer. | EVT-00f, Hinweis |
 | Z37.read.empty.text | In deinem Text konnten wir keine Eventangaben erkennen. | We couldn’t find any event details in your text. | EVT-00f, Hinweis |
 | Z37.read.empty.both | In deinem Flyer und Text konnten wir keine Eventangaben erkennen. | We couldn’t find any event details in your flyer and text. | EVT-00f, Hinweis |
-| Z37.suggestion.source.flyer | Vorschlag aus deinem Flyer | Suggestion from your flyer | EVT-01d/02d/02e/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
-| Z37.suggestion.source.text | Vorschlag aus deinem Text | Suggestion from your text | EVT-01d/02d/02e/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
-| Z37.suggestion.source.both | Vorschlag aus Flyer und Text | Suggestion from flyer and text | EVT-01d/02d/02e/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
+| Z37.suggestion.source.flyer | Vorschlag aus deinem Flyer | Suggestion from your flyer | EVT-01d/02d/02e/03d/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
+| Z37.suggestion.source.text | Vorschlag aus deinem Text | Suggestion from your text | EVT-01d/02d/02e/03d/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
+| Z37.suggestion.source.both | Vorschlag aus Flyer und Text | Suggestion from flyer and text | EVT-01d/02d/02e/03d/04e, Pille je Feld; `both` bei Widerspruch oder wenn beide Quellen die Angabe nennen |
 | Z37.result.eyebrow.flyer | Flyer · Ergebnis | Flyer · Result | EVT-00g/00h, Eyebrow |
 | Z37.result.eyebrow.text | Text · Ergebnis | Text · Result | EVT-00g/00h, Eyebrow |
 | Z37.result.eyebrow.both | Flyer und Text · Ergebnis | Flyer and text · Result | EVT-00g/00h, Eyebrow |
@@ -1294,7 +1294,7 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 | Z37.basics.description.missing.flyer | Auf dem Flyer stand keine Beschreibung. Schreib ein paar Sätze. | The flyer had no description. Write a few sentences. | EVT-01d, Hinweis am Feld Beschreibung |
 | Z37.basics.description.missing.text | Im Text stand keine Beschreibung. Schreib ein paar Sätze. | The text had no description. Write a few sentences. | EVT-01d2, Hinweis am Feld Beschreibung |
 | Z37.basics.description.missing.both | Im Flyer und Text stand keine Beschreibung. Schreib ein paar Sätze. | Neither the flyer nor the text had a description. Write a few sentences. | EVT-01d, Hinweis (Quelle beides) |
-| Z37.side.title.flyer | Dein Flyer | Your flyer | EVT-00g/00h/01d/02d/02e/04e, Spaltentitel |
+| Z37.side.title.flyer | Dein Flyer | Your flyer | EVT-00g/00h/01d/02d/02e/03d/04e, Spaltentitel |
 | Z37.side.title.text | Dein Text | Your text | EVT-00g/00h/00g2/01d2, Spaltentitel; bei Quelle beides stehen beide Karten untereinander |
 | Z37.side.showAll | Alles anzeigen | Show all | Karte „Dein Text“, Button |
 | Z37.side.openTab | Bild in neuem Tab öffnen | Open image in new tab | EVT-00g/00h/00k, Link |
@@ -1324,10 +1324,11 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 | Z37.result.quote | „{quote}“ | “{quote}” | EVT-00g/00g2/00h, wörtlicher Beleg aus der Quelle |
 | Z37.result.action.review | Angaben prüfen | Check the details | EVT-00g/00g2/00h, Hauptbutton → EVT-01d |
 | Z37.result.action.change | Flyer oder Text ändern | Change flyer or text | EVT-00g/00g2/00h, zweiter Button → EVT-00b (wie `Z39.read.empty.restart`) |
-| Z37.suggest.notice.title | Diese Angaben sind Vorschläge. | These details are suggestions. | EVT-01d/02d/04e (und 01d2/04e2), Hinweis (Info), Zeile 1 |
-| Z37.suggest.notice.line | Bestätigt ist erst, was du mit „Passt so“ übernimmst. | Only what you accept with “Looks good” is confirmed. | EVT-01d/02d/04e, Hinweis (Info), Zeile 2 |
+| Z37.suggest.notice.title | Diese Angaben sind Vorschläge. | These details are suggestions. | EVT-01d/02d/03d/04e (und 01d2/04e2), Hinweis (Info), Zeile 1 |
+| Z37.suggest.notice.line | Bestätigt ist erst, was du mit „Passt so“ übernimmst. | Only what you accept with “Looks good” is confirmed. | EVT-01d/02d/03d/04e, Hinweis (Info), Zeile 2 |
 | Z37.suggest.next.time | Passt so, weiter zu Datum und Uhrzeit | Looks good, on to date and time | EVT-01d/01d2, Hauptbutton (ersetzt `Z24.basics.next` im Vorschlagsweg) |
 | Z37.suggest.next.place | Passt so, weiter zum Ort | Looks good, on to the place | EVT-02d, Hauptbutton (ersetzt `Z24.time.next` im Vorschlagsweg) |
+| Z37.suggest.next.price | Passt so, weiter zu Preis und Zugang | Looks good, on to price and access | EVT-03d, Hauptbutton (ersetzt `Z24.place.next` im Vorschlagsweg); EN ist ein Vorschlag von Claude |
 | Z37.suggest.next.image | Passt so, weiter zum Eventbild | Looks good, on to the event image | EVT-04e/04e2, Hauptbutton (ersetzt `Z25.price.next` im Vorschlagsweg) |
 | Z37.time.end.open.flyer | Auf dem Flyer steht, dass das Ende offen ist. Wir haben kein Ende eingetragen. | The flyer says the end is open. We left the end empty. | EVT-02d, Hinweis unter dem Ende, wenn die Auslese „offenes Ende“ liefert. **Abweichung von Figma:** dort steht das Zitat „bis open end“; das Ergebnisformat führt für `unknown` kein Zitat. |
 | Z37.time.end.open.text | Im Text steht, dass das Ende offen ist. Wir haben kein Ende eingetragen. | The text says the end is open. We left the end empty. | wie oben, Quelle Text |
