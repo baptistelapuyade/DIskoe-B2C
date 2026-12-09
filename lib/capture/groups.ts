@@ -1,8 +1,8 @@
-// The groups of form fields that a reading can suggest (Figma EVT-02d, 04e):
+// The groups of form fields that a reading can suggest (Figma EVT-02d, 03d, 04e):
 // shared by the server (what to offer, what to leave out on "later") and the
 // step screen (when the pill goes). No imports: it is part of the client code.
 
-export type GroupKey = "start" | "end" | "access" | "price";
+export type GroupKey = "start" | "end" | "place" | "access" | "price";
 
 // The form fields that belong to a group. A group counts as touched when any
 // of them differs from the suggestion, and as empty in the draft when all of
@@ -10,6 +10,7 @@ export type GroupKey = "start" | "end" | "access" | "price";
 export const GROUP_FIELDS: Record<GroupKey, readonly string[]> = {
   start: ["startDate", "startTime"],
   end: ["endDate", "endTime", "endUnknown"],
+  place: ["placeName", "addressLine", "postalCode", "city"],
   access: [
     "accessKinds",
     "onlineTicketUrl",
@@ -27,6 +28,7 @@ export const GROUP_FIELDS: Record<GroupKey, readonly string[]> = {
 
 export const STEP_GROUPS = {
   time: ["start", "end"],
+  place: ["place"],
   price: ["access", "price"],
 } as const satisfies Record<string, readonly GroupKey[]>;
 

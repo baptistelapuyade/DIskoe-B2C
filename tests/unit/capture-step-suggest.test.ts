@@ -149,6 +149,140 @@ describe("stepSuggestions: price and access", () => {
   });
 });
 
+describe("stepSuggestions: place", () => {
+  const found = result({
+    place: provided(
+      {
+        name: "Club Nebenraum",
+        addressLine: "Hinterhof 4",
+        postalCode: "10115",
+        city: "Berlin",
+      },
+      { check: true },
+    ),
+  });
+
+  it("suggests the four parts as one group", () => {
+    const [place, ...rest] = stepSuggestions("de", "place", found);
+
+    expect(rest).toHaveLength(0);
+    expect(place).toMatchObject({
+      key: "place",
+      source: "flyer",
+      check: true,
+      input: {
+        placeName: "Club Nebenraum",
+        addressLine: "Hinterhof 4",
+        postalCode: "10115",
+        city: "Berlin",
+      },
+    });
+  });
+
+  it("leaves a part empty that the material does not give (UX-01)", () => {
+    const [place] = stepSuggestions(
+      "de",
+      "place",
+      result({
+        place: provided({
+          name: "Club Nebenraum",
+          addressLine: null,
+          postalCode: null,
+          city: "Berlin",
+        }),
+      }),
+    );
+
+    expect(place.input).toEqual({
+      placeName: "Club Nebenraum",
+      addressLine: "",
+      postalCode: "",
+      city: "Berlin",
+    });
+  });
+
+  it("gives nothing when the reading found no place", () => {
+    expect(stepSuggestions("de", "place", result({}))).toEqual([]);
+    expect(
+      stepSuggestions(
+        "de",
+        "place",
+        result({ place: { state: "unknown", source: "flyer", check: false } }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("shows the other source's place when flyer and text differ", () => {
+    const [place] = stepSuggestions(
+      "de",
+      "place",
+      result({
+        place: provided(
+          {
+            name: "Club Nebenraum",
+            addressLine: null,
+            postalCode: null,
+            city: null,
+          },
+          {
+            alternatives: [
+              {
+                source: "text",
+                value: {
+                  name: "Galerie Hof",
+                  addressLine: "Weg 1",
+                  postalCode: "10999",
+                  city: "Berlin",
+                },
+              },
+            ],
+          },
+        ),
+      }),
+    );
+
+    expect(place.source).toBe("both");
+    expect(groupViews("de", [place]).place?.other).toContain(
+      "Galerie Hof, Weg 1, 10999 Berlin",
+    );
+  });
+
+  it("offers it only while the draft holds no part of the place", () => {
+    const all = stepSuggestions("de", "place", found);
+
+    expect(pendingSuggestions(all, EMPTY_FORM_VALUES)).toHaveLength(1);
+    expect(
+      pendingSuggestions(all, { ...EMPTY_FORM_VALUES, city: "Hamburg" }),
+    ).toHaveLength(0);
+  });
+
+  it("'Später weitermachen' keeps only what the organizer changed", () => {
+    const all = stepSuggestions("de", "place", found);
+    const untouched = {
+      placeName: "Club Nebenraum",
+      addressLine: "Hinterhof 4",
+      postalCode: "10115",
+      city: "Berlin",
+    };
+
+    expect(
+      withoutUntouchedGroups(untouched, EMPTY_FORM_VALUES, all),
+    ).toMatchObject({
+      placeName: "",
+      addressLine: "",
+      postalCode: "",
+      city: "",
+    });
+    expect(
+      withoutUntouchedGroups(
+        { ...untouched, city: "Potsdam" },
+        EMPTY_FORM_VALUES,
+        all,
+      ),
+    ).toMatchObject({ city: "Potsdam", placeName: "Club Nebenraum" });
+  });
+});
+
 describe("pendingSuggestions", () => {
   const all = stepSuggestions("de", "time", flyer);
 

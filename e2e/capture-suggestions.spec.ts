@@ -89,7 +89,7 @@ async function organizerWithReading(
   await signInWithCode(page, ownerEmail);
 
   // The finished reading as the worker stores it: price 12 without a currency
-  // ("Bitte prüfen"), an open end, access at the door.
+  // ("Bitte prüfen"), an open end, a place, access at the door.
   const result = {
     version: 1,
     inputs: { flyers: flyers.length, text: true },
@@ -98,7 +98,12 @@ async function organizerWithReading(
       format: provided("club_night"),
       start: provided({ date: "2026-11-20", time: "22:00" }),
       end: { state: "unknown", source: "text", check: false },
-      place: { state: "unanswered" },
+      place: provided({
+        name: "Club Nebenraum",
+        addressLine: "Hinterhof 4",
+        postalCode: "10115",
+        city: "Berlin",
+      }),
       price: provided(
         {
           model: "fixed",
@@ -300,6 +305,73 @@ test("Später weitermachen saves only what the organizer changed", async ({
       "to_char(r.start_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI') || '|' || r.end_state",
     ),
   ).toBe("2026-11-20T22:00|unanswered");
+});
+
+test("the place is one group: shown as a suggestion, saved only when checked", async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+
+  const { page, profile } = await organizerWithReading(browser, "d");
+  const place = () =>
+    sql(
+      `select r.place_state || '|' || coalesce(r.place_name, '-') || '|' || coalesce(r.address_line, '-') || '|' || coalesce(r.postal_code, '-') || '|' || coalesce(r.city, '-')
+         from public.events e join public.event_revisions r on r.id = e.draft_revision_id
+        where e.organizer_id = '${profile}'`,
+    );
+
+  await page.goto(`/organizer/events/new?profile=${profile}`);
+  await page.getByRole("link", { name: "Angaben prüfen" }).click();
+  await page
+    .getByRole("button", { name: "Passt so, weiter zu Datum und Uhrzeit" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Wann findet es statt?", level: 1 }),
+  ).toBeVisible(SLOW);
+  const eventId = eventOf(profile);
+
+  // The place step shows the four parts of the reading with one pill, the
+  // notice and the source column; nothing is saved yet.
+  await page.goto(`/organizer/events/${eventId}/edit/place`);
+  await expect(
+    page.getByRole("heading", { name: "Wo findet es statt?", level: 1 }),
+  ).toBeVisible(SLOW);
+  await expect(page.getByLabel("Name des Ortes")).toHaveValue("Club Nebenraum");
+  await expect(page.getByLabel("Straße und Hausnummer")).toHaveValue(
+    "Hinterhof 4",
+  );
+  await expect(page.getByLabel("Postleitzahl")).toHaveValue("10115");
+  await expect(page.getByLabel("Stadt")).toHaveValue("Berlin");
+  await expect(page.getByText("Vorschlag aus deinem Text")).toHaveCount(1);
+  await expect(page.getByText("Diese Angaben sind Vorschläge.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Passt so, weiter zu Preis und Zugang" }),
+  ).toBeVisible();
+  expect(place()).toBe("unanswered|-|-|-|-");
+  await shot(page, "step-3-place-suggestion");
+
+  // "Später" without a change keeps the suggestion out of the draft.
+  await page.getByRole("button", { name: "Später weitermachen" }).click();
+  await page.waitForURL("**/saved", SLOW);
+  expect(place()).toBe("unanswered|-|-|-|-");
+
+  // Changing one part makes the group the organizer's: the pill and the notice
+  // go, the button is the plain "Weiter", and all four parts are saved.
+  await page.goto(`/organizer/events/${eventId}/edit/place`);
+  await expect(page.getByText("Vorschlag aus deinem Text")).toHaveCount(
+    1,
+    SLOW,
+  );
+  await page.getByLabel("Stadt").fill("Potsdam");
+  await expect(page.getByText("Vorschlag aus deinem Text")).toHaveCount(0);
+  await expect(page.getByText("Diese Angaben sind Vorschläge.")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Weiter zu Preis und Zugang" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Preis und Zugang", level: 1 }),
+  ).toBeVisible(SLOW);
+  expect(place()).toBe("provided|Club Nebenraum|Hinterhof 4|10115|Potsdam");
 });
 
 test("a flyer becomes the event image as an own copy", async ({ browser }) => {

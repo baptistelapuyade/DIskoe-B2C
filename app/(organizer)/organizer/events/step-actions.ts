@@ -295,11 +295,11 @@ export async function saveEventStep(request: StepRequest): Promise<StepResult> {
       : null;
     const current = revision ? rowToFormValues(revision) : EMPTY_FORM_VALUES;
     // On "later" only what the organizer wrote or changed is kept; a suggestion
-    // that was not checked stays in the reading (steps 2 and 4).
+    // that was not checked stays in the reading (steps 2, 3 and 4).
     if (
       intent === "later" &&
       captureRunId &&
-      (step === "time" || step === "price")
+      (step === "time" || step === "place" || step === "price")
     ) {
       const { data: run } = await supabase
         .from("capture_runs")

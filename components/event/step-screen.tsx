@@ -718,9 +718,11 @@ export function EventStepScreen({
       ? msg("Z37.suggest.next.time")
       : suggesting && step === "time"
         ? msg("Z37.suggest.next.place")
-        : suggesting && step === "price"
-          ? msg("Z37.suggest.next.image")
-          : msg(STEP_TEXT[step].next));
+        : suggesting && step === "place"
+          ? msg("Z37.suggest.next.price")
+          : suggesting && step === "price"
+            ? msg("Z37.suggest.next.image")
+            : msg(STEP_TEXT[step].next));
   const saving = status === "saving";
   const uploading = upload.busy;
   const ticket = values.accessKinds.includes("online_ticket");
@@ -1201,91 +1203,106 @@ export function EventStepScreen({
             ) : null}
 
             {step === "place" ? (
-              <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-x-4">
-                <Field
-                  id="placeName"
-                  label={msg("Z24.place.name.label")}
-                  hint={
-                    errors.placeName || correction
-                      ? undefined
-                      : msg("Z24.place.name.hint")
-                  }
-                  error={errorText("placeName")}
-                  large
-                >
-                  {(props) => (
-                    <Input
-                      {...props}
-                      type="text"
-                      autoComplete="off"
-                      value={values.placeName}
-                      disabled={saving}
-                      placeholder={msg("Z24.place.name.placeholder")}
-                      onChange={(event) =>
-                        setValue("placeName", event.target.value)
-                      }
-                    />
-                  )}
-                </Field>
-                <Field
-                  id="addressLine"
-                  label={msg("Z24.place.street.label")}
-                  error={errorText("addressLine")}
-                  large
-                >
-                  {(props) => (
-                    <Input
-                      {...props}
-                      type="text"
-                      autoComplete="street-address"
-                      value={values.addressLine}
-                      disabled={saving}
-                      placeholder={msg("Z24.place.street.placeholder")}
-                      onChange={(event) =>
-                        setValue("addressLine", event.target.value)
-                      }
-                    />
-                  )}
-                </Field>
-                <Field
-                  id="postalCode"
-                  label={msg("Z24.place.postalCode.label")}
-                  error={errorText("postalCode")}
-                  large
-                >
-                  {(props) => (
-                    <Input
-                      {...props}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="postal-code"
-                      value={values.postalCode}
-                      disabled={saving}
-                      placeholder={msg("Z24.place.postalCode.placeholder")}
-                      onChange={(event) =>
-                        setValue("postalCode", event.target.value)
-                      }
-                    />
-                  )}
-                </Field>
-                <Field
-                  id="city"
-                  label={msg("Z24.place.city.label")}
-                  error={errorText("city")}
-                  large
-                >
-                  {(props) => (
-                    <Input
-                      {...props}
-                      type="text"
-                      autoComplete="address-level2"
-                      value={values.city}
-                      disabled={saving}
-                      placeholder={msg("Z24.place.city.placeholder")}
-                      onChange={(event) => setValue("city", event.target.value)}
-                    />
-                  )}
-                </Field>
+              <div className="flex flex-col gap-4">
+                {group("place") ? (
+                  <SourcePill
+                    lang={lang}
+                    source={group("place")!.source}
+                    check={group("place")!.check}
+                    gap="-mb-2"
+                  />
+                ) : null}
+                <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-x-4">
+                  <Field
+                    id="placeName"
+                    label={msg("Z24.place.name.label")}
+                    hint={
+                      errors.placeName || correction
+                        ? undefined
+                        : msg("Z24.place.name.hint")
+                    }
+                    error={errorText("placeName")}
+                    large
+                  >
+                    {(props) => (
+                      <Input
+                        {...props}
+                        type="text"
+                        autoComplete="off"
+                        value={values.placeName}
+                        disabled={saving}
+                        placeholder={msg("Z24.place.name.placeholder")}
+                        onChange={(event) =>
+                          setValue("placeName", event.target.value)
+                        }
+                      />
+                    )}
+                  </Field>
+                  <Field
+                    id="addressLine"
+                    label={msg("Z24.place.street.label")}
+                    error={errorText("addressLine")}
+                    large
+                  >
+                    {(props) => (
+                      <Input
+                        {...props}
+                        type="text"
+                        autoComplete="street-address"
+                        value={values.addressLine}
+                        disabled={saving}
+                        placeholder={msg("Z24.place.street.placeholder")}
+                        onChange={(event) =>
+                          setValue("addressLine", event.target.value)
+                        }
+                      />
+                    )}
+                  </Field>
+                  <Field
+                    id="postalCode"
+                    label={msg("Z24.place.postalCode.label")}
+                    error={errorText("postalCode")}
+                    large
+                  >
+                    {(props) => (
+                      <Input
+                        {...props}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        value={values.postalCode}
+                        disabled={saving}
+                        placeholder={msg("Z24.place.postalCode.placeholder")}
+                        onChange={(event) =>
+                          setValue("postalCode", event.target.value)
+                        }
+                      />
+                    )}
+                  </Field>
+                  <Field
+                    id="city"
+                    label={msg("Z24.place.city.label")}
+                    error={errorText("city")}
+                    large
+                  >
+                    {(props) => (
+                      <Input
+                        {...props}
+                        type="text"
+                        autoComplete="address-level2"
+                        value={values.city}
+                        disabled={saving}
+                        placeholder={msg("Z24.place.city.placeholder")}
+                        onChange={(event) =>
+                          setValue("city", event.target.value)
+                        }
+                      />
+                    )}
+                  </Field>
+                </div>
+                {group("place")?.other ? (
+                  <GroupNote>{group("place")!.other}</GroupNote>
+                ) : null}
               </div>
             ) : null}
 
