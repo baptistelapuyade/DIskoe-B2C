@@ -1,5 +1,5 @@
-// The suggestions of a reading for the steps "date and time" and "price and
-// access" (Figma EVT-02d, 04e, 04e2). Like step 1 (`suggest.ts`) a suggestion
+// The suggestions of a reading for the steps "date and time", "place" and
+// "price and access" (Figma EVT-02d, 03d, 04e, 04e2). Like step 1 (`suggest.ts`) a suggestion
 // is shown in the fields but is not saved: only "Passt so" (or what the
 // organizer typed) reaches the draft.
 //
@@ -26,7 +26,7 @@ import {
   type GroupKey,
   type STEP_GROUPS,
 } from "./groups";
-import { localText, priceText } from "./result";
+import { localText, placeText, priceText } from "./result";
 
 export type { GroupKey };
 
@@ -125,6 +125,36 @@ export function stepSuggestions(
           : null,
       });
     }
+
+    return found;
+  }
+
+  if (step === "place") {
+    const place = fields.place;
+
+    if (place.state !== "provided") return found;
+
+    const value = place.value;
+    const alternative = place.alternatives[0];
+
+    found.push({
+      ...base(
+        "place",
+        place.alternatives.length > 0 ? "both" : place.source,
+        place.check,
+        place.evidence,
+        // A part the material does not give stays empty (UX-01).
+        {
+          placeName: value.name ?? "",
+          addressLine: value.addressLine ?? "",
+          postalCode: value.postalCode ?? "",
+          city: value.city ?? "",
+        },
+      ),
+      other: alternative
+        ? { source: alternative.source, text: placeText(alternative.value) }
+        : null,
+    });
 
     return found;
   }

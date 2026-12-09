@@ -1424,6 +1424,7 @@ export const de = {
     "Bestätigt ist erst, was du mit „Passt so“ übernimmst.",
   "Z37.suggest.next.time": "Passt so, weiter zu Datum und Uhrzeit",
   "Z37.suggest.next.place": "Passt so, weiter zum Ort",
+  "Z37.suggest.next.price": "Passt so, weiter zu Preis und Zugang",
   "Z37.suggest.next.image": "Passt so, weiter zum Eventbild",
   "Z37.time.end.open.flyer":
     "Auf dem Flyer steht, dass das Ende offen ist. Wir haben kein Ende eingetragen.",

@@ -52,17 +52,23 @@ export default async function EditEventStepPage({
   const { form } = view;
 
   // An event made from a reading goes on checking its suggestions in the steps
-  // "date and time" and "price and access" (Figma EVT-02d, 04e). A suggestion
+  // "date and time", "place" and "price and access" (Figma EVT-02d, 03d, 04e). A suggestion
   // is offered for a group of fields only while the draft holds nothing of it
   // yet; once the group is saved it is the organizer's.
   const run =
-    current === "time" || current === "price" || current === "image"
+    current === "time" ||
+    current === "place" ||
+    current === "price" ||
+    current === "image"
       ? await loadCaptureRunForEvent(await createClient(), eventId)
       : null;
   const suggested: StepInput = {};
   let capture: React.ComponentProps<typeof EventStepScreen>["capture"];
 
-  if (run && (current === "time" || current === "price")) {
+  if (
+    run &&
+    (current === "time" || current === "place" || current === "price")
+  ) {
     const entries = run.result
       ? pendingSuggestions(stepSuggestions(lang, current, run.result), form)
       : [];

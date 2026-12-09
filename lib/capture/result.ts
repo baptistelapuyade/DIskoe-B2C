@@ -6,6 +6,7 @@
 import type {
   CaptureResult,
   FieldName,
+  PlaceValue,
   PriceValue,
   Suggestion,
   SuggestionSource,
@@ -166,6 +167,17 @@ export function priceText(lang: Lang, value: PriceValue): string {
   );
 }
 
+// "Club Nebenraum, Hinterhof 4, 10115 Berlin": the parts that were read.
+export function placeText(place: PlaceValue): string {
+  const town = [place.postalCode, place.city]
+    .filter((part): part is string => Boolean(part))
+    .join(" ");
+
+  return [place.name, place.addressLine, town]
+    .filter((part): part is string => Boolean(part))
+    .join(", ");
+}
+
 function render(
   lang: Lang,
   key: Exclude<ResultRowKey, "description" | "atmosphere">,
@@ -180,21 +192,8 @@ function render(
     case "start":
     case "end":
       return localText(lang, value as { date: string; time: string | null });
-    case "place": {
-      const place = value as {
-        name: string | null;
-        addressLine: string | null;
-        postalCode: string | null;
-        city: string | null;
-      };
-      const town = [place.postalCode, place.city]
-        .filter((part): part is string => Boolean(part))
-        .join(" ");
-
-      return [place.name, place.addressLine, town]
-        .filter((part): part is string => Boolean(part))
-        .join(", ");
-    }
+    case "place":
+      return placeText(value as PlaceValue);
     case "price":
       return priceText(lang, value as PriceValue);
     case "access": {

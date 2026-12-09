@@ -1378,6 +1378,7 @@ export const en: Record<MessageId, string> = {
     "Only what you accept with “Looks good” is confirmed.",
   "Z37.suggest.next.time": "Looks good, on to date and time",
   "Z37.suggest.next.place": "Looks good, on to the place",
+  "Z37.suggest.next.price": "Looks good, on to price and access",
   "Z37.suggest.next.image": "Looks good, on to the event image",
   "Z37.time.end.open.flyer":
     "The flyer says the end is open. We left the end empty.",
