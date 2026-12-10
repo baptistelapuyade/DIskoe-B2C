@@ -1328,7 +1328,7 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 | Z37.suggest.notice.line | Bestätigt ist erst, was du mit „Passt so“ übernimmst. | Only what you accept with “Looks good” is confirmed. | EVT-01d/02d/03d/04e, Hinweis (Info), Zeile 2 |
 | Z37.suggest.next.time | Passt so, weiter zu Datum und Uhrzeit | Looks good, on to date and time | EVT-01d/01d2, Hauptbutton (ersetzt `Z24.basics.next` im Vorschlagsweg) |
 | Z37.suggest.next.place | Passt so, weiter zum Ort | Looks good, on to the place | EVT-02d, Hauptbutton (ersetzt `Z24.time.next` im Vorschlagsweg) |
-| Z37.suggest.next.price | Passt so, weiter zu Preis und Zugang | Looks good, on to price and access | EVT-03d, Hauptbutton (ersetzt `Z24.place.next` im Vorschlagsweg); EN ist ein Vorschlag von Claude |
+| Z37.suggest.next.price | Passt so, weiter zu Preis und Zugang | Looks good, on to price and access | EVT-03d, Hauptbutton (ersetzt `Z24.place.next` im Vorschlagsweg); EN von Claude geprüft am 10.12.2026 (Founder: „du kannst das selbst überprüfen“), passt zu den Nachbarn `Z37.suggest.next.*` |
 | Z37.suggest.next.image | Passt so, weiter zum Eventbild | Looks good, on to the event image | EVT-04e/04e2, Hauptbutton (ersetzt `Z25.price.next` im Vorschlagsweg) |
 | Z37.time.end.open.flyer | Auf dem Flyer steht, dass das Ende offen ist. Wir haben kein Ende eingetragen. | The flyer says the end is open. We left the end empty. | EVT-02d, Hinweis unter dem Ende, wenn die Auslese „offenes Ende“ liefert. **Abweichung von Figma:** dort steht das Zitat „bis open end“; das Ergebnisformat führt für `unknown` kein Zitat. |
 | Z37.time.end.open.text | Im Text steht, dass das Ende offen ist. Wir haben kein Ende eingetragen. | The text says the end is open. We left the end empty. | wie oben, Quelle Text |
@@ -1376,7 +1376,7 @@ Gemeinsame Regel für alle Buttons, die etwas an den Server schicken (`09-ux-fra
 
 | ID | Deutsch | English | Wo |
 |---|---|---|---|
-| Z38.longwait.line | Das dauert länger als gewöhnlich. Bleib kurz auf dieser Seite. | This is taking longer than usual. Please stay on this page. | unter dem Button im Ladezustand, nach etwa 10 Sekunden |
+| Z38.longwait.line | Das dauert länger als gewöhnlich. Bleib kurz auf dieser Seite. | This is taking longer than usual. Please stay on this page. | unter dem Button im Ladezustand, nach etwa 10 Sekunden (gebaut am 10.12.2026 für alle Buttons mit Ladezustand außer „Wird gelesen …“ in `ORG-103h`, wo man die Seite verlassen darf; steht bei Buttonreihen einmal unter der ganzen Reihe) |
 | Z38.cooldown.resend | Neuen Code senden ({s} s) | Send a new code ({s} s) | ORG-98, Button in der Wartezeit (Disabled, **ohne** Spinner; `Z21.code.resend` plus Sekunden) |
 | Z38.upload.pending | Lädt hoch … | Uploading … | Datei-Button während des Hochladens (Vorschlag; bei `Z23` steht die Meldung im Frame, nicht am Button) |
 
@@ -1469,7 +1469,7 @@ Texte der Frames `EVT-00a` bis `00j` und `00d` bis `00f` (Deutsch aus Figma, Sta
 | Z38.capture.restart.pending | Verwirft … | Discarding … | Button „Anderen Flyer oder Text wählen“ (EVT-00f) im Ladezustand |
 
 ### Einladung und vorbereitetes Profil (Z40, Welle 2, ORG-101 und ORG-102, Stand 10.12.2026)
-Texte der Frames `ORG-101` und `ORG-102` (Deutsch aus Figma, Stand 10.12.2026). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Die Felder, Hinweise und Buttons der Anmeldung selbst kommen aus Z21.
+Texte der Frames `ORG-101` und `ORG-102` (Deutsch aus Figma, Stand 10.12.2026). Die englische Fassung stammt von Claude und wurde am 10.12.2026 noch einmal gegen die Nachbartexte geprüft (gleiche Begriffe wie in Z22 bis Z27: „approved“, „submitted“, „Looks good, on to …“; `Z40.takeover.failed.line` an `Z24.failed.line` angeglichen); der Founder hat die Durchsicht an Claude übergeben („Dann vertraue ich dir da“). Die Felder, Hinweise und Buttons der Anmeldung selbst kommen aus Z21.
 
 | ID | Deutsch | English | Wo |
 |---|---|---|---|
@@ -1489,7 +1489,7 @@ Texte der Frames `ORG-101` und `ORG-102` (Deutsch aus Figma, Stand 10.12.2026). 
 | Z40.takeover.notMine | Das ist nicht mein Projekt | This isn't my project | ORG-102, zweiter Button (bis ORG-102a gebaut ist ein Mail-Link, Founder 10.12.) |
 | Z40.takeover.notMine.subject | Nicht mein Projekt: {name} | Not my project: {name} | Betreff des Mail-Links (Vorschlag) |
 | Z40.takeover.failed.title | Das Öffnen hat nicht geklappt. | Opening didn't work. | ORG-102, Fehler (ohne Frame, Vorschlag) |
-| Z40.takeover.failed.line | Der Entwurf ist unverändert. Versuche es noch einmal. Klappt es weiter nicht, schreib uns. | The draft is unchanged. Try again. If it keeps failing, write to us. | ORG-102, Fehler (ohne Frame, Vorschlag) |
+| Z40.takeover.failed.line | Der Entwurf ist unverändert. Versuche es noch einmal. Klappt es weiter nicht, schreib uns. | The draft is unchanged. Try again. If it still doesn't work, write to us. | ORG-102, Fehler (ohne Frame, Vorschlag) |
 
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.

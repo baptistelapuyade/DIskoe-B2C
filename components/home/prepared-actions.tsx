@@ -7,6 +7,7 @@ import {
   type AcceptState,
 } from "@/app/(organizer)/organizer/prepared/actions";
 import { Button, buttonClass } from "@/components/ui/button";
+import { LongWaitHint } from "@/components/ui/long-wait-hint";
 import { Notice } from "@/components/ui/notice";
 import { t, type Lang } from "@/lib/i18n";
 
@@ -37,7 +38,7 @@ export function PreparedActions({
           {t(lang, "Z40.takeover.failed.line")}
         </Notice>
       ) : null}
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-start">
         <form action={action} className="md:w-auto">
           <input type="hidden" name="profileId" value={profileId} />
           <Button
@@ -58,6 +59,7 @@ export function PreparedActions({
           {t(lang, "Z40.takeover.notMine")}
         </a>
       </div>
+      <LongWaitHint active={pending} text={t(lang, "Z38.longwait.line")} />
     </div>
   );
 }

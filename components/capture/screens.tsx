@@ -1,4 +1,5 @@
 import { SubmitButton } from "@/components/capture/submit-button";
+import { LongWaitScope } from "@/components/ui/long-wait-hint";
 import { ReadingRefresh } from "@/components/capture/reading-refresh";
 import { StepShell } from "@/components/profile/step-shell";
 import { LinkButton, Spinner, buttonClass } from "@/components/ui/button";
@@ -206,9 +207,11 @@ export function CaptureReadingScreen({
           {t(lang, "Z37.read.manual.hint")}
         </p>
       </div>
-      <div className="flex">
-        <ManualForm lang={lang} run={run} profileId={profileId} />
-      </div>
+      <LongWaitScope text={t(lang, "Z38.longwait.line")}>
+        <div className="flex">
+          <ManualForm lang={lang} run={run} profileId={profileId} />
+        </div>
+      </LongWaitScope>
     </StepShell>
   );
 }
@@ -300,17 +303,19 @@ export function CaptureFailedScreen({
         {t(lang, "Z39.read.failed.notice.line")}
       </Notice>
       <MaterialCards lang={lang} run={run} />
-      <div className="flex flex-col gap-3 md:flex-row">
-        <RunForm
-          action={retryCapture}
-          run={run}
-          profileId={profileId}
-          label={t(lang, "Z37.homestate.read.failed.retry")}
-          pendingLabel={t(lang, "Z38.capture.retry.pending")}
-          variant="primaryLg"
-        />
-        <ManualForm lang={lang} run={run} profileId={profileId} />
-      </div>
+      <LongWaitScope text={t(lang, "Z38.longwait.line")}>
+        <div className="flex flex-col gap-3 md:flex-row md:items-start">
+          <RunForm
+            action={retryCapture}
+            run={run}
+            profileId={profileId}
+            label={t(lang, "Z37.homestate.read.failed.retry")}
+            pendingLabel={t(lang, "Z38.capture.retry.pending")}
+            variant="primaryLg"
+          />
+          <ManualForm lang={lang} run={run} profileId={profileId} />
+        </div>
+      </LongWaitScope>
     </StepShell>
   );
 }
@@ -341,17 +346,19 @@ export function CaptureEmptyScreen({
         {t(lang, "Z39.read.empty.notice.line")}
       </Notice>
       <MaterialCards lang={lang} run={run} />
-      <div className="flex flex-col gap-3 md:flex-row">
-        <RunForm
-          action={restartInput}
-          run={run}
-          profileId={profileId}
-          label={t(lang, "Z39.read.empty.restart")}
-          pendingLabel={t(lang, "Z38.capture.restart.pending")}
-          variant="primaryLg"
-        />
-        <ManualForm lang={lang} run={run} profileId={profileId} />
-      </div>
+      <LongWaitScope text={t(lang, "Z38.longwait.line")}>
+        <div className="flex flex-col gap-3 md:flex-row md:items-start">
+          <RunForm
+            action={restartInput}
+            run={run}
+            profileId={profileId}
+            label={t(lang, "Z39.read.empty.restart")}
+            pendingLabel={t(lang, "Z38.capture.restart.pending")}
+            variant="primaryLg"
+          />
+          <ManualForm lang={lang} run={run} profileId={profileId} />
+        </div>
+      </LongWaitScope>
     </StepShell>
   );
 }
@@ -445,23 +452,25 @@ export function CaptureResultScreen({
           ))}
         </ul>
       </section>
-      <div className="flex flex-col gap-3 md:flex-row">
-        <LinkButton
-          href={`${NEW}/suggestions?profile=${profileId}`}
-          variant="primaryLg"
-          className="w-full md:w-auto"
-        >
-          {t(lang, "Z37.result.action.review")}
-        </LinkButton>
-        <RunForm
-          action={restartInput}
-          run={run}
-          profileId={profileId}
-          label={t(lang, "Z37.result.action.change")}
-          pendingLabel={t(lang, "Z38.capture.restart.pending")}
-          variant="ghostLg"
-        />
-      </div>
+      <LongWaitScope text={t(lang, "Z38.longwait.line")}>
+        <div className="flex flex-col gap-3 md:flex-row md:items-start">
+          <LinkButton
+            href={`${NEW}/suggestions?profile=${profileId}`}
+            variant="primaryLg"
+            className="w-full md:w-auto"
+          >
+            {t(lang, "Z37.result.action.review")}
+          </LinkButton>
+          <RunForm
+            action={restartInput}
+            run={run}
+            profileId={profileId}
+            label={t(lang, "Z37.result.action.change")}
+            pendingLabel={t(lang, "Z38.capture.restart.pending")}
+            variant="ghostLg"
+          />
+        </div>
+      </LongWaitScope>
     </StepShell>
   );
 }

@@ -3,6 +3,7 @@
 import { useFormStatus } from "react-dom";
 
 import { Button, type ButtonVariant } from "@/components/ui/button";
+import { useReportBusy } from "@/components/ui/long-wait-hint";
 
 // Submit button of a form that posts to a server action (UX-27): at the click
 // it shows spinner plus the loading text and locks. Each button sits in its own
@@ -19,6 +20,7 @@ export function SubmitButton({
   className?: string;
 }) {
   const { pending } = useFormStatus();
+  useReportBusy(pending);
 
   return (
     <Button

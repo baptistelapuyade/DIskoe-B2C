@@ -23,6 +23,7 @@ import { AtmosphereChip } from "@/components/ui/chip";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { LongWaitHint } from "@/components/ui/long-wait-hint";
 import { Notice } from "@/components/ui/notice";
 import {
   Select,
@@ -1700,6 +1701,10 @@ export function EventStepScreen({
                               ? msg("Z25.image.flyer.using")
                               : msg("Z25.image.flyer.use")}
                           </Button>
+                          <LongWaitHint
+                            active={flyerBusyId === flyer.assetId}
+                            text={msg("Z38.longwait.line")}
+                          />
                         </div>
                         {flyerError?.assetId === flyer.assetId ? (
                           <UploadNotice lang={lang} error={flyerError} />

@@ -5,7 +5,9 @@ import { useActionState, useState } from "react";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Field, SelectWrap, selectClass } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { LongWaitHint } from "@/components/ui/long-wait-hint";
 import { Notice } from "@/components/ui/notice";
+import { t } from "@/lib/i18n";
 import type { AssignableProfile } from "@/lib/profile/assignments";
 
 import { InviteLink } from "./invite-link";
@@ -147,6 +149,7 @@ export function AssignPanel({ profiles }: { profiles: AssignableProfile[] }) {
               </LinkButton>
             )}
           </div>
+          <LongWaitHint active={pending} text={t("de", "Z38.longwait.line")} />
         </>
       )}
     </form>
