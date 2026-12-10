@@ -354,7 +354,7 @@ export function valuesToRow(
       kind: route.kind,
       ...(route.url ? { url: route.url } : {}),
       ...(route.availability ? { availability: route.availability } : {}),
-    })) as Json,
+    })) as NonNullable<Json>,
     atmosphere_state: values.atmosphere.state,
     atmosphere_tags: atmosphere?.tags ?? [],
     atmosphere_description: atmosphere?.description ?? null,
