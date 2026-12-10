@@ -85,4 +85,18 @@ describe("pickAssignable", () => {
       { id: "2", name: "ohne-name" },
     ]);
   });
+
+  it("offers a profile that waits for its first sign-in again, marked as renewal", () => {
+    expect(
+      pickAssignable({
+        profiles,
+        assignedIds: new Set(["3"]),
+        pendingIds: new Set(["1"]),
+        blockedIds: new Set(["4"]),
+      }),
+    ).toEqual([
+      { id: "1", name: "Freie Areale", renewal: true },
+      { id: "2", name: "ohne-name" },
+    ]);
+  });
 });

@@ -1595,6 +1595,27 @@ export const de = {
     "Probiere einen anderen Flyer oder Text, oder trage das Event von Hand ein.",
   "Z39.read.empty.restart": "Anderen Flyer oder Text wählen",
   "Z39.material.view": "Ansehen",
+  "Z40.invite.eyebrow": "Einladung",
+  "Z40.invite.title": "Dein Profil „{name}“ wartet auf dich",
+  "Z40.invite.lead":
+    "DISKOE hat einen Entwurf für dich vorbereitet. Melde dich mit einem Code an, dann prüfst du ihn und ergänzt, was fehlt. Der Entwurf bleibt privat, bis du ihn eingereicht hast und DISKOE ihn freigegeben hat.",
+  "Z40.takeover.status": "Privater Entwurf · von DISKOE vorbereitet",
+  "Z40.takeover.title": "Das haben wir für dich vorbereitet",
+  "Z40.takeover.lead":
+    "Diese Angaben hat DISKOE aus öffentlich zugänglichen Flyern und Profilen zusammengestellt. Sie sind ein Vorschlag und noch nicht von dir bestätigt. Prüfe sie, ändere, was nicht stimmt, und ergänze, was fehlt. Öffentlich wird nichts, bevor du Profil und erstes Event eingereicht hast und DISKOE beides freigegeben hat.",
+  "Z40.takeover.pill": "Vorschlag von DISKOE",
+  "Z40.takeover.intro.label": "Kurzvorstellung",
+  "Z40.takeover.source.label": "Quelle der Angaben",
+  "Z40.takeover.source.value": "Öffentlich zugängliche Flyer und Profile",
+  "Z40.takeover.notYours":
+    "Das ist nicht dein Projekt? Dann sag uns kurz Bescheid, wir löschen den Entwurf.",
+  "Z40.takeover.accept": "Profil prüfen und ergänzen",
+  "Z40.takeover.accept.pending": "Öffnet …",
+  "Z40.takeover.notMine": "Das ist nicht mein Projekt",
+  "Z40.takeover.notMine.subject": "Nicht mein Projekt: {name}",
+  "Z40.takeover.failed.title": "Das Öffnen hat nicht geklappt.",
+  "Z40.takeover.failed.line":
+    "Der Entwurf ist unverändert. Versuche es noch einmal. Klappt es weiter nicht, schreib uns.",
 } as const;
 
 export type MessageId = keyof typeof de;
