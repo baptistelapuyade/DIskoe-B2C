@@ -23,12 +23,21 @@ export default async function InternalLayout({
       {isFounder ? (
         <header className="border-border border-b">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-            <nav aria-label="Intern" className="flex items-center gap-6">
+            <nav
+              aria-label="Intern"
+              className="flex flex-wrap items-center gap-x-6 gap-y-2"
+            >
               <span className="text-sm font-medium tracking-[0.16em] uppercase">
                 DISKOE Intern
               </span>
               <Link href="/internal/approvals" className="text-sm font-medium">
                 Prüfung
+              </Link>
+              <Link
+                href="/internal/assignments"
+                className="text-sm font-medium"
+              >
+                Anmeldungen
               </Link>
               <Link href="/organizer" className="text-muted-foreground text-sm">
                 Organizer-Ansicht

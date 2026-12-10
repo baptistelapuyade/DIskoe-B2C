@@ -7,6 +7,7 @@
 // change_profile_slug) and 20261117130000 (public_profiles.profile_image_crop) were added by hand and match the migration.
 // The capture tables, the four owner functions (create, discard, link, retry) of 20261202100000_capture_runs.sql and the enum
 // capture_status were added by hand (Welle 2) and match the migration.
+// The table profile_assignments and the four functions of 20261209100000_profile_assignments.sql were added by hand (Welle 2) and match the migration.
 // Regenerate after every schema change (see docs/STATUS.md).
 //
 // Caution: these types describe table columns, not column privileges. Clients
@@ -473,6 +474,48 @@ export type Database = {
           },
         ]
       }
+      profile_assignments: {
+        Row: {
+          accepted_at: string | null
+          assigned_at: string
+          assigned_by: string
+          claimed_at: string | null
+          claimed_by: string | null
+          email: string
+          id: string
+          profile_id: string
+          status: string
+          token_expires_at: string | null
+          token_hash: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          assigned_at?: string
+          assigned_by: string
+          claimed_at?: string | null
+          claimed_by?: string | null
+          email: string
+          id?: string
+          profile_id: string
+          status?: string
+          token_expires_at?: string | null
+          token_hash?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          assigned_at?: string
+          assigned_by?: string
+          claimed_at?: string | null
+          claimed_by?: string | null
+          email?: string
+          id?: string
+          profile_id?: string
+          status?: string
+          token_expires_at?: string | null
+          token_hash?: string | null
+        }
+        Relationships: []
+      }
       profile_mails: {
         Row: {
           attempts: number
@@ -896,6 +939,22 @@ export type Database = {
       }
     }
     Functions: {
+      accept_prepared_profile: {
+        Args: { p_profile_id: string }
+        Returns: undefined
+      }
+      assign_profile_to_email: {
+        Args: { p_email: string; p_profile_id: string }
+        Returns: string
+      }
+      claim_prepared_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      invitation_preview: {
+        Args: { p_token: string }
+        Returns: string
+      }
       auth_code_clear: {
         Args: { p_key: string }
         Returns: undefined

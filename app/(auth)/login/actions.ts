@@ -9,6 +9,7 @@ import {
   lockedUntil,
   recordWrongCode,
 } from "@/lib/auth/attempts";
+import { claimPreparedProfiles } from "@/lib/auth/claim";
 import { normalizeEmail, normalizeOtp } from "@/lib/auth/input";
 import { getRequestOrigin } from "@/lib/auth/origin";
 import { safeNextPath } from "@/lib/auth/guards";
@@ -98,5 +99,6 @@ export async function verifyCode(
   }
 
   await clearAttempts(supabase, key);
+  await claimPreparedProfiles(supabase);
   redirect(safeNextPath(formData.get("next")?.toString()));
 }
