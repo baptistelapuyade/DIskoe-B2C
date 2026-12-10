@@ -30,19 +30,31 @@ export function InviteFlow({ lang }: { lang: Lang }) {
   const [name, setName] = useState<Preview>(undefined);
 
   useEffect(() => {
-    const token = readInviteToken(window.location.hash);
-    if (!token) {
-      setName(null);
-      return;
+    let current = true;
+
+    // Read the link now and whenever only the part after "#" changes (the
+    // same page opened with another link does not reload).
+    function read() {
+      const token = readInviteToken(window.location.hash);
+      if (!token) {
+        setName(null);
+        return;
+      }
+
+      setName(undefined);
+      askForName(token).then((result) => {
+        if (current && readInviteToken(window.location.hash) === token) {
+          setName(result);
+        }
+      });
     }
 
-    let current = true;
-    askForName(token).then((result) => {
-      if (current) setName(result);
-    });
+    read();
+    window.addEventListener("hashchange", read);
 
     return () => {
       current = false;
+      window.removeEventListener("hashchange", read);
     };
   }, []);
 

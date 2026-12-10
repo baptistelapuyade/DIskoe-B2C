@@ -37,16 +37,24 @@ export function PreparedActions({
           {t(lang, "Z40.takeover.failed.line")}
         </Notice>
       ) : null}
-      <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap">
-        <form action={action}>
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
+        <form action={action} className="md:w-auto">
           <input type="hidden" name="profileId" value={profileId} />
-          <Button type="submit" variant="primaryLg" loading={pending}>
+          <Button
+            type="submit"
+            variant="primaryLg"
+            loading={pending}
+            className="w-full md:w-auto"
+          >
             {pending
               ? t(lang, "Z40.takeover.accept.pending")
               : t(lang, "Z40.takeover.accept")}
           </Button>
         </form>
-        <a href={notMineHref} className={buttonClass("secondary")}>
+        <a
+          href={notMineHref}
+          className={buttonClass("secondary", "w-full md:w-auto")}
+        >
           {t(lang, "Z40.takeover.notMine")}
         </a>
       </div>

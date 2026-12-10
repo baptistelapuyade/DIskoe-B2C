@@ -283,6 +283,7 @@ function Flow({
           <Button
             type="submit"
             variant="primaryLg"
+            className="w-full md:w-auto"
             disabled={requestPending}
             aria-busy={requestPending}
           >

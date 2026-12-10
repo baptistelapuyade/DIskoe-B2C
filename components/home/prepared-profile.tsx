@@ -1,4 +1,3 @@
-import { Pill } from "@/components/ui/pill";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { t, type Lang } from "@/lib/i18n";
 import { notMineMailto, type PreparedProfile } from "@/lib/profile/prepared";
@@ -20,13 +19,19 @@ export function PreparedProfileScreen({
   return (
     <main
       data-surface="accent"
-      className="mx-auto flex w-full max-w-[1128px] flex-col gap-8 px-4 pt-6 pb-10 md:px-12 md:pt-8 md:pb-12"
+      className="mx-auto flex w-full max-w-[1128px] flex-col gap-8 px-6 pt-6 pb-10 md:px-12 md:pt-8 md:pb-8"
     >
       <header className="flex flex-col gap-3">
-        <div>
-          <Pill tone="neutral">{t(lang, "Z40.takeover.status")}</Pill>
-        </div>
-        <h1 className="text-2xl leading-[30px] font-bold md:text-[32px] md:leading-[38px]">
+        {/* The Figma status has the colour of the page as its fill, so on the
+            grey start surface it reads as a dot and a line of text. */}
+        <p className="bg-accent inline-flex min-h-8 w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm leading-5 font-medium">
+          <span
+            aria-hidden="true"
+            className="bg-foreground size-2 shrink-0 rounded-full"
+          />
+          {t(lang, "Z40.takeover.status")}
+        </p>
+        <h1 className="text-2xl leading-[30px] font-medium md:text-[32px] md:leading-[38px] md:font-bold">
           {t(lang, "Z40.takeover.title")}
         </h1>
         <p className="text-muted-foreground max-w-[680px] text-base leading-6">
@@ -59,9 +64,7 @@ export function PreparedProfileScreen({
               <dt className="text-muted-foreground text-sm leading-5">
                 {t(lang, "Z40.takeover.intro.label")}
               </dt>
-              <dd className="text-xl leading-[30px] md:text-2xl">
-                {prepared.shortIntro}
-              </dd>
+              <dd className="text-2xl leading-[30px]">{prepared.shortIntro}</dd>
             </div>
           ) : null}
           <div className="flex flex-col gap-1">
