@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import type { AssignableProfile } from "@/lib/profile/assignments";
 
+import { InviteLink } from "./invite-link";
+
 import { assignProfile, type AssignState } from "../actions";
 
 const initial: AssignState = { status: "idle" };
@@ -40,9 +42,10 @@ export function AssignPanel({ profiles }: { profiles: AssignableProfile[] }) {
           tone="success"
           title={`${state.profileName} ist ${state.maskedEmail} zugeordnet.`}
         >
-          Es ging keine Mail raus. Der Organizer meldet sich mit seiner Adresse
-          an und sieht sein Profil.
+          Es ging keine Mail raus. Schick dem Organizer den Link unten selbst.
+          Er meldet sich mit genau dieser Adresse an und sieht sein Profil.
         </Notice>
+        <InviteLink url={state.inviteUrl} />
         <div>
           <LinkButton href="/internal/assignments" variant="primary">
             Zur Anmeldeliste
@@ -98,7 +101,9 @@ export function AssignPanel({ profiles }: { profiles: AssignableProfile[] }) {
                   </option>
                   {profiles.map((profile) => (
                     <option key={profile.id} value={profile.id}>
-                      {profile.name}
+                      {profile.renewal
+                        ? `${profile.name} · wartet auf Anmeldung (neuer Link)`
+                        : profile.name}
                     </option>
                   ))}
                 </select>

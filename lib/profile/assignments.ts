@@ -17,7 +17,13 @@ export type AssignmentRow = {
   status: AssignmentStatus;
 };
 
-export type AssignableProfile = { id: string; name: string };
+// renewal: the profile waits for its first sign-in and is assigned again to
+// get a new link (or a corrected address); the old link stops working.
+export type AssignableProfile = {
+  id: string;
+  name: string;
+  renewal?: true;
+};
 
 // "hi***@areale.example": two characters of the local part, or one when the
 // part is short, so that a short address is not shown in full.
@@ -61,10 +67,11 @@ function toStatus(value: string): AssignmentStatus | null {
     : null;
 }
 
-// Profiles of the founder that can be assigned: not yet assigned, not
-// submitted or published, without an event and without an image. The database
-// refuses the others as well; this keeps the list free of choices that cannot
-// work.
+// Profiles of the founder that can be assigned: not yet taken over, not
+// submitted or published, without an event and without an image. One that
+// waits for its first sign-in is offered again (new link, corrected address).
+// The database refuses the others as well; this keeps the list free of
+// choices that cannot work.
 export function pickAssignable(input: {
   profiles: {
     id: string;
@@ -73,7 +80,10 @@ export function pickAssignable(input: {
     publicationState: string;
     approved: boolean;
   }[];
+  // Taken over by the organizer (claimed or accepted): never offered again.
   assignedIds: ReadonlySet<string>;
+  // Assigned, nobody signed in yet.
+  pendingIds?: ReadonlySet<string>;
   blockedIds: ReadonlySet<string>;
 }): AssignableProfile[] {
   return input.profiles
@@ -87,6 +97,7 @@ export function pickAssignable(input: {
     .map((profile) => ({
       id: profile.id,
       name: profile.name?.trim() || profile.slug,
+      ...(input.pendingIds?.has(profile.id) ? { renewal: true as const } : {}),
     }));
 }
 
@@ -100,7 +111,7 @@ export async function loadAssignableProfiles(
         "id, slug, publication_state, first_approved_revision_id, draft_name",
       )
       .order("slug"),
-    supabase.from("profile_assignments").select("profile_id"),
+    supabase.from("profile_assignments").select("profile_id, status"),
   ]);
 
   if (mine.error || assigned.error) {
@@ -149,7 +160,16 @@ export async function loadAssignableProfiles(
           ]
         : [],
     ),
-    assignedIds: new Set((assigned.data ?? []).map((row) => row.profile_id)),
+    assignedIds: new Set(
+      (assigned.data ?? [])
+        .filter((row) => row.status !== "pending")
+        .map((row) => row.profile_id),
+    ),
+    pendingIds: new Set(
+      (assigned.data ?? [])
+        .filter((row) => row.status === "pending")
+        .map((row) => row.profile_id),
+    ),
     blockedIds: blocked,
   });
 }

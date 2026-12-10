@@ -29,6 +29,7 @@ const LEGACY: Record<string, string> = {
   "app/(internal)/internal/assignments/page.tsx": "founder area",
   "app/(internal)/internal/assignments/actions.ts": "founder area",
   "app/(internal)/internal/assignments/new/assign-panel.tsx": "founder area",
+  "app/(internal)/internal/assignments/new/invite-link.tsx": "founder area",
   // Legal texts: German is the authoritative version, English follows.
   "lib/legal/texts.ts": "legal texts",
   // Domain helpers with German messages, moved with the screens that use them.

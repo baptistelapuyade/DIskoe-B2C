@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 
 import { normalizeEmail } from "@/lib/auth/input";
+import { inviteUrl } from "@/lib/auth/invite-token";
+import { getRequestOrigin } from "@/lib/auth/origin";
 import { requireFounder } from "@/lib/auth/server";
 import { maskEmail } from "@/lib/profile/assignments";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +15,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // State of the assignment form (FDB-07b/c, internal area, German only). It
 // carries the entered values back after an error (nothing is lost) and, after
 // success, only the shortened address: the full address never travels back and
-// never appears in a URL.
+// never appears in a URL. The invitation link (with the token after "#") is
+// returned once, to the founder who copies it; it is never stored or logged.
 export type AssignState =
   | { status: "idle" }
   | {
@@ -22,7 +26,12 @@ export type AssignState =
       profileId: string;
       email: string;
     }
-  | { status: "assigned"; profileName: string; maskedEmail: string };
+  | {
+      status: "assigned";
+      profileName: string;
+      maskedEmail: string;
+      inviteUrl: string;
+    };
 
 export async function assignProfile(
   _previous: AssignState,
@@ -49,8 +58,7 @@ export async function assignProfile(
   }
 
   const supabase = await createClient();
-  // The invitation token in the result is not used in this step.
-  const { error } = await supabase.rpc("assign_profile_to_email", {
+  const { data: token, error } = await supabase.rpc("assign_profile_to_email", {
     p_profile_id: profileId,
     p_email: email,
   });
@@ -87,6 +95,14 @@ export async function assignProfile(
     }
   }
 
+  if (typeof token !== "string" || token === "") {
+    return {
+      ...back,
+      field: "form",
+      message: "Das hat leider nicht geklappt. Bitte versuche es noch einmal.",
+    };
+  }
+
   const { data } = await supabase
     .from("my_profiles")
     .select("slug, draft_name")
@@ -99,5 +115,6 @@ export async function assignProfile(
     status: "assigned",
     profileName: data?.draft_name?.trim() || data?.slug || "Das Profil",
     maskedEmail: maskEmail(email),
+    inviteUrl: inviteUrl(getRequestOrigin(await headers()), token),
   };
 }

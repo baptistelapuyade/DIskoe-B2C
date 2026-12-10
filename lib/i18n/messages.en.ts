@@ -1539,4 +1539,25 @@ export const en: Record<MessageId, string> = {
     "Try another flyer or text, or enter the event by hand.",
   "Z39.read.empty.restart": "Choose another flyer or text",
   "Z39.material.view": "View",
+  "Z40.invite.eyebrow": "Invitation",
+  "Z40.invite.title": "Your profile “{name}” is waiting for you",
+  "Z40.invite.lead":
+    "DISKOE has prepared a draft for you. Sign in with a code, then check it and add what's missing. The draft stays private until you have submitted it and DISKOE has approved it.",
+  "Z40.takeover.status": "Private draft · prepared by DISKOE",
+  "Z40.takeover.title": "Here is what we prepared for you",
+  "Z40.takeover.lead":
+    "DISKOE put these details together from publicly available flyers and profiles. They are a suggestion and not yet confirmed by you. Check them, change what's wrong and add what's missing. Nothing becomes public before you have submitted your profile and first event and DISKOE has approved both.",
+  "Z40.takeover.pill": "Suggested by DISKOE",
+  "Z40.takeover.intro.label": "Short intro",
+  "Z40.takeover.source.label": "Source of the details",
+  "Z40.takeover.source.value": "Publicly available flyers and profiles",
+  "Z40.takeover.notYours":
+    "Not your project? Let us know and we'll delete the draft.",
+  "Z40.takeover.accept": "Check and complete profile",
+  "Z40.takeover.accept.pending": "Opening …",
+  "Z40.takeover.notMine": "This isn't my project",
+  "Z40.takeover.notMine.subject": "Not my project: {name}",
+  "Z40.takeover.failed.title": "Opening didn't work.",
+  "Z40.takeover.failed.line":
+    "The draft is unchanged. Try again. If it keeps failing, write to us.",
 };

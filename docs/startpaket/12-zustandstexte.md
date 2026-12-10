@@ -1468,6 +1468,29 @@ Texte der Frames `EVT-00a` bis `00j` und `00d` bis `00f` (Deutsch aus Figma, Sta
 | Z38.capture.manual.pending | Legt an … | Creating … | Button „Event von Hand anlegen“ (EVT-00d bis 00f, ORG-103h2/103j) im Ladezustand; bricht das Auslesen ab |
 | Z38.capture.restart.pending | Verwirft … | Discarding … | Button „Anderen Flyer oder Text wählen“ (EVT-00f) im Ladezustand |
 
+### Einladung und vorbereitetes Profil (Z40, Welle 2, ORG-101 und ORG-102, Stand 10.12.2026)
+Texte der Frames `ORG-101` und `ORG-102` (Deutsch aus Figma, Stand 10.12.2026). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Die Felder, Hinweise und Buttons der Anmeldung selbst kommen aus Z21.
+
+| ID | Deutsch | English | Wo |
+|---|---|---|---|
+| Z40.invite.eyebrow | Einladung | Invitation | ORG-101, Eyebrow |
+| Z40.invite.title | Dein Profil „{name}“ wartet auf dich | Your profile “{name}” is waiting for you | ORG-101, Überschrift |
+| Z40.invite.lead | DISKOE hat einen Entwurf für dich vorbereitet. Melde dich mit einem Code an, dann prüfst du ihn und ergänzt, was fehlt. Der Entwurf bleibt privat, bis du ihn eingereicht hast und DISKOE ihn freigegeben hat. | DISKOE has prepared a draft for you. Sign in with a code, then check it and add what's missing. The draft stays private until you have submitted it and DISKOE has approved it. | ORG-101, Einleitung |
+| Z40.takeover.status | Privater Entwurf · von DISKOE vorbereitet | Private draft · prepared by DISKOE | ORG-102, Statuszeile |
+| Z40.takeover.title | Das haben wir für dich vorbereitet | Here is what we prepared for you | ORG-102, Überschrift |
+| Z40.takeover.lead | Diese Angaben hat DISKOE aus öffentlich zugänglichen Flyern und Profilen zusammengestellt. Sie sind ein Vorschlag und noch nicht von dir bestätigt. Prüfe sie, ändere, was nicht stimmt, und ergänze, was fehlt. Öffentlich wird nichts, bevor du Profil und erstes Event eingereicht hast und DISKOE beides freigegeben hat. | DISKOE put these details together from publicly available flyers and profiles. They are a suggestion and not yet confirmed by you. Check them, change what's wrong and add what's missing. Nothing becomes public before you have submitted your profile and first event and DISKOE has approved both. | ORG-102, Einleitung |
+| Z40.takeover.pill | Vorschlag von DISKOE | Suggested by DISKOE | ORG-102, Pille an der Karte |
+| Z40.takeover.intro.label | Kurzvorstellung | Short intro | ORG-102, Karte |
+| Z40.takeover.source.label | Quelle der Angaben | Source of the details | ORG-102, Karte |
+| Z40.takeover.source.value | Öffentlich zugängliche Flyer und Profile | Publicly available flyers and profiles | ORG-102, Karte (fester Text für alle vorbereiteten Profile, Vorschlag D) |
+| Z40.takeover.notYours | Das ist nicht dein Projekt? Dann sag uns kurz Bescheid, wir löschen den Entwurf. | Not your project? Let us know and we'll delete the draft. | ORG-102, Satz über den Buttons |
+| Z40.takeover.accept | Profil prüfen und ergänzen | Check and complete profile | ORG-102, Hauptbutton → ORG-04 |
+| Z40.takeover.accept.pending | Öffnet … | Opening … | ORG-102, Hauptbutton beim Laden (UX-27, Vorschlag) |
+| Z40.takeover.notMine | Das ist nicht mein Projekt | This isn't my project | ORG-102, zweiter Button (bis ORG-102a gebaut ist ein Mail-Link, Founder 10.12.) |
+| Z40.takeover.notMine.subject | Nicht mein Projekt: {name} | Not my project: {name} | Betreff des Mail-Links (Vorschlag) |
+| Z40.takeover.failed.title | Das Öffnen hat nicht geklappt. | Opening didn't work. | ORG-102, Fehler (ohne Frame, Vorschlag) |
+| Z40.takeover.failed.line | Der Entwurf ist unverändert. Versuche es noch einmal. Klappt es weiter nicht, schreib uns. | The draft is unchanged. Try again. If it keeps failing, write to us. | ORG-102, Fehler (ohne Frame, Vorschlag) |
+
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.
 

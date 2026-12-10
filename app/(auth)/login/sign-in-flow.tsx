@@ -25,7 +25,16 @@ const RESEND_WAIT_MS = 60_000;
 const IDLE_REQUEST: RequestCodeState = { status: "idle" };
 const IDLE_VERIFY: VerifyCodeState = { status: "idle" };
 
-type Props = { lang: Lang; next: string; linkExpired: boolean };
+// A page that frames the e-mail step with its own header (the invitation,
+// ORG-101) passes the texts; the fields and every later step stay the same.
+export type SignInIntro = { eyebrow: string; title: string; lead: string };
+
+type Props = {
+  lang: Lang;
+  next: string;
+  linkExpired: boolean;
+  intro?: SignInIntro;
+};
 
 export function SignInFlow(props: Props) {
   const [run, setRun] = useState(0);
@@ -66,6 +75,7 @@ function Flow({
   lang,
   next,
   linkExpired,
+  intro,
   onRestart,
 }: Props & { onRestart: () => void }) {
   const [request, requestAction, requestPending] = useActionState(
@@ -227,6 +237,8 @@ function Flow({
           title={t(lang, "Z21.link.title")}
           lead={t(lang, "Z21.link.lead")}
         />
+      ) : intro ? (
+        <Header {...intro} />
       ) : (
         <Header
           eyebrow={t(lang, "Z21.email.eyebrow")}
@@ -271,6 +283,7 @@ function Flow({
           <Button
             type="submit"
             variant="primaryLg"
+            className="w-full md:w-auto"
             disabled={requestPending}
             aria-busy={requestPending}
           >

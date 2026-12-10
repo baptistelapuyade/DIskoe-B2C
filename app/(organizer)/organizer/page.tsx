@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { ReadingRefresh } from "@/components/capture/reading-refresh";
 import { AreaCard, ProfileCard } from "@/components/home/profile-card";
 import type { ProfileHomeData } from "@/components/home/profile-card";
+import { PreparedProfileScreen } from "@/components/home/prepared-profile";
 import { AuthShell } from "@/components/layout/auth-shell";
+import { claimPreparedProfiles } from "@/lib/auth/claim";
 import { requireAccess } from "@/lib/auth/server";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { loadCaptureSummaries } from "@/lib/capture/load";
@@ -14,6 +17,7 @@ import { loadPublicationView } from "@/lib/event/publication";
 import { t } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 import { loadOwnerProfileView } from "@/lib/profile/load";
+import { loadPreparedProfile } from "@/lib/profile/prepared";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +38,13 @@ export default async function OrganizerHome() {
   const lang = await getLang();
 
   if (access.kind === "no_assignment") {
+    // A profile assigned after the last sign-in is taken over now (the
+    // takeover otherwise happens at the sign-in itself). It needs the
+    // confirmed address, which the database reads itself.
+    if ((await claimPreparedProfiles(await createClient())) > 0) {
+      redirect("/organizer");
+    }
+
     const heading = (
       <>
         <div className="flex flex-col gap-3">
@@ -72,6 +83,18 @@ export default async function OrganizerHome() {
   }
 
   const supabase = await createClient();
+
+  // A prepared profile that waits for "Profil prüfen und ergänzen" comes
+  // first (Figma ORG-102); the normal start page follows once it is accepted.
+  const prepared = await loadPreparedProfile(
+    supabase,
+    access.profiles.map((profile) => profile.id),
+  );
+
+  if (prepared) {
+    return <PreparedProfileScreen lang={lang} prepared={prepared} />;
+  }
+
   const [views, allEvents, captures] = await Promise.all([
     Promise.all(
       access.profiles.map((profile) =>
