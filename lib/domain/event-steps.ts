@@ -135,8 +135,8 @@ export type StepInput = {
   priceAmount?: string;
   priceAmountMax?: string;
   priceFees?: string;
-  // undefined = the step does not ask for a currency (manual way, the stored
-  // one stays); "" = it asks and none is chosen yet.
+  // undefined = the caller does not send one (the stored one stays); "" = it
+  // asks and none is chosen yet (an event made from a reading).
   priceCurrency?: string;
   accessKinds?: string[];
   onlineTicketUrl?: string;
@@ -166,7 +166,10 @@ function basics(input: StepInput, intent: StepIntent): StepErrors {
     errors.title = "titleMissing";
   }
 
-  if (format !== "" && !(PRIMARY_FORMATS as readonly string[]).includes(format)) {
+  if (
+    format !== "" &&
+    !(PRIMARY_FORMATS as readonly string[]).includes(format)
+  ) {
     errors.format = "formatInvalid";
   } else if (format === "" && intent === "next") {
     errors.format = "formatMissing";
@@ -289,7 +292,9 @@ function place(input: StepInput, intent: StepIntent): StepErrors {
 // A link of an online access route (Figma EVT-04d, 04n). It must start with
 // https:// so that what is shown is what is opened; the check is not "was
 // completed for you".
-export function checkLink(raw: string): "ok" | "noScheme" | "invalid" | "tooLong" {
+export function checkLink(
+  raw: string,
+): "ok" | "noScheme" | "invalid" | "tooLong" {
   const value = raw.trim();
 
   if (value.length > EVENT_LIMITS.url) return "tooLong";
@@ -297,7 +302,9 @@ export function checkLink(raw: string): "ok" | "noScheme" | "invalid" | "tooLong
 
   if (!/^https:\/\//i.test(value)) {
     // "tickets.example/zwischen-den-boxen": a web address without https://.
-    return /^(http:\/\/)?[^\s/]+\.[^\s/]+/i.test(value) ? "noScheme" : "invalid";
+    return /^(http:\/\/)?[^\s/]+\.[^\s/]+/i.test(value)
+      ? "noScheme"
+      : "invalid";
   }
 
   try {
@@ -321,7 +328,9 @@ function price(input: StepInput, intent: StepIntent): StepErrors {
   const model = trimmed(input.priceModel);
   const kinds = input.accessKinds ?? [];
 
-  if (kinds.some((kind) => !(ACCESS_KINDS as readonly string[]).includes(kind))) {
+  if (
+    kinds.some((kind) => !(ACCESS_KINDS as readonly string[]).includes(kind))
+  ) {
     errors.accessKinds = "accessInvalid";
   }
 
@@ -329,8 +338,7 @@ function price(input: StepInput, intent: StepIntent): StepErrors {
     errors.priceModel = "priceModelInvalid";
   } else if (hasAmount(model)) {
     const low = parseAmount(input.priceAmount);
-    const high =
-      model === "range" ? parseAmount(input.priceAmountMax) : null;
+    const high = model === "range" ? parseAmount(input.priceAmountMax) : null;
 
     if (!low.ok) errors.priceAmount = AMOUNT_CODE[low.code];
     if (high && !high.ok) errors.priceAmountMax = AMOUNT_CODE[high.code];
@@ -346,8 +354,9 @@ function price(input: StepInput, intent: StepIntent): StepErrors {
     errors.priceFees = "feesInvalid";
   }
 
-  // A price with an amount needs its currency when the step asks for one: a
-  // currency that was not read is never filled in with a default (UX-01).
+  // A price with an amount needs its currency when the form sends one: the
+  // form always does. A currency that was not read is never filled in with a
+  // default (UX-01); the manual way has euros preselected and visible.
   // "Later" may leave it open; the price is then not saved (see the action).
   if (input.priceCurrency !== undefined) {
     const currency = trimmed(input.priceCurrency);
@@ -375,7 +384,11 @@ function price(input: StepInput, intent: StepIntent): StepErrors {
   // there must be one. Only the links of the ways that are chosen count.
   const links: Array<[StepField, string, string]> = [
     ["onlineTicketUrl", "online_ticket", trimmed(input.onlineTicketUrl)],
-    ["onlineRegistrationUrl", "online_registration", trimmed(input.onlineRegistrationUrl)],
+    [
+      "onlineRegistrationUrl",
+      "online_registration",
+      trimmed(input.onlineRegistrationUrl),
+    ],
   ];
 
   for (const [field, kind, value] of links) {
@@ -399,17 +412,22 @@ function image(input: StepInput): StepErrors {
 
 function atmosphere(input: StepInput): StepErrors {
   const errors: StepErrors = {};
-  const tags = [...new Set((input.atmosphereTags ?? []).map((tag) => tag.trim()))].filter(
-    (tag) => tag !== "",
-  );
+  const tags = [
+    ...new Set((input.atmosphereTags ?? []).map((tag) => tag.trim())),
+  ].filter((tag) => tag !== "");
 
-  if (tags.some((tag) => !(ATMOSPHERE_TERMS as readonly string[]).includes(tag))) {
+  if (
+    tags.some((tag) => !(ATMOSPHERE_TERMS as readonly string[]).includes(tag))
+  ) {
     errors.atmosphereTags = "atmosphereInvalid";
   } else if (tags.length > MAX_ATMOSPHERE_TAGS) {
     errors.atmosphereTags = "atmosphereTooMany";
   }
 
-  if (trimmed(input.atmosphereDescription).length > EVENT_LIMITS.atmosphereDescription) {
+  if (
+    trimmed(input.atmosphereDescription).length >
+    EVENT_LIMITS.atmosphereDescription
+  ) {
     errors.atmosphereDescription = "atmosphereTextTooLong";
   }
 

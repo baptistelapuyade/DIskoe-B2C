@@ -350,8 +350,6 @@ export function EventStepScreen({
     format?: CaptureField | null;
     // Steps 2 and 4: the groups that are still to be checked.
     groups?: Partial<Record<GroupKey, CaptureGroup>>;
-    // Step 4: the currency is chosen here (events made from a reading).
-    currency?: boolean;
   };
 }) {
   const router = useRouter();
@@ -524,9 +522,10 @@ export function EventStepScreen({
 
     return {
       ...values,
-      // Only the events made from a reading ask for the currency here; the
-      // manual way keeps the stored one.
-      priceCurrency: capture?.currency ? values.priceCurrency : undefined,
+      // The currency is always chosen here: preselected from the stored one
+      // (euros by default), empty only for an event made from a reading until
+      // the organizer chooses (UX-01).
+      priceCurrency: values.priceCurrency,
       priceAmount: money ? values.priceAmount : "",
       priceAmountMax:
         values.priceModel === "range" ? values.priceAmountMax : "",
@@ -749,26 +748,14 @@ export function EventStepScreen({
   const startNextDay =
     values.startDate !== "" && values.endDate === nextDayIso(values.startDate);
 
-  const currencyShown = step === "price" && capture?.currency === true;
+  // One label for every price type with an amount (Figma EVT-04a2 ff.): the
+  // currency is chosen next to it, the price type stands above.
   const amountField = (
     <Field
       id="priceAmount"
-      // With the currency chosen next to it the label no longer says "euros".
-      label={msg(
-        values.priceModel === "from_price"
-          ? currencyShown
-            ? "Z37.price.amount.fromPrice"
-            : "Z25.price.amount.fromPrice"
-          : values.priceModel === "min_donation"
-            ? currencyShown
-              ? "Z37.price.amount.minDonation"
-              : "Z25.price.amount.minDonation"
-            : currencyShown
-              ? "Z37.price.amount.fixed"
-              : "Z25.price.amount.fixed",
-      )}
+      label={msg("Z37.price.amount.fixed")}
       hint={
-        errors.priceAmount || (currencyShown && group("price")?.note)
+        errors.priceAmount || group("price")?.note
           ? undefined
           : values.priceModel === "min_donation"
             ? msg("Z25.price.amount.minDonationHint")
@@ -823,7 +810,19 @@ export function EventStepScreen({
           onValueChange={(value) => setValue("priceCurrency", value)}
         >
           <SelectTrigger {...props}>
-            <SelectValue placeholder={msg("Z37.price.currency.placeholder")} />
+            {/* A long name ("Schweizer Franken (CHF)") ends in an ellipsis in
+                the narrow column instead of being cut off; the list shows it
+                in full. */}
+            <SelectValue
+              className="min-w-0"
+              placeholder={msg("Z37.price.currency.placeholder")}
+            >
+              {values.priceCurrency ? (
+                <span className="min-w-0 truncate">
+                  {currencyLabel(lang, values.priceCurrency)}
+                </span>
+              ) : undefined}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {SUPPORTED_CURRENCIES.map((code) => (
@@ -1372,13 +1371,7 @@ export function EventStepScreen({
                     />
                   ) : null}
 
-                  <div
-                    className={
-                      money && values.priceModel !== "range" && !currencyShown
-                        ? "grid items-start gap-4 sm:grid-cols-2"
-                        : "flex flex-col gap-4"
-                    }
-                  >
+                  <div className="flex flex-col gap-4">
                     <Field
                       id="priceModel"
                       label={msg("Z25.price.form.label")}
@@ -1406,16 +1399,15 @@ export function EventStepScreen({
                         </Select>
                       )}
                     </Field>
-
-                    {money && values.priceModel !== "range" && !currencyShown
-                      ? amountField
-                      : null}
                   </div>
 
-                  {currencyShown && money && values.priceModel !== "range" ? (
+                  {money && values.priceModel !== "range" ? (
                     <>
                       {priceCheck}
-                      <div className="grid items-start gap-4 sm:grid-cols-2">
+                      {/* Figma EVT-04a2 ff.: the amount takes the space, the
+                          currency is a fixed column (190 px on a phone, 220 px
+                          from the small breakpoint). */}
+                      <div className="grid grid-cols-[minmax(0,1fr)_190px] items-start gap-4 sm:grid-cols-[minmax(0,1fr)_220px]">
                         {amountField}
                         {currencyField}
                       </div>
@@ -1445,11 +1437,7 @@ export function EventStepScreen({
                     <div className="grid items-start gap-4 sm:grid-cols-2">
                       <Field
                         id="priceAmount"
-                        label={msg(
-                          currencyShown
-                            ? "Z37.price.amount.rangeFrom"
-                            : "Z25.price.amount.rangeFrom",
-                        )}
+                        label={msg("Z37.price.amount.rangeFrom")}
                         error={errorText("priceAmount")}
                         large
                       >
@@ -1469,11 +1457,7 @@ export function EventStepScreen({
                       </Field>
                       <Field
                         id="priceAmountMax"
-                        label={msg(
-                          currencyShown
-                            ? "Z37.price.amount.rangeTo"
-                            : "Z25.price.amount.rangeTo",
-                        )}
+                        label={msg("Z37.price.amount.rangeTo")}
                         error={errorText("priceAmountMax")}
                         large
                       >
@@ -1494,7 +1478,7 @@ export function EventStepScreen({
                     </div>
                   ) : null}
 
-                  {currencyShown && values.priceModel === "range" ? (
+                  {values.priceModel === "range" ? (
                     <>
                       {priceCheck}
                       <div className="grid items-start gap-4 sm:grid-cols-2">
