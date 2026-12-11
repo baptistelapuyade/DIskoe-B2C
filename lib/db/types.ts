@@ -1,13 +1,10 @@
 // GENERATED FILE. Do not edit by hand.
 //
-// Source: Supabase dev project (eu-central-1, Postgres 17) after all
-// migrations up to 20261027160000_review_flow.sql, generated on 2026-10-28
-// with the Supabase MCP `generate_typescript_types`. The columns and function of
-// 20261117120000_profile_links_and_slug.sql (instagram_handle, extra_links,
-// change_profile_slug) and 20261117130000 (public_profiles.profile_image_crop) were added by hand and match the migration.
-// The capture tables, the four owner functions (create, discard, link, retry) of 20261202100000_capture_runs.sql and the enum
-// capture_status were added by hand (Welle 2) and match the migration.
-// The table profile_assignments and the four functions of 20261209100000_profile_assignments.sql were added by hand (Welle 2) and match the migration.
+// Source: Supabase dev project (Frankfurt, Postgres 17) after all migrations up
+// to 20261209100000_profile_assignments.sql, generated on 2026-12-10 with the
+// Supabase MCP `generate_typescript_types` (schema public). Earlier hand-added
+// entries (capture tables, profile_assignments, link and slug columns) are now
+// replaced by the generated output; nothing is edited by hand any more.
 // Regenerate after every schema change (see docs/STATUS.md).
 //
 // Caution: these types describe table columns, not column privileges. Clients
@@ -36,6 +33,7 @@ export type Database = {
           is_founder: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           is_founder?: boolean
@@ -48,12 +46,35 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_code_attempts: {
+        Row: {
+          failures: number
+          key_hash: string
+          locked_until: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          failures?: number
+          key_hash: string
+          locked_until?: string | null
+          updated_at?: string
+        }
+        Update: {
+          failures?: number
+          key_hash?: string
+          locked_until?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       capture_run_flyers: {
         Row: {
           asset_id: string
           position: number
           run_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           position: number
@@ -64,7 +85,22 @@ export type Database = {
           position?: number
           run_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "capture_run_flyers_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capture_run_flyers_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "capture_runs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       capture_runs: {
         Row: {
@@ -84,6 +120,7 @@ export type Database = {
           status: Database["public"]["Enums"]["capture_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           claimed_at?: string | null
@@ -118,11 +155,47 @@ export type Database = {
           status?: Database["public"]["Enums"]["capture_status"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "capture_runs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capture_runs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "public_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capture_runs_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "my_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capture_runs_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capture_runs_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       event_revisions: {
         Row: {
-          access_routes: Json
+          access_routes: NonNullable<Json>
           access_state: Database["public"]["Enums"]["answer_state"]
           address_line: string | null
           atmosphere_description: string | null
@@ -144,13 +217,13 @@ export type Database = {
           event_image_use_id: string | null
           format_state: Database["public"]["Enums"]["answer_state"]
           id: string
+          modules: Json | null
           place_name: string | null
           place_state: Database["public"]["Enums"]["answer_state"]
           postal_code: string | null
           price_amount_minor: number | null
-          price_max_amount_minor: number | null
-          modules: Json | null
           price_fee_model: Database["public"]["Enums"]["price_fee_model"] | null
+          price_max_amount_minor: number | null
           price_model: Database["public"]["Enums"]["price_model"] | null
           price_state: Database["public"]["Enums"]["answer_state"]
           primary_format: Database["public"]["Enums"]["primary_format"] | null
@@ -161,8 +234,9 @@ export type Database = {
           title: string | null
           title_state: Database["public"]["Enums"]["answer_state"]
         }
+        ComputedFields: never
         Insert: {
-          access_routes?: Json
+          access_routes?: NonNullable<Json>
           access_state?: Database["public"]["Enums"]["answer_state"]
           address_line?: string | null
           atmosphere_description?: string | null
@@ -184,13 +258,15 @@ export type Database = {
           event_image_use_id?: string | null
           format_state?: Database["public"]["Enums"]["answer_state"]
           id?: string
+          modules?: Json | null
           place_name?: string | null
           place_state?: Database["public"]["Enums"]["answer_state"]
           postal_code?: string | null
           price_amount_minor?: number | null
+          price_fee_model?:
+            | Database["public"]["Enums"]["price_fee_model"]
+            | null
           price_max_amount_minor?: number | null
-          modules?: Json | null
-          price_fee_model?: Database["public"]["Enums"]["price_fee_model"] | null
           price_model?: Database["public"]["Enums"]["price_model"] | null
           price_state?: Database["public"]["Enums"]["answer_state"]
           primary_format?: Database["public"]["Enums"]["primary_format"] | null
@@ -202,7 +278,7 @@ export type Database = {
           title_state?: Database["public"]["Enums"]["answer_state"]
         }
         Update: {
-          access_routes?: Json
+          access_routes?: NonNullable<Json>
           access_state?: Database["public"]["Enums"]["answer_state"]
           address_line?: string | null
           atmosphere_description?: string | null
@@ -224,13 +300,15 @@ export type Database = {
           event_image_use_id?: string | null
           format_state?: Database["public"]["Enums"]["answer_state"]
           id?: string
+          modules?: Json | null
           place_name?: string | null
           place_state?: Database["public"]["Enums"]["answer_state"]
           postal_code?: string | null
           price_amount_minor?: number | null
+          price_fee_model?:
+            | Database["public"]["Enums"]["price_fee_model"]
+            | null
           price_max_amount_minor?: number | null
-          modules?: Json | null
-          price_fee_model?: Database["public"]["Enums"]["price_fee_model"] | null
           price_model?: Database["public"]["Enums"]["price_model"] | null
           price_state?: Database["public"]["Enums"]["answer_state"]
           primary_format?: Database["public"]["Enums"]["primary_format"] | null
@@ -284,6 +362,7 @@ export type Database = {
           state_version: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -374,6 +453,7 @@ export type Database = {
           private_object_path: string
           uploader_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -405,6 +485,7 @@ export type Database = {
           public_object_path: string | null
           role: Database["public"]["Enums"]["media_role"]
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           asset_id: string
@@ -488,6 +569,7 @@ export type Database = {
           token_expires_at: string | null
           token_hash: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           assigned_at?: string
@@ -514,7 +596,29 @@ export type Database = {
           token_expires_at?: string | null
           token_hash?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profile_assignments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "my_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_assignments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_assignments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profile_mails: {
         Row: {
@@ -529,6 +633,7 @@ export type Database = {
           revision_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           claimed_at?: string
@@ -590,7 +695,7 @@ export type Database = {
           confirmed_by: string | null
           created_at: string
           created_by: string
-          extra_links: Json
+          extra_links: NonNullable<Json>
           id: string
           instagram_handle: string | null
           name: string | null
@@ -601,12 +706,13 @@ export type Database = {
           revision_no: number
           short_intro: string | null
         }
+        ComputedFields: never
         Insert: {
           confirmed_at?: string | null
           confirmed_by?: string | null
           created_at?: string
           created_by: string
-          extra_links?: Json
+          extra_links?: NonNullable<Json>
           id?: string
           instagram_handle?: string | null
           name?: string | null
@@ -622,7 +728,7 @@ export type Database = {
           confirmed_by?: string | null
           created_at?: string
           created_by?: string
-          extra_links?: Json
+          extra_links?: NonNullable<Json>
           id?: string
           instagram_handle?: string | null
           name?: string | null
@@ -679,6 +785,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -741,6 +848,7 @@ export type Database = {
           id: number
           revision_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -771,6 +879,7 @@ export type Database = {
           profile_id: string
           revision_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -841,6 +950,7 @@ export type Database = {
           published_revision_id: string | null
           slug: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "profiles_draft_revision_fk"
@@ -885,8 +995,8 @@ export type Database = {
           postal_code: string | null
           previous_start_at: string | null
           price_amount_minor: number | null
-          price_max_amount_minor: number | null
           price_fee_model: Database["public"]["Enums"]["price_fee_model"] | null
+          price_max_amount_minor: number | null
           price_model: Database["public"]["Enums"]["price_model"] | null
           price_state: Database["public"]["Enums"]["answer_state"] | null
           primary_format: Database["public"]["Enums"]["primary_format"] | null
@@ -897,6 +1007,7 @@ export type Database = {
           timezone: string | null
           title: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "events_organizer_id_fkey"
@@ -935,6 +1046,7 @@ export type Database = {
           short_intro: string | null
           slug: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -943,37 +1055,9 @@ export type Database = {
         Args: { p_profile_id: string }
         Returns: undefined
       }
-      assign_profile_to_email: {
-        Args: { p_email: string; p_profile_id: string }
-        Returns: string
-      }
-      claim_prepared_profile: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
-      invitation_preview: {
-        Args: { p_token: string }
-        Returns: string
-      }
-      auth_code_clear: {
-        Args: { p_key: string }
-        Returns: undefined
-      }
-      auth_code_fail: {
-        Args: { p_key: string }
-        Returns: string
-      }
-      auth_code_status: {
-        Args: { p_key: string }
-        Returns: string
-      }
       approve_first_event: {
         Args: { p_event_id: string; p_expected_draft_revision_id: string }
         Returns: undefined
-      }
-      change_profile_slug: {
-        Args: { p_profile_id: string; p_slug: string }
-        Returns: string
       }
       approve_first_profile: {
         Args: { p_expected_draft_revision_id: string; p_profile_id: string }
@@ -988,6 +1072,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      assign_profile_to_email: {
+        Args: { p_email: string; p_profile_id: string }
+        Returns: string
+      }
+      auth_code_clear: { Args: { p_key: string }; Returns: undefined }
+      auth_code_fail: { Args: { p_key: string }; Returns: string }
+      auth_code_status: { Args: { p_key: string }; Returns: string }
       cancel_event: {
         Args: {
           p_event_id: string
@@ -997,6 +1088,40 @@ export type Database = {
         }
         Returns: undefined
       }
+      change_profile_slug: {
+        Args: { p_profile_id: string; p_slug: string }
+        Returns: string
+      }
+      claim_capture_run: {
+        Args: { p_run_id: string }
+        Returns: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          error_code: string | null
+          event_id: string | null
+          event_linked_at: string | null
+          finished_at: string | null
+          id: string
+          model: string | null
+          owner_id: string
+          profile_id: string
+          result: Json | null
+          source_text: string | null
+          status: Database["public"]["Enums"]["capture_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "capture_runs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      claim_prepared_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       claim_profile_mail: {
         Args: { p_kind: string; p_profile_id: string; p_revision_id: string }
         Returns: string
@@ -1005,10 +1130,7 @@ export type Database = {
         Args: { p_asset_ids: string[]; p_profile_id: string; p_text: string }
         Returns: string
       }
-      discard_capture_run: {
-        Args: { p_run_id: string }
-        Returns: string[]
-      }
+      discard_capture_run: { Args: { p_run_id: string }; Returns: string[] }
       discard_event_changes: {
         Args: { p_event_id: string; p_expected_draft_revision_id: string }
         Returns: string[]
@@ -1021,6 +1143,16 @@ export type Database = {
         Args: { p_expected_draft_revision_id: string; p_profile_id: string }
         Returns: undefined
       }
+      finish_capture_run: {
+        Args: {
+          p_error_code: string
+          p_model: string
+          p_result: Json
+          p_run_id: string
+          p_status: Database["public"]["Enums"]["capture_status"]
+        }
+        Returns: boolean
+      }
       finish_profile_mail: {
         Args: {
           p_failure_code?: string
@@ -1032,6 +1164,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      invitation_preview: { Args: { p_token: string }; Returns: string }
       link_capture_run_event: {
         Args: { p_event_id: string; p_run_id: string }
         Returns: undefined
@@ -1076,15 +1209,11 @@ export type Database = {
         }
         Returns: undefined
       }
-      request_profile_changes: {
-        Args: {
-          p_expected_draft_revision_id: string
-          p_expected_event_draft_revision_id?: string
-          p_message: string
-          p_profile_id: string
-        }
-        Returns: undefined
+      purge_capture_runs: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
+      release_capture_run: { Args: { p_run_id: string }; Returns: boolean }
       reopen_event: {
         Args: {
           p_event_id: string
@@ -1096,8 +1225,13 @@ export type Database = {
         }
         Returns: undefined
       }
-      retry_capture_run: {
-        Args: { p_run_id: string }
+      request_profile_changes: {
+        Args: {
+          p_expected_draft_revision_id: string
+          p_expected_event_draft_revision_id?: string
+          p_message: string
+          p_profile_id: string
+        }
         Returns: undefined
       }
       reschedule_event: {
@@ -1121,6 +1255,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      retry_capture_run: { Args: { p_run_id: string }; Returns: undefined }
       submit_first_publication: {
         Args: {
           p_confirmed_rights: boolean

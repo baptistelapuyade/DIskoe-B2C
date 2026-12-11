@@ -43,7 +43,7 @@ export function extraLinkUrls(json: Json): string[] {
   );
 }
 
-export function toExtraLinksJson(urls: readonly string[]): Json {
+export function toExtraLinksJson(urls: readonly string[]): NonNullable<Json> {
   return urls.map((url) => ({ url }));
 }
 
