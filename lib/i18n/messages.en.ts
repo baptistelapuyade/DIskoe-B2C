@@ -1559,5 +1559,5 @@ export const en: Record<MessageId, string> = {
   "Z40.takeover.notMine.subject": "Not my project: {name}",
   "Z40.takeover.failed.title": "Opening didn't work.",
   "Z40.takeover.failed.line":
-    "The draft is unchanged. Try again. If it keeps failing, write to us.",
+    "The draft is unchanged. Try again. If it still doesn't work, write to us.",
 };

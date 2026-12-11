@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { SubmitButton } from "@/components/capture/submit-button";
+import { LongWaitScope } from "@/components/ui/long-wait-hint";
 import { ProgressSteps } from "@/components/layout/progress-steps";
 import { Pill } from "@/components/ui/pill";
 import { Button, LinkButton } from "@/components/ui/button";
@@ -373,27 +374,29 @@ export function ProfileCard({
             <p className="text-muted-foreground text-sm leading-5">{hint}</p>
           ) : null}
         </div>
-        <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:gap-3">
-          {share ? (
-            <ShareProfile
-              url={`${siteUrl()}${publicHref}`}
-              label={t(lang, "Z22.f.share")}
-              copiedText={t(lang, "Z22.share.copied")}
-              failedText={t(lang, "Z22.share.failed")}
-            />
-          ) : null}
-          {extra}
-          {actions.map((action) => (
-            <LinkButton
-              key={action.key}
-              href={action.href}
-              variant={action.variant}
-              className="w-full md:w-auto"
-            >
-              {action.label}
-            </LinkButton>
-          ))}
-        </div>
+        <LongWaitScope text={t(lang, "Z38.longwait.line")}>
+          <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:gap-3">
+            {share ? (
+              <ShareProfile
+                url={`${siteUrl()}${publicHref}`}
+                label={t(lang, "Z22.f.share")}
+                copiedText={t(lang, "Z22.share.copied")}
+                failedText={t(lang, "Z22.share.failed")}
+              />
+            ) : null}
+            {extra}
+            {actions.map((action) => (
+              <LinkButton
+                key={action.key}
+                href={action.href}
+                variant={action.variant}
+                className="w-full md:w-auto"
+              >
+                {action.label}
+              </LinkButton>
+            ))}
+          </div>
+        </LongWaitScope>
       </div>
     </li>
   );

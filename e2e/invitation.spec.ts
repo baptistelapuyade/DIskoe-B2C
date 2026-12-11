@@ -218,9 +218,23 @@ test.describe("invitation and take-over", () => {
     );
     expect(status(names.invitee)).toBe("claimed");
 
-    await page
-      .getByRole("button", { name: "Profil prüfen und ergänzen" })
-      .click();
+    // UX-27: a slow answer shows the loading state at once and, after about
+    // ten seconds, the hint under the button (Z38.longwait.line).
+    await page.route("**/organizer", async (route) => {
+      if (route.request().method() === "POST")
+        await new Promise((resolve) => setTimeout(resolve, 12_000));
+      await route.continue();
+    });
+    const accept = page.getByRole("button", {
+      name: "Profil prüfen und ergänzen",
+    });
+    const longWait = page.getByText(
+      "Das dauert länger als gewöhnlich. Bleib kurz auf dieser Seite.",
+    );
+    await accept.click();
+    await expect(page.getByRole("button", { name: "Öffnet …" })).toBeDisabled();
+    await expect(longWait).toHaveCount(0);
+    await expect(longWait).toBeVisible({ timeout: 11_000 });
     await page.waitForURL("**/organizer/profiles/*/edit", SLOW);
     expect(status(names.invitee)).toBe("accepted");
 

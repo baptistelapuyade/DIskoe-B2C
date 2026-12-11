@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Button, LinkButton } from "@/components/ui/button";
 import { Field, controlClassLg } from "@/components/ui/field";
+import { LongWaitHint } from "@/components/ui/long-wait-hint";
 import { Notice } from "@/components/ui/notice";
 import { megabytes } from "@/components/profile/upload-notice";
 import {
@@ -293,6 +294,10 @@ export function CaptureInputForm({
                 </span>
               )}
             </div>
+            <LongWaitHint
+              active={uploading}
+              text={t(lang, "Z38.longwait.line")}
+            />
           </div>
         ) : (
           items.map((item) =>
@@ -392,6 +397,12 @@ export function CaptureInputForm({
             </span>
           </div>
         ) : null}
+        {items.length > 0 ? (
+          <LongWaitHint
+            active={uploading && target.current === null}
+            text={t(lang, "Z38.longwait.line")}
+          />
+        ) : null}
         {fileInput}
       </div>
       <Field
@@ -475,6 +486,7 @@ export function CaptureInputForm({
           </LinkButton>
         )}
       </div>
+      <LongWaitHint active={starting} text={t(lang, "Z38.longwait.line")} />
     </form>
   );
 }

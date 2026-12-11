@@ -481,3 +481,44 @@ test("a flyer becomes the event image as an own copy", async ({ browser }) => {
     ),
   ).toBe("1");
 });
+
+test("a slow retry shows the hint once under the whole row of actions", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+
+  const { page, profile, runId } = await organizerWithReading(browser, "w");
+  // The reading failed: the screen offers "Noch einmal versuchen" next to
+  // "Event von Hand anlegen" (a row of two buttons, each in its own form).
+  sql(
+    `update public.capture_runs set status = 'failed', error_code = 'provider_unavailable', result = null where id = '${runId}'`,
+  );
+
+  await page.goto(`/organizer/events/new?profile=${profile}`);
+  const retry = page.getByRole("button", { name: "Noch einmal versuchen" });
+  const manual = page.getByRole("button", { name: "Event von Hand anlegen" });
+  await expect(retry).toBeVisible(SLOW);
+  const before = await manual.boundingBox();
+
+  // UX-27: the loading state at once, after about ten seconds one hint.
+  await page.route("**/organizer/events/new**", async (route) => {
+    if (route.request().method() === "POST")
+      await new Promise((resolve) => setTimeout(resolve, 12_000));
+    await route.continue();
+  });
+  const longWait = page.getByText(
+    "Das dauert länger als gewöhnlich. Bleib kurz auf dieser Seite.",
+  );
+  await retry.click();
+  await expect(
+    page.getByRole("button", { name: "Versucht es …" }),
+  ).toBeDisabled();
+  await expect(longWait).toHaveCount(0);
+  await expect(longWait).toBeVisible({ timeout: 11_000 });
+  await expect(longWait).toHaveCount(1);
+
+  // The hint stands under the row: the button beside the loading one stays on
+  // the same line (its x changes only because the loading text is shorter).
+  const after = await manual.boundingBox();
+  expect(after?.y).toBe(before?.y);
+});
