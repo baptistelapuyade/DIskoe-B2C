@@ -810,7 +810,19 @@ export function EventStepScreen({
           onValueChange={(value) => setValue("priceCurrency", value)}
         >
           <SelectTrigger {...props}>
-            <SelectValue placeholder={msg("Z37.price.currency.placeholder")} />
+            {/* A long name ("Schweizer Franken (CHF)") ends in an ellipsis in
+                the narrow column instead of being cut off; the list shows it
+                in full. */}
+            <SelectValue
+              className="min-w-0"
+              placeholder={msg("Z37.price.currency.placeholder")}
+            >
+              {values.priceCurrency ? (
+                <span className="min-w-0 truncate">
+                  {currencyLabel(lang, values.priceCurrency)}
+                </span>
+              ) : undefined}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {SUPPORTED_CURRENCIES.map((code) => (
