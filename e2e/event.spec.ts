@@ -431,16 +431,56 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   await expect(
     page.getByText("Gib einen Betrag an, zum Beispiel 12,00."),
   ).toBeVisible(SLOW);
-  await page.getByLabel("Preis in Euro").fill("12,50");
+  await page.getByLabel("Betrag").fill("12,50");
+  // The currency is chosen next to the amount: euros are preselected and
+  // visible, so the organizer sees what is stored.
+  const currency = page.getByRole("combobox", { name: "Währung" });
+  await expect(currency).toContainText("Euro");
   await page.getByRole("button", { name: "Weiter zum Eventbild" }).click();
   await page.waitForURL("**/edit/image", SLOW);
   await expect
     .poll(() => field("coalesce(price_amount_minor::text, '')"), SLOW)
     .toBe("1250");
   expect(field("price_state")).toBe("provided");
+  expect(field("currency")).toBe("EUR");
   await page.goto(`${base}/edit/price`);
-  await expect(page.getByLabel("Preis in Euro")).toHaveValue("12,50", SLOW);
+  await expect(page.getByLabel("Betrag")).toHaveValue("12,50", SLOW);
+  await expect(currency).toContainText("Euro");
   await shot(page, "07-preis-fest");
+  // Another currency is saved and shown again.
+  await currency.click();
+  await page.getByRole("option", { name: /Schweizer Franken/ }).click();
+  await page.getByRole("button", { name: "Weiter zum Eventbild" }).click();
+  await page.waitForURL("**/edit/image", SLOW);
+  await expect.poll(() => field("currency"), SLOW).toBe("CHF");
+  await page.goto(`${base}/edit/price`);
+  await expect(currency).toContainText("Schweizer Franken", SLOW);
+  // Back to euros, so the steps after this one see the same price as before.
+  await currency.click();
+  await page.getByRole("option", { name: /Euro/ }).first().click();
+  await page.getByRole("button", { name: "Weiter zum Eventbild" }).click();
+  await page.waitForURL("**/edit/image", SLOW);
+  await expect.poll(() => field("currency"), SLOW).toBe("EUR");
+
+  // A price range has one currency for both amounts, below "Von" and "Bis".
+  await page.goto(`${base}/edit/price`);
+  await page.getByRole("combobox", { name: "Preisform" }).click();
+  await page.getByRole("option", { name: "Preisspanne" }).click();
+  await page.getByLabel("Von", { exact: true }).fill("8,00");
+  await page.getByLabel("Bis", { exact: true }).fill("15,00");
+  await expect(currency).toHaveCount(1);
+  await expect(currency).toContainText("Euro");
+  await shot(page, "07b-preis-spanne");
+  const wide = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 900 });
+  await shot(page, "07c-preis-spanne-mobil");
+  if (wide) await page.setViewportSize(wide);
+  await page.getByRole("button", { name: "Weiter zum Eventbild" }).click();
+  await page.waitForURL("**/edit/image", SLOW);
+  await expect.poll(() => field("price_model::text"), SLOW).toBe("range");
+  expect(field("price_amount_minor::text")).toBe("800");
+  expect(field("price_max_amount_minor::text")).toBe("1500");
+  expect(field("currency")).toBe("EUR");
 
   // 9. Only the image is missing now (P05: it gates publishing, not the draft).
   // 10. The image (EVT-05): chosen and uploaded at once, the description is

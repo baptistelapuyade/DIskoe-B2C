@@ -249,6 +249,18 @@ export function rowToValues(row: EventRevisionRow): EventDraftValues {
   };
 }
 
+// The currency the price form starts with. An event made from a reading that
+// has no price type yet starts without one: the stored currency is only the
+// database default, and it is never shown as read (UX-01). Every other event,
+// the manual way included, shows the stored one (euros by default).
+export function initialPriceCurrency(input: {
+  fromReading: boolean;
+  priceModel: string;
+  stored: string;
+}): string {
+  return input.fromReading && input.priceModel === "" ? "" : input.stored;
+}
+
 export function rowToFormValues(row: EventRevisionRow): EventFormValues {
   const values = rowToValues(row);
   const start =
@@ -346,8 +358,8 @@ export function valuesToRow(
         ? price.value.maxAmountMinor
         : null,
     price_fee_model: values.priceFees,
-    // Only written when one is given: the manual way has no currency field, and
-    // the stored one (the database default) stays as it is.
+    // Only written when one is given (a price with an amount). The price form
+    // always sends the chosen one; a save without it keeps the stored currency.
     ...(values.currency ? { currency: values.currency } : {}),
     access_state: values.access.state,
     access_routes: routes.map((route) => ({

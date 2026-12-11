@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { eventGapCodes, parseEventInput } from "../../lib/domain/event-publication";
 import {
+  eventGapCodes,
+  parseEventInput,
+} from "../../lib/domain/event-publication";
+import {
+  initialPriceCurrency,
   rowToFormValues,
   rowToValues,
   valuesToRow,
@@ -97,7 +101,11 @@ describe("valuesToRow", () => {
   it("stores the place only as a whole", () => {
     expect(
       valuesToRow(
-        parsed({ placeName: "Keller", addressLine: "Musterstraße 1", city: "Berlin" }),
+        parsed({
+          placeName: "Keller",
+          addressLine: "Musterstraße 1",
+          city: "Berlin",
+        }),
       ),
     ).toMatchObject({
       place_state: "provided",
@@ -264,5 +272,44 @@ describe("currency (events made from a reading)", () => {
 
     expect(rowToFormValues(row).priceCurrency).toBe("GBP");
     expect(rowToValues(row).currency).toBe("GBP");
+  });
+});
+
+describe("initialPriceCurrency", () => {
+  it("shows the stored currency on the manual way, euros by default", () => {
+    expect(
+      initialPriceCurrency({
+        fromReading: false,
+        priceModel: "",
+        stored: "EUR",
+      }),
+    ).toBe("EUR");
+    expect(
+      initialPriceCurrency({
+        fromReading: false,
+        priceModel: "fixed",
+        stored: "CHF",
+      }),
+    ).toBe("CHF");
+  });
+
+  it("starts empty for a reading that has no price type yet (never a made-up euro)", () => {
+    expect(
+      initialPriceCurrency({
+        fromReading: true,
+        priceModel: "",
+        stored: "EUR",
+      }),
+    ).toBe("");
+  });
+
+  it("keeps the stored currency of a reading once a price type is there", () => {
+    expect(
+      initialPriceCurrency({
+        fromReading: true,
+        priceModel: "fixed",
+        stored: "GBP",
+      }),
+    ).toBe("GBP");
   });
 });

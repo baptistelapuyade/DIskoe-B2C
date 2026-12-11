@@ -471,11 +471,6 @@ Deutsch aus den Figma-Frames ORG-03a bis ORG-06 (Section „Block 2a“, Ready f
 | Z25.price.donation.hint | Gäste zahlen, was sie möchten. Die Eventseite zeigt „Eintritt gegen Spende“. | Guests pay what they like. The event page shows “Entry by donation”. | Hilfetext EVT-04h |
 | Z25.price.unknown.title | Dein Preis wird als „noch offen“ angezeigt. | Your price is shown as “still open”. | Hinweis EVT-04c, Titel |
 | Z25.price.unknown.line | Das ist nicht „kostenlos“. Du kannst den Preis später ergänzen. | That is not “free”. You can add the price later. | Hinweis EVT-04c, Zeile |
-| Z25.price.amount.fixed | Preis in Euro | Price in euros | Feldbeschriftung EVT-04a |
-| Z25.price.amount.fromPrice | Ab Preis in Euro | From price in euros | Feldbeschriftung EVT-04g |
-| Z25.price.amount.minDonation | Mindestspende in Euro | Minimum donation in euros | Feldbeschriftung EVT-04i |
-| Z25.price.amount.rangeFrom | Von (Euro) | From (euros) | Feldbeschriftung EVT-04b |
-| Z25.price.amount.rangeTo | Bis (Euro) | To (euros) | Feldbeschriftung EVT-04b |
 | Z25.price.amount.appliesTo | Gilt für {ways}. | Applies to {ways}. | Hilfetext EVT-04a; {ways} sind die gewählten Wege mit Preis (Abendkasse, Online-Ticket) |
 | Z25.price.amount.lowest | Der niedrigste Preis. Gilt für {ways}. | The lowest price. Applies to {ways}. | Hilfetext EVT-04g |
 | Z25.price.amount.minDonationHint | Gäste zahlen mindestens diesen Betrag. | Guests pay at least this amount. | Hilfetext EVT-04i |
@@ -1337,11 +1332,9 @@ Ergänzung zur zweiten UX-Prüfung (`docs/reviews/W2-ux-review-erfassung.md`, W2
 | Z37.price.quote.text | Im Text steht „{quote}“. | The text says “{quote}”. | wie oben, Quelle Text |
 | Z37.price.quote.both | Im Flyer und Text steht „{quote}“. | The flyer and text say “{quote}”. | wie oben, Quelle beides |
 | Z37.price.taken | Wir haben {amount} genommen. Bitte prüfen. | We used {amount}. Please check. | EVT-04e, zweiter Satz des Hinweises, wenn die Auslese „Bitte prüfen“ meldet |
-| Z37.price.amount.fixed | Betrag | Amount | EVT-04e/04e2, Feldbeschriftung (ersetzt `Z25.price.amount.fixed`, wenn die Währung gewählt wird: der Betrag steht nicht mehr „in Euro“) |
-| Z37.price.amount.fromPrice | Ab Preis | From price | wie oben, Preisform „Ab-Preis“ (**kein Frame**) |
-| Z37.price.amount.minDonation | Mindestspende | Minimum donation | wie oben, Preisform „Mindestspende“ (**kein Frame**) |
-| Z37.price.amount.rangeFrom | Betrag von | Amount from | wie oben, Preisspanne, unterer Wert (**kein Frame**) |
-| Z37.price.amount.rangeTo | Betrag bis | Amount to | wie oben, Preisspanne, oberer Wert (**kein Frame**) |
+| Z37.price.amount.fixed | Betrag | Amount | EVT-04a2 ff. und 04e/04e2, Feldbeschriftung jeder Preisform mit einem Betrag (Festpreis, Ab-Preis, Mindestspende); ersetzt die früheren `Z25.price.amount.fixed/fromPrice/minDonation` („Preis in Euro“ …) und `Z37.price.amount.fromPrice/minDonation`, entfernt am 11.12.2026: die Währung wählt man daneben, die Preisform steht darüber |
+| Z37.price.amount.rangeFrom | Von | From | EVT-04b2, Preisspanne, unterer Wert (vorher „Betrag von“, ohne Frame; Figma 04b2 gilt) |
+| Z37.price.amount.rangeTo | Bis | To | EVT-04b2, Preisspanne, oberer Wert (vorher „Betrag bis“, ohne Frame; Figma 04b2 gilt) |
 | Z37.price.currency.missing | Wähle eine Währung aus. | Choose a currency. | EVT-04e2, Fehler am Feld Währung, wenn „Passt so“ ohne Währung gedrückt wird (**kein Frame**) |
 | Z37.price.ticketUrl.missing.flyer | Auf dem Flyer stand keine Adresse. Ohne Link können wir das Event nicht veröffentlichen. | The flyer had no web address. Without a link we can’t publish the event. | EVT-04e, Hinweis am Feld Link zum Ticketverkauf (gilt gleich für den Link zur Anmeldung) |
 | Z37.price.ticketUrl.missing.text | Im Text stand keine Adresse. Ohne Link können wir das Event nicht veröffentlichen. | The text had no web address. Without a link we can’t publish the event. | wie oben, Quelle Text |
