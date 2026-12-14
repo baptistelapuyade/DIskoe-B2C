@@ -375,6 +375,10 @@ Section „ENTWURF v2 · W3 · F13 Gäste — Rahmen, Merkliste und Abos, Follow
 | KAL-02 / 03 / 04 | 3145:337 / 3145:1563; 3145:533 / 3145:1702; 3145:718 / 3145:1851 | Datei geladen (Z11) / Laden fehlgeschlagen (Z03) / Event ohne festen Termin | Zum Event; Noch einmal versuchen | Die Datei aktualisiert sich nicht von selbst; der Hinweis sagt das („Ändert sich der Termin, lade die Datei neu“) |
 | FOL-11 / 12 / 13 | 3145:873 / 3145:1970; 3145:934 / 3145:2031; 3145:1070 / 3145:2167 | Event-Abo: E-Mail eingeben / Bestätigung ausstehend (Z14) / bestätigt (Z11) | wie Follow (`FOL-01a`–`03c`) | Einwilligung nennt nur Termin, Ort und Absage (keine neuen Events). Fehlerzustände (E-Mail passt nicht, Senden fehlgeschlagen, Wartezeit, Link abgelaufen, schon bestätigt) wie bei Follow mit Event-Text; nicht einzeln gezeichnet |
 | VWL-06a / b | 3145:1209 / 3145:2306; 3145:1315 / 3145:2412 | Event-Abo beenden, Bestätigung / beendet | Abo beenden; Wieder abonnieren → `FOL-11` | Ziel des Abmeldelinks in Mails zum Event-Abo |
+| FOL-11b / 11c | 3374:23813 / 3374:24055; 3374:23961 / 3374:24134 | Event-Abo: Senden läuft (Button „Abonniert …“, Feld gesperrt) / Senden fehlgeschlagen (Z03, Eingabe bleibt) | wie `FOL-11` | Neu 14.12. (W3-07) |
+| GST-01f / g / h | 3374:24228 / 3374:24547; 3374:24406 / 3374:24725; 3374:24866 / 3374:25072 | Merkliste: Laden fehlgeschlagen (Primär „Noch einmal laden“) / Entfernen fehlgeschlagen (Hinweis unter der Zeile) / Abgemeldet („Wieder anmelden“) | `GST-01a`, `MRK-02a` | Neu 14.12. (W3-07). „Alle E-Mail-Abos beenden“ sitzt jetzt in der Karte „E-Mail-Abos“ (W3-11/12) |
+| MRK-03d | 3374:24944 / 3374:25150 | Code eingeben, neuer Code frühestens in 42 s (Button gesperrt) | `MRK-03a` | Neu 14.12. (W3-07); MRK-03c ohne gesperrten „Anmelden“ (W3-13) |
+| HNW-01h | 3374:25262 / 3374:25393 | Veröffentlichen, Beginn vor 07:00: Hinweis geht trotz Ruhezeit in etwa 15 Minuten raus | `HNW-01c`, `01e` | Neu 14.12. (W3-08, Randfall). `HNW-01c`, `01d`, `01e` gab es schon |
 
 **Mails an Gäste, Prüfung 10.11. (Seite 30, Section „Flow 2 E“, 3072:267; vorher Seite 20).**
 - Abmeldelink: `MAIL-08a`–`d` haben „Nicht mehr folgen“ in der Fußzeile (Ziel `VWL-01a`). Für Gäste mit Event-Abo gilt dieselbe Mail mit der Fußzeile „Du bekommst diese Systemmail, weil du Änderungen zu {Event} abonniert hast. Abo beenden.“ (Ziel `VWL-06a`); als Textvariante festgelegt, nicht einzeln gezeichnet.
@@ -475,3 +479,9 @@ Ersetzte Frames liegen auf Seite 90 „Archiv“, Knoten-IDs unverändert. Die S
 - **Eingesetzt** in allen 105 `NAV-01*`-Frames (82 auf Seite 20, 23 auf Seite 40, darunter alle `PUB-01`-Frames; Stand 15:23, seit dem Aufräumen verteilt auf die Seiten 20, 30, 40, 50 und 60); Rahmengrößen unverändert. Die Frames zeigen die deutsche Fassung (DE aktiv), `NAV-01c`/`d` die englische.
 - **Organizer-Bereich:** keine Einstellungsseite im Entwurf. Der Umschalter sitzt in der Kopfzeile (`DISKOE / App Header`, neue Eigenschaft „Show language“, Standard an); die Sprache wird am Konto gespeichert und bestimmt die Mails. Im Founder-Bereich (`FDB`, `FND`, 67 Instanzen) ist er ausgeblendet. Die Organizer-Frames zeigen die deutsche Fassung.
 
+
+## Wörterbuch Publikum (Founder, 14.12.2026, „Passt so.“)
+
+- **Merken / Gemerkt / Merkliste** (kein „Merkungen“). **Folgen** = neue Events und Änderungen eines Organizers. **Änderungen abonnieren** = Änderungen eines Events. **Abo** ist der Oberbegriff, **Abo beenden** überall (Listenbutton „Beenden“). **Abmelden** nur für das Ausloggen. **Hinweis** = Mail an Follower. **Mail-Anbieter** nur auf Organizer-Seiten.
+- **Eventseite:** ein Formular („Änderungen abonnieren“) plus Textlink „Neue Events von {Organizer} folgen ↗“ zum Profil-Follow (PUB-01a bis r, Mobil und Desktop). Textlinks sind 44 px hoch (Tippfläche).
+- **Hinweise (HNW):** „Empfänger“ = Adressen ohne Doppelte („12 Adressen“). Die Option „Stattdessen sofort senden“ sitzt in der Karte „Hinweis an Follower“.

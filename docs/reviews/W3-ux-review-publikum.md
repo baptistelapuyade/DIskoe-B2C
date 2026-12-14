@@ -82,3 +82,18 @@ Es wurde nichts in Figma geändert. Alle Punkte sind Vorschläge; der Founder en
 6. **W3-07 und W3-08, fehlende Zustände:** Soll ich die Frames ergänzen (je Mobil, bei Abweichung Desktop)? Ich schlage vor: ja, vor „Ready for dev“.
 7. **W3-10, Textlinks:** 44 px auch für Fußzeilenlinks (Framework-Linie) oder ausdrückliche Ausnahme?
 8. **Alles Weitere** (W3-09, 11 bis 22) setze ich nach deinem „Ja“ in Figma um, wenn du nichts anderes sagst; nach jeder Änderung läuft die Abschnittsprüfung und ich sehe die geänderten Felder als Bild.
+
+
+## Umgesetzt in Figma (14.12.2026, Entscheidung des Founders: „Passt so.“)
+
+Alle acht Empfehlungen sind in Figma umgesetzt. Die Frames mit Knoten-IDs stehen in `docs/startpaket/10-flow-karte.md`, neue Texte in `12-zustandstexte.md` (neue ID Z14g). Bilder aller geänderten Frames hat der Founder am 14.12. bekommen; „Ready for dev“ setzt er selbst.
+
+**Korrekturen zu diesem Review (meine Fehler):**
+- **W3-08:** Die Aussage „Frames fehlen“ war falsch. `HNW-01c` (Termin nah, geht automatisch sofort raus), `01d` (Sofort-Hinweis verbraucht) und `01e` (Ruhezeit nachts) gab es schon. Gefehlt hat nur der Randfall „Beginn vor 07:00, geht trotz Ruhezeit raus“; er ist jetzt `HNW-01h`.
+- **W3-10:** Die Fußzeilenlinks (Impressum, Datenschutz) waren schon 44 px hoch. Gewickelt wurden nur die übrigen Textlinks (97 auf PUB-01 und PUB-06).
+- **W3-19:** 12 px ist das Token `DISKOE / Caption`, die Einwilligungstexte sind also tokenkonform. Ob sie auf 14 px sollen, ist eine Option des Founders und braucht einen Vorschlag nach UX-25.
+- **W3-20:** Der Überlauf „Profilidentität“ (30 px) auf PUB-17a und PUB-06a wurde nicht geändert. Es ist ein gebauter Bestandteil (PUB-06, W1).
+
+**Bewusst nicht angefasst:** W5/W6-Entwürfe (PUB-03, 07, 08, 11, 12, 13) erhielten nur den Satz „Link zum Beenden des Abos“; ihre „Neue Events erhalten“-Beschriftungen und die Follow-Karten auf PUB-07 gehören zu späteren Wellen. Die Entscheidungstafel PUB-17a zeigt noch die alte Platzierung. Der Code der Anmeldung (MAIL-12, „10 Minuten“) ist ein Arbeitswert und beim Bau gegen die Einstellung im Repo zu prüfen.
+
+**Prüfung nach den Änderungen:** `abschnitt-pruefung.js` über alle fünf Abschnitte (184 Frames, 12.048 Knoten): nur die bekannten Ausnahmen (Profilidentität 30 px, bewusst beschnittene Galerie, Marker der Tafel PUB-17). Die geänderten und neuen Frames wurden als Bild angesehen (Mobil, bei Abweichung Desktop).

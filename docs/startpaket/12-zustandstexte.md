@@ -44,6 +44,7 @@
 | Z12 | Stand für Gäste | Info / Erfolg | Gäste sehen {noch den bisherigen / jetzt den neuen} Stand. | {Folge}. | Stand |
 | Z13 | Hinweis an Follower | Info | Follower bekommen einen Hinweis{ zu {Anlass}}. Er geht {Zeitpunkt} raus. | {n} Gäste folgen deinem Profil. {Option}. | Anlass, Zeitpunkt, n |
 | Z14 | Mail übergeben | Erfolg | {Objekt} {Partizip}, Mail übergeben. | Die Mail ist an unseren Versanddienst übergeben. Das heißt noch nicht, dass sie angekommen ist. | – |
+| Z14g | Link geschickt, Hinweis | Info | Es kann ein paar Minuten dauern. | Schau auch im Spam-Ordner nach, falls nichts kommt. (Variante „Link noch einmal“: „Wir haben dir den Link noch einmal geschickt.“ / „Schau auch im Spam-Ordner nach. Es kann ein paar Minuten dauern.“) | – |
 | Z15 | Mail nicht übergeben | Warnung | {Die Mail / Der Hinweis} wurde nicht übergeben. | {Stand danach} Sende die Mail erneut. | Stand danach |
 | Z16 | Nur in diesem Browser | Warnung | Nur in diesem Browser behalten. | Auf anderen Geräten fehlt dieser Schritt noch. | – |
 | Z17 | Verwerfen erledigt | Erfolg | {Objekt} {ist / sind} verworfen. | {Stand} | – |
@@ -71,6 +72,7 @@ Gleiche IDs, gleiche Regeln (Ton: du → „you“, kurz, aktiv; Fehler: erst wa
 | Z12 | Guests {still see the previous / now see the new} version. | {Consequence}. | state |
 | Z13 | Followers get a notice{ about {reason}}. It goes out {time}. | {n} guests follow your profile. {Option}. | reason, time, n |
 | Z14 | {Object} {participle}, email handed over. | The email has been handed over to our sending service. That doesn't mean it has arrived yet. | – |
+| Z14g | It can take a few minutes. | Check your spam folder too if nothing arrives. (Variant "link sent again": "We sent you the link again." / "Check your spam folder too. It can take a few minutes.") | – |
 | Z15 | {The email / The notice} was not handed over. | {State afterwards} Send the email again. | state afterwards |
 | Z16 | Kept in this browser only. | This step is still missing on other devices. | – |
 | Z17 | {Object} {is / are} discarded. | {State} | – |
