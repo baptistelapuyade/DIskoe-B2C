@@ -1605,10 +1605,23 @@ export const de = {
   "Z40.takeover.accept": "Profil prüfen und ergänzen",
   "Z40.takeover.accept.pending": "Öffnet …",
   "Z40.takeover.notMine": "Das ist nicht mein Projekt",
-  "Z40.takeover.notMine.subject": "Nicht mein Projekt: {name}",
   "Z40.takeover.failed.title": "Das Öffnen hat nicht geklappt.",
   "Z40.takeover.failed.line":
     "Der Entwurf ist unverändert. Versuche es noch einmal. Klappt es weiter nicht, schreib uns.",
+  "Z40.notMine.title": "Das ist nicht dein Projekt?",
+  "Z40.notMine.lead":
+    "Dann löschen wir den vorbereiteten Entwurf „{name}“. Deine E-Mail-Adresse wird nicht mit dem Profil verknüpft. Bis dahin bleibt der Entwurf privat.",
+  "Z40.notMine.confirm": "Ja, das ist nicht mein Projekt",
+  "Z40.notMine.confirm.pending": "Sendet …",
+  "Z40.notMine.back": "Zurück zur Einladung",
+  "Z40.notMine.failed.title": "Das Senden hat nicht geklappt.",
+  "Z40.notMine.failed.line":
+    "Deine Rückmeldung wurde nicht gesendet. Versuche es noch einmal.",
+  "Z40.notMine.retry": "Noch einmal versuchen",
+  "Z40.notMine.done.title": "Danke, wir haben Bescheid",
+  "Z40.notMine.done.lead":
+    "Wir löschen den Entwurf „{name}“. Dein Zugang bleibt bestehen. Du kannst jetzt dein eigenes Profil anlegen.",
+  "Z40.notMine.done.create": "Eigenes Profil anlegen",
 } as const;
 
 export type MessageId = keyof typeof de;

@@ -7,6 +7,10 @@
 // replaced by the generated output; nothing is edited by hand any more.
 // Regenerate after every schema change (see docs/STATUS.md).
 //
+// Added by hand on 2026-12-14 until the migration 20261214100000_decline_prepared_profile.sql
+// is on Dev and this file is regenerated: column `profile_assignments.declined_at`
+// and function `decline_prepared_profile`.
+//
 // Caution: these types describe table columns, not column privileges. Clients
 // must still select named columns; for example `owner_id` and `actor_id` are
 // typed here but are not readable by anon or authenticated.
@@ -558,6 +562,7 @@ export type Database = {
       profile_assignments: {
         Row: {
           accepted_at: string | null
+          declined_at: string | null
           assigned_at: string
           assigned_by: string
           claimed_at: string | null
@@ -572,6 +577,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accepted_at?: string | null
+          declined_at?: string | null
           assigned_at?: string
           assigned_by: string
           claimed_at?: string | null
@@ -585,6 +591,7 @@ export type Database = {
         }
         Update: {
           accepted_at?: string | null
+          declined_at?: string | null
           assigned_at?: string
           assigned_by?: string
           claimed_at?: string | null
@@ -1054,6 +1061,10 @@ export type Database = {
       accept_prepared_profile: {
         Args: { p_profile_id: string }
         Returns: undefined
+      }
+      decline_prepared_profile: {
+        Args: { p_profile_id: string }
+        Returns: string
       }
       approve_first_event: {
         Args: { p_event_id: string; p_expected_draft_revision_id: string }

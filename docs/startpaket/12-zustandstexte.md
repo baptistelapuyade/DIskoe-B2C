@@ -1479,10 +1479,20 @@ Texte der Frames `ORG-101` und `ORG-102` (Deutsch aus Figma, Stand 10.12.2026). 
 | Z40.takeover.notYours | Das ist nicht dein Projekt? Dann sag uns kurz Bescheid, wir löschen den Entwurf. | Not your project? Let us know and we'll delete the draft. | ORG-102, Satz über den Buttons |
 | Z40.takeover.accept | Profil prüfen und ergänzen | Check and complete profile | ORG-102, Hauptbutton → ORG-04 |
 | Z40.takeover.accept.pending | Öffnet … | Opening … | ORG-102, Hauptbutton beim Laden (UX-27, Vorschlag) |
-| Z40.takeover.notMine | Das ist nicht mein Projekt | This isn't my project | ORG-102, zweiter Button (bis ORG-102a gebaut ist ein Mail-Link, Founder 10.12.) |
-| Z40.takeover.notMine.subject | Nicht mein Projekt: {name} | Not my project: {name} | Betreff des Mail-Links (Vorschlag) |
+| Z40.takeover.notMine | Das ist nicht mein Projekt | This isn't my project | ORG-102, zweiter Button → ORG-102a (gebaut 14.12.2026; vorher Mail-Link) |
 | Z40.takeover.failed.title | Das Öffnen hat nicht geklappt. | Opening didn't work. | ORG-102, Fehler (ohne Frame, Vorschlag) |
 | Z40.takeover.failed.line | Der Entwurf ist unverändert. Versuche es noch einmal. Klappt es weiter nicht, schreib uns. | The draft is unchanged. Try again. If it still doesn't work, write to us. | ORG-102, Fehler (ohne Frame, Vorschlag) |
+| Z40.notMine.title | Das ist nicht dein Projekt? | Not your project? | ORG-102a und 102c, Überschrift |
+| Z40.notMine.lead | Dann löschen wir den vorbereiteten Entwurf „{name}“. Deine E-Mail-Adresse wird nicht mit dem Profil verknüpft. Bis dahin bleibt der Entwurf privat. | Then we'll delete the prepared draft “{name}”. Your email address won't be linked to the profile. Until then the draft stays private. | ORG-102a und 102c, Einleitung |
+| Z40.notMine.confirm | Ja, das ist nicht mein Projekt | Yes, this isn't my project | ORG-102a, Hauptbutton |
+| Z40.notMine.confirm.pending | Sendet … | Sending … | ORG-102a, Hauptbutton beim Laden (UX-27, Vorschlag; kein Frame) |
+| Z40.notMine.back | Zurück zur Einladung | Back to the invitation | ORG-102a und 102c, zweiter Button → ORG-102 |
+| Z40.notMine.failed.title | Das Senden hat nicht geklappt. | Sending didn't work. | ORG-102c, Hinweis (Muster Z03) |
+| Z40.notMine.failed.line | Deine Rückmeldung wurde nicht gesendet. Versuche es noch einmal. | Your reply wasn't sent. Try again. | ORG-102c, Hinweis |
+| Z40.notMine.retry | Noch einmal versuchen | Try again | ORG-102c, Hauptbutton |
+| Z40.notMine.done.title | Danke, wir haben Bescheid | Thanks, we've got it | ORG-102b, Überschrift |
+| Z40.notMine.done.lead | Wir löschen den Entwurf „{name}“. Dein Zugang bleibt bestehen. Du kannst jetzt dein eigenes Profil anlegen. | We'll delete the draft “{name}”. Your access stays. You can now create your own profile. | ORG-102b, Einleitung |
+| Z40.notMine.done.create | Eigenes Profil anlegen | Create your own profile | ORG-102b, Button (führt vorerst auf die Startseite ohne Profil, ORG-52 ist nicht gebaut) |
 
 ## Mails MAIL-01 bis MAIL-14 (Deutsch und Englisch, Vorschlag 11.11.2026)
 **Status:** Der deutsche Wortlaut ist aus den Figma-Frames übernommen (Stand 11.11.2026, Seiten 20, 30, 50). Die englische Fassung ist ein **Vorschlag von Claude** und braucht die Durchsicht des Founders. Gleiche IDs in beiden Sprachen; die Mail kommt in der gespeicherten Sprache des Empfängers, ohne Wert in Englisch (siehe „Sprachen“). Platzhalter in `{…}`. **Vorschautext:** in Figma nicht gezeichnet; Vorschlag: die erste Textzeile nach der Anrede, höchstens 90 Zeichen. **Datums- und Zeitformat** folgt der Mailsprache (DE „Sa, 14.11.2026 · 20:00 Uhr“, EN „Sat, 14 Nov 2026 · 8:00 PM“); die Zeitzone ist die des Events (`Europe/Berlin`). Nach dem Kopf folgt in Organizer-Mails „Hallo,“ / „Hello,“, in Mails an Gäste nur dort, wo der Frame es zeigt.
