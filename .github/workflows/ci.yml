@@ -6,6 +6,13 @@ on:
 permissions:
   contents: read
 
+env:
+  # Services of the local Supabase stack that no test uses (Studio, Realtime,
+  # logs, Edge Functions, image proxy, pooler). Not starting them saves pulling
+  # six images. The app needs the database, Auth, REST, Storage, the API
+  # gateway and the mail catcher.
+  SUPABASE_START_EXCLUDE: studio,postgres-meta,realtime,logflare,vector,edge-runtime,imgproxy,supavisor
+
 jobs:
   quality:
     name: Lint, typecheck, and unit tests
@@ -112,8 +119,9 @@ jobs:
         with:
           version: 2.122.0
 
+      # Only what the database tests need (see SUPABASE_START_EXCLUDE below).
       - name: Start local Supabase
-        run: supabase start
+        run: supabase start -x "$SUPABASE_START_EXCLUDE"
 
       - name: Run RLS tests
         run: |
@@ -127,12 +135,28 @@ jobs:
           fi
           exit "$status"
 
+  # The specs share one database, so a single runner runs them one after
+  # another. Each shard has its own runner with its own local Supabase stack,
+  # so the shards run side by side. Spec files stay together (several specs
+  # rely on state set up earlier in the same file).
   e2e-auth:
-    name: Playwright sign-in and organizer access
+    name: Playwright ${{ matrix.name }}
     runs-on: ubuntu-latest
-    # Write access only for the screenshot branch below (ci-screens).
-    permissions:
-      contents: write
+    strategy:
+      # Let the other shards finish: one red shard should not hide the others.
+      fail-fast: false
+      matrix:
+        include:
+          - name: "sign-in and access"
+            shard: signin
+            specs: e2e/auth.spec.ts e2e/profile.spec.ts e2e/capture-suggestions.spec.ts
+          - name: "approval and public pages"
+            shard: approval
+            specs: e2e/approval.spec.ts e2e/public-pages.spec.ts e2e/event-status.spec.ts e2e/event.spec.ts
+          - name: "invitations and publication"
+            shard: invitation
+            specs: e2e/profile-assignments.spec.ts e2e/invitation.spec.ts e2e/first-publication.spec.ts e2e/walkthrough.spec.ts
+            video: true
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -167,7 +191,7 @@ jobs:
       # Inbucket (mail catcher) stays enabled: the tests read the sign-in codes
       # from it. No mail leaves the runner.
       - name: Start local Supabase
-        run: supabase start
+        run: supabase start -x "$SUPABASE_START_EXCLUDE"
 
       - name: Export local connection settings
         run: |
@@ -189,12 +213,12 @@ jobs:
           AUTH_ATTEMPT_PEPPER: ci-only-test-pepper-not-a-secret
           # Test the production build (see playwright.config.ts).
           E2E_BUILD: "1"
-        run: npx playwright test e2e/auth.spec.ts e2e/profile-assignments.spec.ts e2e/invitation.spec.ts e2e/profile.spec.ts e2e/approval.spec.ts e2e/first-publication.spec.ts e2e/event-status.spec.ts e2e/public-pages.spec.ts e2e/event.spec.ts e2e/capture-suggestions.spec.ts e2e/walkthrough.spec.ts
+        run: npx playwright test ${{ matrix.specs }}
 
       # Video of the whole profile flow (e2e/walkthrough.spec.ts), also after a
       # failed run, so that it can be watched under Actions -> run -> Artifacts.
       - name: Upload walkthrough video
-        if: always()
+        if: always() && matrix.video
         uses: actions/upload-artifact@v4
         with:
           name: ablauf-video
@@ -203,8 +227,39 @@ jobs:
           if-no-files-found: warn
 
       # Screenshots of the event screens, to hold against the Figma frames.
-      - name: Upload event screenshots
+      # The screens job below collects the screenshots of all shards.
+      - name: Upload screenshots of this shard
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.shard }}
+          path: test-results/screens/
+          retention-days: 1
+          if-no-files-found: ignore
+
+  # Collects the screenshots of all shards under the old artifact name
+  # (event-screens) and pushes them to the branch ci-screens (never to a code
+  # branch), so that they can be fetched with git and looked at.
+  screens:
+    name: Collect screenshots
+    needs: e2e-auth
+    if: always()
+    runs-on: ubuntu-latest
+    # Write access only for the screenshot branch (ci-screens).
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download screenshots of all shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: screens-*
+          merge-multiple: true
+          path: test-results/screens
+
+      - name: Upload event screenshots
         uses: actions/upload-artifact@v4
         with:
           name: event-screens
@@ -212,12 +267,10 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
-      # The screenshots are also pushed to the branch ci-screens (never to a
-      # code branch), so that they can be fetched with git and looked at.
       - name: Push event screenshots to ci-screens
-        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event.pull_request.head.repo.full_name == github.repository
         run: |
-          if [ ! -d test-results/screens ]; then exit 0; fi
+          if ! ls test-results/screens/*.png >/dev/null 2>&1; then exit 0; fi
           dir="pr-${{ github.event.pull_request.number }}"
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
