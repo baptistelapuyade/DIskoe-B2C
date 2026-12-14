@@ -106,6 +106,14 @@ function withCurrency(lang: Lang, number: string, currency: string): string {
   return lang === "de" ? `${number} ${currency}` : `${currency} ${number}`;
 }
 
+// "EUR (€)", "CHF": the short form for the closed currency choice, where the
+// code must stay readable in a narrow column. The list shows `currencyLabel`.
+export function currencyShortLabel(currency: string): string {
+  const symbol = SYMBOL[currency];
+
+  return symbol ? `${currency} (${symbol})` : currency;
+}
+
 // "12,50" in German, "12.50" in English; thousands grouped with "." and ",".
 function groupedNumber(lang: Lang, amountMinor: number): string {
   if (!Number.isInteger(amountMinor) || amountMinor < 0) {

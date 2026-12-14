@@ -60,7 +60,11 @@ import {
   type GroupKey,
 } from "@/lib/capture/groups";
 import type { GroupView as CaptureGroup } from "@/lib/capture/step-suggest";
-import { currencyLabel, SUPPORTED_CURRENCIES } from "@/lib/domain/money";
+import {
+  currencyLabel,
+  currencyShortLabel,
+  SUPPORTED_CURRENCIES,
+} from "@/lib/domain/money";
 import { nextDayIso } from "@/lib/event/date-input";
 import {
   ACCESS_ID,
@@ -810,16 +814,16 @@ export function EventStepScreen({
           onValueChange={(value) => setValue("priceCurrency", value)}
         >
           <SelectTrigger {...props}>
-            {/* A long name ("Schweizer Franken (CHF)") ends in an ellipsis in
-                the narrow column instead of being cut off; the list shows it
-                in full. */}
+            {/* The closed field shows the short form ("EUR (€)", "CHF"): a
+                long name was cut off in the narrow column. The list shows the
+                full name (Figma EVT-04a2 ff., Founder 14.12.2026). */}
             <SelectValue
               className="min-w-0"
               placeholder={msg("Z37.price.currency.placeholder")}
             >
               {values.priceCurrency ? (
                 <span className="min-w-0 truncate">
-                  {currencyLabel(lang, values.priceCurrency)}
+                  {currencyShortLabel(values.priceCurrency)}
                 </span>
               ) : undefined}
             </SelectValue>

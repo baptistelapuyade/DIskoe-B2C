@@ -435,7 +435,7 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   // The currency is chosen next to the amount: euros are preselected and
   // visible, so the organizer sees what is stored.
   const currency = page.getByRole("combobox", { name: "Währung" });
-  await expect(currency).toContainText("Euro");
+  await expect(currency).toContainText("EUR (€)");
   await page.getByRole("button", { name: "Weiter zum Eventbild" }).click();
   await page.waitForURL("**/edit/image", SLOW);
   await expect
@@ -445,7 +445,7 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   expect(field("currency")).toBe("EUR");
   await page.goto(`${base}/edit/price`);
   await expect(page.getByLabel("Betrag")).toHaveValue("12,50", SLOW);
-  await expect(currency).toContainText("Euro");
+  await expect(currency).toContainText("EUR (€)");
   await shot(page, "07-preis-fest");
   // Another currency is saved and shown again.
   await currency.click();
@@ -454,7 +454,12 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   await page.waitForURL("**/edit/image", SLOW);
   await expect.poll(() => field("currency"), SLOW).toBe("CHF");
   await page.goto(`${base}/edit/price`);
-  await expect(currency).toContainText("Schweizer Franken", SLOW);
+  await expect(currency).toContainText("CHF", SLOW);
+  await shot(page, "07a-preis-franken");
+  const wideNow = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 900 });
+  await shot(page, "07a-preis-franken-mobil");
+  if (wideNow) await page.setViewportSize(wideNow);
   // Back to euros, so the steps after this one see the same price as before.
   await currency.click();
   await page.getByRole("option", { name: /Euro/ }).first().click();
@@ -469,7 +474,7 @@ test("the event draft: incomplete saves, concrete gaps, price, time, access, ima
   await page.getByLabel("Von", { exact: true }).fill("8,00");
   await page.getByLabel("Bis", { exact: true }).fill("15,00");
   await expect(currency).toHaveCount(1);
-  await expect(currency).toContainText("Euro");
+  await expect(currency).toContainText("EUR (€)");
   await shot(page, "07b-preis-spanne");
   const wide = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 900 });
