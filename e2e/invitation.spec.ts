@@ -60,6 +60,24 @@ async function assign(page: Page, profileName: string, email: string) {
   return page.getByLabel("Einladungslink").inputValue();
 }
 
+// Screenshots of the screens, to be held against the Figma frames: desktop and
+// mobile of the same state.
+async function shots(page: Page, name: string) {
+  const wide = page.viewportSize();
+  for (const [suffix, width] of [
+    ["", 1128],
+    ["-mobil", 390],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(300);
+    await page.screenshot({
+      path: `test-results/screens/${name}${suffix}.png`,
+      fullPage: true,
+    });
+  }
+  if (wide) await page.setViewportSize(wide);
+}
+
 function status(name: string): string {
   return sql(
     `select a.status from public.profile_assignments a join public.profiles p on p.id = a.profile_id join public.profile_revisions r on r.id = p.draft_revision_id where r.name = '${name}'`,
@@ -209,12 +227,12 @@ test.describe("invitation and take-over", () => {
     await expect(
       page.getByText("Öffentlich zugängliche Flyer und Profile"),
     ).toBeVisible();
-    const notMine = page.getByRole("link", {
-      name: "Das ist nicht mein Projekt",
-    });
-    await expect(notMine).toHaveAttribute(
+    // "Das ist nicht mein Projekt" leads to ORG-102a, not to a mail.
+    await expect(
+      page.getByRole("link", { name: "Das ist nicht mein Projekt" }),
+    ).toHaveAttribute(
       "href",
-      new RegExp(`^mailto:hello@diskoe\\.world\\?subject=.*${run}`),
+      /\/organizer\/prepared\/[0-9a-f-]{36}\/not-mine$/,
     );
     expect(status(names.invitee)).toBe("claimed");
 
@@ -259,6 +277,117 @@ test.describe("invitation and take-over", () => {
     ).toBeVisible(SLOW);
     await expect(page.getByText(names.online, { exact: true })).toBeVisible();
     await page.close();
+  });
+
+  test('the organizer answers "Das ist nicht mein Projekt"', async ({
+    browser,
+  }) => {
+    const page = await online.newPage();
+    // ORG-102: the button leads to the confirmation page (ORG-102a).
+    await page.goto("/organizer");
+    await page
+      .getByRole("link", { name: "Das ist nicht mein Projekt" })
+      .click();
+    await page.waitForURL("**/not-mine", SLOW);
+    await expect(
+      page.getByRole("heading", { name: "Das ist nicht dein Projekt?" }),
+    ).toBeVisible(SLOW);
+    await expect(
+      page.getByText(
+        `Dann löschen wir den vorbereiteten Entwurf „${names.online}“.`,
+      ),
+    ).toBeVisible();
+    await shots(page, "org-102a");
+    // The page is a screen: "Zurück zur Einladung" goes back, nothing changes.
+    await page.getByRole("link", { name: "Zurück zur Einladung" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Das haben wir für dich vorbereitet" }),
+    ).toBeVisible(SLOW);
+    expect(status(names.online)).toBe("claimed");
+    await page
+      .getByRole("link", { name: "Das ist nicht mein Projekt" })
+      .click();
+    await page.waitForURL("**/not-mine", SLOW);
+    const confirm = page.getByRole("button", {
+      name: "Ja, das ist nicht mein Projekt",
+    });
+
+    // ORG-102c: when the answer cannot be stored, the error stands above the
+    // buttons, the profile stays as it was and the person can try again.
+    sql(
+      "revoke execute on function public.decline_prepared_profile(uuid) from authenticated",
+    );
+    try {
+      await confirm.click();
+      await expect(
+        page.getByText("Das Senden hat nicht geklappt."),
+      ).toBeVisible(SLOW);
+      await expect(
+        page.getByText(
+          "Deine Rückmeldung wurde nicht gesendet. Versuche es noch einmal.",
+        ),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Noch einmal versuchen" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Zurück zur Einladung" }),
+      ).toBeVisible();
+      await shots(page, "org-102c");
+      expect(status(names.online)).toBe("claimed");
+    } finally {
+      sql(
+        "grant execute on function public.decline_prepared_profile(uuid) to authenticated",
+      );
+    }
+
+    // ORG-102b: stored, the profile is back with the founder, the sign-in stays.
+    await page.getByRole("button", { name: "Noch einmal versuchen" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Danke, wir haben Bescheid" }),
+    ).toBeVisible(SLOW);
+    await expect(
+      page.getByText(
+        `Wir löschen den Entwurf „${names.online}“. Dein Zugang bleibt bestehen.`,
+      ),
+    ).toBeVisible();
+    await shots(page, "org-102b");
+    expect(status(names.online)).toBe("declined");
+    expect(
+      sql(
+        `select p.owner_id = (select assigned_by from public.profile_assignments where profile_id = p.id) from public.profiles p join public.profile_revisions r on r.id = p.draft_revision_id where r.name = '${names.online}'`,
+      ),
+    ).toBe("t");
+    expect(
+      sql(
+        `select count(*) from public.publication_audit a join public.profile_revisions r on r.id = a.revision_id where r.name = '${names.online}' and a.action = 'decline_profile'`,
+      ),
+    ).toBe("1");
+
+    // "Eigenes Profil anlegen" leads to the start page without a profile
+    // (ORG-52 is not built yet); the person is still signed in.
+    await page.getByRole("link", { name: "Eigenes Profil anlegen" }).click();
+    await page.waitForURL("**/organizer", SLOW);
+    await expect(
+      page.getByRole("heading", { name: "Dein Konto hat noch kein Profil" }),
+    ).toBeVisible(SLOW);
+    await expect(page.getByText(names.online)).toHaveCount(0);
+    // The confirmation page has nothing to answer any more.
+    await page.goBack();
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Dein Konto hat noch kein Profil" }),
+    ).toBeVisible(SLOW);
+    await page.close();
+
+    // The founder reads the answer in the list of assignments.
+    const context = await germanContext(browser, { baseURL: BASE_URL });
+    const founder = await context.newPage();
+    await signIn(founder, emails.founder, "/organizer");
+    await founder.goto("/internal/assignments");
+    const row = founder.getByRole("row", { name: new RegExp(names.online) });
+    await expect(row).toContainText("Rückmeldung: nicht mein Projekt", SLOW);
+    await context.close();
   });
 
   test("another address does not get the profile through the link", async ({

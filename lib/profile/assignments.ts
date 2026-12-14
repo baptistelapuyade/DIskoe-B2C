@@ -6,7 +6,7 @@ type Client = SupabaseClient<Database>;
 
 // Prepared profiles (FDB-07). The founder area is German only.
 
-export type AssignmentStatus = "pending" | "claimed" | "accepted";
+export type AssignmentStatus = "pending" | "claimed" | "accepted" | "declined";
 
 export type AssignmentRow = {
   profileId: string;
@@ -42,11 +42,19 @@ export function maskEmail(email: string): string {
 
 export function statusText(status: AssignmentStatus): {
   label: string;
-  tone: "info" | "success";
+  tone: "info" | "success" | "warning";
 } {
-  return status === "pending"
-    ? { label: "Noch nicht angemeldet", tone: "info" }
-    : { label: "Angemeldet", tone: "success" };
+  if (status === "pending") {
+    return { label: "Noch nicht angemeldet", tone: "info" };
+  }
+
+  // The person answered "Das ist nicht mein Projekt" (ORG-102a): the profile is
+  // back with the founder, who deletes the draft by hand (FDB-07d to f).
+  if (status === "declined") {
+    return { label: "Rückmeldung: nicht mein Projekt", tone: "warning" };
+  }
+
+  return { label: "Angemeldet", tone: "success" };
 }
 
 // "Do, 5.11." in Berlin time.
@@ -62,7 +70,10 @@ export function assignedOn(iso: string): string {
 }
 
 function toStatus(value: string): AssignmentStatus | null {
-  return value === "pending" || value === "claimed" || value === "accepted"
+  return value === "pending" ||
+    value === "claimed" ||
+    value === "accepted" ||
+    value === "declined"
     ? value
     : null;
 }

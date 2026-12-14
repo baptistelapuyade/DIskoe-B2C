@@ -1,6 +1,5 @@
-import { CONTACT_EMAIL } from "@/lib/contact";
 import { t, type Lang } from "@/lib/i18n";
-import { notMineMailto, type PreparedProfile } from "@/lib/profile/prepared";
+import type { PreparedProfile } from "@/lib/profile/prepared";
 import { initials } from "@/lib/text/initials";
 
 import { PreparedActions } from "./prepared-actions";
@@ -82,14 +81,7 @@ export function PreparedProfileScreen({
         {t(lang, "Z40.takeover.notYours")}
       </p>
 
-      <PreparedActions
-        lang={lang}
-        profileId={prepared.profileId}
-        notMineHref={notMineMailto(
-          CONTACT_EMAIL,
-          t(lang, "Z40.takeover.notMine.subject", { name: prepared.name }),
-        )}
-      />
+      <PreparedActions lang={lang} profileId={prepared.profileId} />
     </main>
   );
 }

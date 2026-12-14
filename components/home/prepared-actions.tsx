@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import {
@@ -15,16 +16,13 @@ const initial: AcceptState = { status: "idle" };
 
 // The two buttons of ORG-102 with the loading state of the main button
 // (UX-27) and the error that stays above them (the profile stays prepared and
-// unchanged). "Das ist nicht mein Projekt" is a mail link until ORG-102a
-// exists (Founder, 10.12.2026).
+// unchanged). "Das ist nicht mein Projekt" leads to ORG-102a.
 export function PreparedActions({
   lang,
   profileId,
-  notMineHref,
 }: {
   lang: Lang;
   profileId: string;
-  notMineHref: string;
 }) {
   const [state, action, pending] = useActionState(
     acceptPreparedProfile,
@@ -52,12 +50,12 @@ export function PreparedActions({
               : t(lang, "Z40.takeover.accept")}
           </Button>
         </form>
-        <a
-          href={notMineHref}
+        <Link
+          href={`/organizer/prepared/${profileId}/not-mine`}
           className={buttonClass("secondary", "w-full md:w-auto")}
         >
           {t(lang, "Z40.takeover.notMine")}
-        </a>
+        </Link>
       </div>
       <LongWaitHint active={pending} text={t(lang, "Z38.longwait.line")} />
     </div>

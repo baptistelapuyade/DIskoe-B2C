@@ -1549,8 +1549,20 @@ export const en: Record<MessageId, string> = {
   "Z40.takeover.accept": "Check and complete profile",
   "Z40.takeover.accept.pending": "Opening …",
   "Z40.takeover.notMine": "This isn't my project",
-  "Z40.takeover.notMine.subject": "Not my project: {name}",
   "Z40.takeover.failed.title": "Opening didn't work.",
   "Z40.takeover.failed.line":
     "The draft is unchanged. Try again. If it still doesn't work, write to us.",
+  "Z40.notMine.title": "Not your project?",
+  "Z40.notMine.lead":
+    "Then we'll delete the prepared draft “{name}”. Your email address won't be linked to the profile. Until then the draft stays private.",
+  "Z40.notMine.confirm": "Yes, this isn't my project",
+  "Z40.notMine.confirm.pending": "Sending …",
+  "Z40.notMine.back": "Back to the invitation",
+  "Z40.notMine.failed.title": "Sending didn't work.",
+  "Z40.notMine.failed.line": "Your reply wasn't sent. Try again.",
+  "Z40.notMine.retry": "Try again",
+  "Z40.notMine.done.title": "Thanks, we've got it",
+  "Z40.notMine.done.lead":
+    "We'll delete the draft “{name}”. Your access stays. You can now create your own profile.",
+  "Z40.notMine.done.create": "Create your own profile",
 };

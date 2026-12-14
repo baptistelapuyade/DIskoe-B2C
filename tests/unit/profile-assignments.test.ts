@@ -37,6 +37,11 @@ describe("statusText", () => {
     });
     expect(statusText("claimed").label).toBe("Angemeldet");
     expect(statusText("accepted").label).toBe("Angemeldet");
+    // The answer "nicht mein Projekt" is shown to the founder as such.
+    expect(statusText("declined")).toEqual({
+      label: "Rückmeldung: nicht mein Projekt",
+      tone: "warning",
+    });
   });
 });
 

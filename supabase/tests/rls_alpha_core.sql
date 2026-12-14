@@ -1698,7 +1698,7 @@ insert into tests.expected_col_grants values
   ('authenticated', 'publication_audit', 'SELECT', array['id','entity_type','entity_id','revision_id','action','created_at']),
   ('authenticated', 'capture_runs', 'SELECT', array['id','owner_id','profile_id','event_id','event_linked_at','status','source_text','result','model','error_code','attempts','claimed_at','finished_at','created_at','updated_at']),
   ('authenticated', 'capture_run_flyers', 'SELECT', array['run_id','position','asset_id']),
-  ('authenticated', 'profile_assignments', 'SELECT', array['id','profile_id','email','status','assigned_at','claimed_at','accepted_at']);
+  ('authenticated', 'profile_assignments', 'SELECT', array['id','profile_id','email','status','assigned_at','claimed_at','accepted_at','declined_at']);
 
 select tests.expect_count($q$
   select g.grantee, g.rel, c.col, g.priv
@@ -1796,7 +1796,8 @@ insert into tests.expected_exec values
   ('public', 'create_capture_run'), ('public', 'discard_capture_run'),
   ('public', 'link_capture_run_event'), ('public', 'retry_capture_run'),
   ('public', 'assign_profile_to_email'), ('public', 'claim_prepared_profile'),
-  ('public', 'accept_prepared_profile'), ('public', 'invitation_preview');
+  ('public', 'accept_prepared_profile'), ('public', 'invitation_preview'),
+  ('public', 'decline_prepared_profile');
 select tests.expect_count($q$
   select n.nspname, p.proname
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1966,7 +1967,8 @@ insert into tests.expected_objects values
   ('function', 'public', 'assign_profile_to_email'),
   ('function', 'public', 'claim_prepared_profile'),
   ('function', 'public', 'accept_prepared_profile'),
-  ('function', 'public', 'invitation_preview');
+  ('function', 'public', 'invitation_preview'),
+  ('function', 'public', 'decline_prepared_profile');
 
 select tests.expect_count($q$
   select case c.relkind when 'r' then 'table' when 'v' then 'view'
@@ -3099,6 +3101,57 @@ select tests.expect_count(format($q$select 1 from public.profiles where owner_id
   'the profiles of that address moved');
 select tests.expect_true(format($q$select status = 'pending' from public.profile_assignments where profile_id = %L$q$, :'pp7'),
   'the founder''s own assignment stays pending');
+
+-- 11h2. "Das ist nicht mein Projekt" (ORG-102a to c)
+-- uid_m took over pp2 and pp6 in 11h; pp1 was accepted by uid_g; pp7 is the
+-- founder's own pending assignment.
+select tests.as_user(:'uid_a');
+select tests.expect_error(format('select public.decline_prepared_profile(%L)', :'pp2'), '42501',
+  'another organizer cannot decline');
+select tests.as_anon();
+select tests.expect_error(format('select public.decline_prepared_profile(%L)', :'pp2'), '42501',
+  'anon cannot decline');
+select tests.as_user(:'uid_f');
+select tests.expect_error(format('select public.decline_prepared_profile(%L)', :'pp2'), '42501',
+  'the founder cannot decline for the person');
+select tests.as_user(:'uid_m');
+select tests.expect_error(format('select public.decline_prepared_profile(%L)', :'pp7'), '42501',
+  'a profile of someone else looks like not allowed');
+select tests.expect_error(format('select public.decline_prepared_profile(%L)', :'pq'), '42501',
+  'a profile without assignment of someone else looks like not allowed');
+select tests.as_user(:'uid_g');
+select tests.expect_error(format('select public.decline_prepared_profile(%L)', :'pp1'), 'DK003',
+  'an accepted profile cannot be declined any more');
+select tests.as_user(:'uid_m');
+select tests.expect_true(format('select public.decline_prepared_profile(%L) = %L', :'pp2', 'Prep Two'),
+  'the person declines and gets the draft name back');
+select tests.expect_true(format('select public.decline_prepared_profile(%L) = %L', :'pp2', 'Prep Two'),
+  'declining twice is harmless and returns the same name');
+select tests.expect_count(format($q$select id from public.my_profiles where id = %L$q$, :'pp2'), 0,
+  'the person no longer owns the declined profile');
+select tests.expect_count(format($q$select id from public.my_profiles where id = %L$q$, :'pp6'), 1,
+  'the other prepared profile of that address stays with the person');
+select tests.expect_error(format('select public.accept_prepared_profile(%L)', :'pp2'), '42501',
+  'a declined profile cannot be accepted by the person');
+select tests.expect_true('select public.claim_prepared_profile() = 0',
+  'a declined profile is not taken over again');
+select tests.as_user(:'uid_f');
+select tests.expect_count(format($q$select id from public.my_profiles where id = %L$q$, :'pp2'), 1,
+  'the profile is back with the founder');
+select tests.expect_true(format($q$select status = 'declined' and declined_at is not null and claimed_at is not null from public.profile_assignments where profile_id = %L$q$, :'pp2'),
+  'the assignment is declined with a date');
+select tests.expect_error(format('select public.assign_profile_to_email(%L, %L)', :'pp2', 'multi@example.test'), 'DK003',
+  'a declined profile is not assigned again');
+select tests.expect_error(format('select public.decline_prepared_profile(%L)', :'pp2'), 'DK003',
+  'the founder, now owner again, has nothing to decline');
+select tests.as_superuser();
+select tests.expect_true(format($q$select count(*) = 1 from public.publication_audit where entity_id = %L and action = 'decline_profile' and actor_id = %L$q$, :'pp2', :'uid_m'),
+  'declining is logged once, with the person as actor');
+select tests.expect_true(format($q$select token_hash is null and claimed_by = %L from public.profile_assignments where profile_id = %L$q$, :'uid_m', :'pp2'),
+  'no token is left and the person stays recorded');
+select tests.expect_error(format($q$update public.profile_assignments set status = 'declined', declined_at = null where profile_id = %L$q$, :'pp6'),
+  '23514', 'a declined assignment needs its date');
+select tests.as_superuser();
 
 -- 11i. Table rules
 select tests.expect_error(format($q$insert into public.profile_assignments (profile_id, email, token_hash, assigned_by)

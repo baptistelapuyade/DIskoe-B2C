@@ -59,10 +59,3 @@ export async function loadPreparedProfile(
     shortIntro: revision?.shortIntro?.trim() || null,
   };
 }
-
-// The "not my project" mail link: to DISKOE, with the profile name in the
-// subject. No other data, no address of the person (their mail program adds
-// the sender itself).
-export function notMineMailto(email: string, subject: string): string {
-  return `mailto:${email}?subject=${encodeURIComponent(subject)}`;
-}
