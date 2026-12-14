@@ -7,9 +7,12 @@
 // replaced by the generated output; nothing is edited by hand any more.
 // Regenerate after every schema change (see docs/STATUS.md).
 //
-// Added by hand on 2026-12-14 until the migration 20261214100000_decline_prepared_profile.sql
-// is on Dev and this file is regenerated: column `profile_assignments.declined_at`
-// and function `decline_prepared_profile`.
+// Two entries were added after that by hand and checked against the Dev catalog
+// on 2026-12-14, after migration 20261214100000_decline_prepared_profile.sql
+// was applied there: column `profile_assignments.declined_at` (timestamptz,
+// nullable) and function `decline_prepared_profile(p_profile_id uuid) -> text`.
+// The file has not been regenerated since 2026-12-10; the next full
+// regeneration replaces these two entries with the generated ones.
 //
 // Caution: these types describe table columns, not column privileges. Clients
 // must still select named columns; for example `owner_id` and `actor_id` are
