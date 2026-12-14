@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
 import {
   declinePreparedProfile,
@@ -32,6 +32,14 @@ export function NotMineScreen({
     declinePreparedProfile,
     initial,
   );
+  const doneHeading = useRef<HTMLHeadingElement>(null);
+  const done = state.status === "done";
+
+  // The button that was pressed is gone after the answer: focus moves to the
+  // new heading so that a screen reader announces the thanks.
+  useEffect(() => {
+    if (done) doneHeading.current?.focus();
+  }, [done]);
 
   if (state.status === "done") {
     // The profile is no longer the person's: the name comes from the answer.
@@ -42,6 +50,7 @@ export function NotMineScreen({
       >
         <header className="flex flex-col gap-3">
           <h1
+            ref={doneHeading}
             tabIndex={-1}
             className="text-2xl leading-[30px] font-medium md:text-[32px] md:leading-[38px] md:font-bold"
           >

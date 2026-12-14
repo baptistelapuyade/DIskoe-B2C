@@ -346,6 +346,10 @@ test.describe("invitation and take-over", () => {
     await expect(
       page.getByRole("heading", { name: "Danke, wir haben Bescheid" }),
     ).toBeVisible(SLOW);
+    // Focus follows to the new heading (the pressed button is gone).
+    await expect(
+      page.getByRole("heading", { name: "Danke, wir haben Bescheid" }),
+    ).toBeFocused();
     await expect(
       page.getByText(
         `Wir löschen den Entwurf „${names.online}“. Dein Zugang bleibt bestehen.`,
