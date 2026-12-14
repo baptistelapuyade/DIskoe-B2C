@@ -17,6 +17,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/i18n/server";
 import { loadOwnerEventView } from "@/lib/event/load";
+import { initialPriceCurrency } from "@/lib/event/values";
 import { redirectLiveEvent } from "@/lib/event/live-edit";
 import { loadOpenQuestionView } from "@/lib/submit/open-question";
 
@@ -92,7 +93,6 @@ export default async function EditEventStepPage({
         />
       ) : null,
       groups: groupViews(lang, entries),
-      currency: current === "price",
     };
   }
   const asked = await loadOpenQuestionView(
@@ -138,9 +138,13 @@ export default async function EditEventStepPage({
         priceAmountMax: form.priceAmountMax,
         priceFees: form.priceFees,
         // The stored currency is the database default until the price is
-        // checked: an event made from a reading starts without one.
-        priceCurrency:
-          capture?.currency && form.priceModel === "" ? "" : form.priceCurrency,
+        // checked: an event made from a reading starts without one (UX-01).
+        // The manual way shows the stored currency, euros by default.
+        priceCurrency: initialPriceCurrency({
+          fromReading: capture !== undefined && current === "price",
+          priceModel: form.priceModel,
+          stored: form.priceCurrency,
+        }),
         accessKinds: form.accessKinds,
         onlineTicketUrl: form.onlineTicketUrl,
         onlineRegistrationUrl: form.onlineRegistrationUrl,

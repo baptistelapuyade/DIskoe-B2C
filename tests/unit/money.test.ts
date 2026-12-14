@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   currencyLabel,
+  currencyShortLabel,
   formatMoney,
   parseAmount,
   parsePriceInput,
@@ -234,5 +235,14 @@ describe("currencyLabel", () => {
     expect(currencyLabel("de", "EUR")).toBe("Euro (€)");
     expect(currencyLabel("en", "GBP")).toBe("British Pound (£)");
     expect(currencyLabel("de", "CHF")).toBe("Schweizer Franken (CHF)");
+  });
+});
+
+describe("currencyShortLabel", () => {
+  it("keeps the code readable, with the symbol where there is one", () => {
+    expect(currencyShortLabel("EUR")).toBe("EUR (€)");
+    expect(currencyShortLabel("GBP")).toBe("GBP (£)");
+    expect(currencyShortLabel("USD")).toBe("USD ($)");
+    expect(currencyShortLabel("CHF")).toBe("CHF");
   });
 });

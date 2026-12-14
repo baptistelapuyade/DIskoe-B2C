@@ -123,8 +123,8 @@ function overlay(
       onlineTicketUrl: text(input.onlineTicketUrl),
       onlineRegistrationUrl: text(input.onlineRegistrationUrl),
       onlineTicketAvailability: text(input.onlineTicketAvailability),
-      // Not sent = the step does not ask for it (manual way): the stored one
-      // stays.
+      // Not sent (older callers): the stored one stays. The price form always
+      // sends the chosen currency.
       priceCurrency:
         input.priceCurrency === undefined
           ? current.priceCurrency
