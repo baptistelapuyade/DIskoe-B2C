@@ -1,7 +1,7 @@
 # DISKOE B2C V1 — Projektgrundlage
 
 **Stand:** 2026-10-16 (Produktdelta v0.4 gegen Notion-Seite vom 16.10.2026 inkl. Abschnitte 14–15 abgeglichen; zuvor 2026-10-15 Scope-Erweiterung, Q29–Q36/S3, Datenvertrag-v0.3-Entwurf; kein Auto-Sync)
-**Status:** Dokumentations- und Spec-Phase; Implementierung nicht begonnen.
+**Status:** In Entwicklung seit 23.10.2026; aktueller Stand in [`STATUS.md`](STATUS.md). Dieses Dokument beschreibt Ziel und Scope vom Oktober; der Alpha-Umfang steht in [`startpaket/08-alpha-matrix.md`](startpaket/08-alpha-matrix.md).
 
 ## Ziel und Nutzer
 
@@ -46,7 +46,7 @@ Der Kernflow lautet: berechtigter Organizer → Material/Angaben → Entwurf und
 - Figma enthält nutzbare Eventseiten, mobile Flows, Komponenten und Foundations, aber keinen fertigen B2C-Publishing-Ablauf.
 - Vier n8n-Exporte liefern Fachlogik/Taxonomie, keinen fertigen Organizer-Workflow.
 - Das DMO-Repo ist Referenz und enthält keine vorhandene B2C-Webapp.
-- Dieses Repository enthält aktuell nur Dokumentation und Planung. Kein Code, Schema, Build, Test oder Deployment ist vorhanden.
+- Dieses Repository enthält die laufende Anwendung mit Datenbankschema, Tests und Vorschau-Deployment (Stand: [`STATUS.md`](STATUS.md)).
 
 ## Zuständigkeit und Quellen
 
@@ -66,4 +66,4 @@ Produktentscheidungen, Outcome, Scope, offene Specs und Designs: Notion. Technis
 
 ## Nächste Produktarbeit
 
-Den Datenvertrag v0.3 zusammen mit dem Produktdelta v0.4 gesamt durchsehen und die Discovery-Suchdetails ausarbeiten (Grundlogik beschlossen), danach Rest-Specs (u. a. S9, Aufbewahrungsmatrix, Vorlagen-, Nachrichten- und Feedbackoberflächen). Anschließend den mobilen Publishing-Ablauf sowie Organizerprofil und Eventseite als zusammenhängenden Flow designen. Anwendung erst nach separater Autorisierung beginnen.
+Siehe „Nächste Schritte“ in [`STATUS.md`](STATUS.md).
