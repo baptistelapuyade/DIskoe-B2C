@@ -2,6 +2,8 @@
 
 ## Overview
 
+> **Stand 25.12.2026:** Seit dem 05.11.2026 steuert die Wellenfolge in `docs/startpaket/08-alpha-matrix.md` die Umsetzung; der laufende Stand steht in `docs/STATUS.md`. Die Phasentexte unten sind die ursprüngliche Planung vom Oktober.
+
 Diese bewusst grobe Roadmap begann als reine Spec-/Design-/Architekturplanung. Die Phasen 1–3 bleiben in dieser Rolle erhalten und werden nicht rückwirkend als abgeschlossen dargestellt. Seit der in `AGENTS.md` und `docs/STATUS.md` am 23.10.2026 dokumentierten Founder-Freigabe ist zusätzlich ein eng begrenzter Alpha-Durchstich autorisiert: Anwendungscode und Abhängigkeiten, Supabase-Schema/Migrationen sowie Development-/Preview-Deployments im Umfang von `docs/startpaket/02-durchstich.md`. Produktionsbetrieb mit echten Organizern, Live-KI, echter E-Mail-Versand, Billing und alle nicht ausdrücklich genannten Produktteile bleiben ausgeschlossen.
 
 ## Phases
@@ -116,7 +118,7 @@ Diese bewusst grobe Roadmap begann als reine Spec-/Design-/Architekturplanung. D
 | VISIT-02 | Phase 2 |
 | DEL-01 | Phase 3 |
 
-**Coverage:** Die historische Traceability mappt laut Datei 38/38, obwohl der V1-Abschnitt tatsächlich 37 eindeutige IDs enthält; die Abweichung und die separate `PREMIUM-01`-Einordnung sind im Phase-04-Plan dokumentiert. Umsetzung ist ausschließlich für den begrenzten Durchstich autorisiert und noch nicht begonnen.
+**Coverage:** Die historische Traceability mappt laut Datei 38/38, obwohl der V1-Abschnitt tatsächlich 37 eindeutige IDs enthält; die Abweichung und die separate `PREMIUM-01`-Einordnung sind im Phase-04-Plan dokumentiert. Umsetzungsstand: `docs/STATUS.md`.
 
 ## Progress
 
@@ -127,4 +129,4 @@ Diese bewusst grobe Roadmap begann als reine Spec-/Design-/Architekturplanung. D
 | 1. Produktvertrag und Fragenpool | 0/TBD | Not started (Delta v0.4 dokumentiert 2026-10-16) | - |
 | 2. Zusammenhängendes Experience Design | 0/TBD | Not started | - |
 | 3. Architektur und Lieferplanung | 0/TBD | Not started | - |
-| 4. Durchstich (Alpha-Kern) | 1/1 planned | Plan verified; execution not started | - |
+| 4. Durchstich (Alpha-Kern) | 1/1 | Gebaut und durch die Wellen 0 bis 6 erweitert; Stand in `docs/STATUS.md` | - |
