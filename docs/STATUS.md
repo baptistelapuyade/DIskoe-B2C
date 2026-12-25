@@ -28,7 +28,7 @@ Aus dem Founder-Bereich sind Prüfungen und Zuordnungen gebaut. Dashboard, Sperr
 
 1. Gate Welle 2: Founder testet mit einem echten Flyer auf der Vorschau.
 2. Founder setzt die Frames von Welle 3 auf „Ready for dev“.
-3. Plan und Abweichungsliste Welle 3, dabei Aufwand der Wellen 3 bis 6 neu schätzen (fällig laut Matrix) und die Gültigkeit des Anmeldecodes klären (Arbeitswert 10 Minuten, `MAIL-12`).
+3. Founder prüft den Plan für Welle 3 samt Abweichungsliste und Neuschätzung der Wellen 3 bis 6: [`.planning/phases/05-publikum/PLAN.md`](../.planning/phases/05-publikum/PLAN.md) (Vorschlag, sieben Entscheidungen offen). Kein Bau vor der Freigabe.
 
 ## Offen beim Founder
 
@@ -72,6 +72,7 @@ Kurzfassung; bei Umsetzung den Eintrag im Archiv lesen.
 
 Neueste zuerst, je Eintrag höchstens drei Zeilen. Details, Prüfungen und Abweichungen gehören in den Pull Request.
 
+- 2026-12-25 (Claude): Plan Welle 3 und Neuschätzung der Wellen 3 bis 6 als Vorschlag (Draft-PR). Nur Doku; Figma und Dev nur gelesen.
 - 2026-12-25 (Claude): Sicherheits- und Doku-Audit. PR #116 (gemergt): `AUTH_ATTEMPT_PEPPER` fehlte in `amplify.yml`, dazu Schutz-Header und `vite` 8.3.8. Diese Datei gekürzt, Protokoll archiviert, `.planning/` und `docs/PROJECT.md` angeglichen.
 - 2026-12-14: PR #114 („Das ist nicht mein Projekt“) samt Migration auf Dev, PR #115 (schnellere CI), UX-Review Welle 3.
 
