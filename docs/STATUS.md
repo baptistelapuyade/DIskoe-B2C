@@ -1,6 +1,6 @@
 # DISKOE B2C V1 — Übergabestand
 
-**Stand:** 2026-12-25 (Code-Stand: `main` vom 14.12.2026, PR #115)
+**Stand:** 2026-12-25 (Code-Stand: `main` vom 25.12.2026, PR #116)
 
 Diese Datei ist die kurze Übergabe und bleibt unter 150 Zeilen. Das vollständige Protokoll bis 14.12.2026 mit allen Entscheidungen, Prüfungen und Begründungen steht unverändert in [`archive/STATUS-bis-2026-12-14.md`](archive/STATUS-bis-2026-12-14.md). Dort gezielt nach Datum, Screen-ID oder Stichwort suchen, nicht vollständig lesen.
 
@@ -35,7 +35,7 @@ Aus dem Founder-Bereich sind Prüfungen und Zuordnungen gebaut. Dashboard, Sperr
 - Impressumsdaten; Freigabe der Rechtstexte und der beiden Bestätigungstexte beim Einreichen. Bausteine: `docs/legal/datenschutz-entwurf.md`.
 - Eigenes Produktionsprojekt (Supabase, Amplify) samt Backup und Freigabe.
 - Plus-Schwelle und Erfolgskriterien der Alpha.
-- `AUTH_ATTEMPT_PEPPER` in Amplify: prüfen, ob gesetzt, sobald `fix/headers-and-login-counter` gemergt ist.
+- `AUTH_ATTEMPT_PEPPER` in Amplify: prüfen, ob gesetzt, neu bauen, dann die Sperre nach fünf falschen Codes testen (PR #116).
 - Reply-To der Anmeldemails (`login@` oder `hello@`): im Archiv zuletzt offen.
 - Inhalt der Startseite `/` (heute Platzhalter).
 
@@ -72,7 +72,7 @@ Kurzfassung; bei Umsetzung den Eintrag im Archiv lesen.
 
 Neueste zuerst, je Eintrag höchstens drei Zeilen. Details, Prüfungen und Abweichungen gehören in den Pull Request.
 
-- 2026-12-25 (Claude): Sicherheits- und Doku-Audit. Branch `fix/headers-and-login-counter`: `AUTH_ATTEMPT_PEPPER` fehlte in `amplify.yml`, dazu Schutz-Header; Draft-PR. Diese Datei gekürzt, Protokoll archiviert, `.planning/` und `docs/PROJECT.md` angeglichen.
+- 2026-12-25 (Claude): Sicherheits- und Doku-Audit. PR #116 (gemergt): `AUTH_ATTEMPT_PEPPER` fehlte in `amplify.yml`, dazu Schutz-Header und `vite` 8.3.8. Diese Datei gekürzt, Protokoll archiviert, `.planning/` und `docs/PROJECT.md` angeglichen.
 - 2026-12-14: PR #114 („Das ist nicht mein Projekt“) samt Migration auf Dev, PR #115 (schnellere CI), UX-Review Welle 3.
 
 ## Übergabeformat
