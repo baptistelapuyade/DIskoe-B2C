@@ -8,9 +8,26 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "6mb" },
   },
   async headers() {
+    // Sent with every page. The CSP only covers embedding, base URL and plug-ins:
+    // a script policy needs nonces and is a step of its own.
+    // A future embeddable widget needs its own route with an exception here.
+    const security = [
+      {
+        key: "Content-Security-Policy",
+        value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+      },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=()",
+      },
+    ];
     const noStore = [{ key: "Cache-Control", value: "no-store" }];
 
     return [
+      { source: "/:path*", headers: security },
       { source: "/organizer", headers: noStore },
       { source: "/organizer/:path*", headers: noStore },
       { source: "/internal/:path*", headers: noStore },
